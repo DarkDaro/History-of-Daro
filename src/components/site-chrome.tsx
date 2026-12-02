@@ -31,39 +31,40 @@ export const NAV_MAIN: { href: string; label: string }[] = [
   { href: "/characters", label: "Персонажи" },
 ];
 
-/** Панель «Ещё»: сгруппированный индекс остальных разделов. */
-export const NAV_MORE: { title: string; links: { href: string; label: string }[] }[] = [
+/** Панель «Ещё»: сгруппированный индекс остальных разделов.
+ *  hint — однострочная подпись под ярлыком (индекс архива); в мобильном меню подписи не выводятся. */
+export const NAV_MORE: { title: string; links: { href: string; label: string; hint?: string }[] }[] = [
   {
     title: "Читать",
     links: [
-      { href: "/start", label: "С чего начать" },
-      { href: "/faq", label: "Частые вопросы" },
-      { href: "/excerpts", label: "Фрагменты" },
-      { href: "/chronicles", label: "Хроники" },
+      { href: "/start", label: "С чего начать", hint: "маршрут входа: три шага до первого фрагмента" },
+      { href: "/faq", label: "Частые вопросы", hint: "порядок чтения, стоимость, права" },
+      { href: "/excerpts", label: "Фрагменты", hint: "читалка: эпизоды трёх томов" },
+      { href: "/chronicles", label: "Хроники", hint: "восстановленные записи города" },
     ],
   },
   {
     title: "Мир",
     links: [
-      { href: "/corporations", label: "Корпорации" },
-      { href: "/map", label: "Карта города" },
-      { href: "/timeline", label: "Таймлайн 2147" },
+      { href: "/corporations", label: "Корпорации", hint: "семь монополий консорциума" },
+      { href: "/map", label: "Карта города", hint: "ярусы, доки, «Периметр Зеро»" },
+      { href: "/timeline", label: "Таймлайн 2147", hint: "хронология: от Перелома до финала" },
     ],
   },
   {
     title: "Кодекс",
     links: [
-      { href: "/implants", label: "Импланты" },
-      { href: "/armory", label: "Вооружение" },
-      { href: "/glossary", label: "Глоссарий" },
+      { href: "/implants", label: "Импланты", hint: "каталог «Синтеза» и чёрного рынка" },
+      { href: "/armory", label: "Вооружение", hint: "арсенал обеих сторон и владельцы" },
+      { href: "/glossary", label: "Глоссарий", hint: "словарь мира Хи-Мигаты" },
     ],
   },
   {
     title: "Автор",
     links: [
-      { href: "/author", label: "Об авторе" },
-      { href: "/support", label: "Поддержать" },
-      { href: "/contact", label: "Выход на связь" },
+      { href: "/author", label: "Об авторе", hint: "кто передаёт сигнал" },
+      { href: "/support", label: "Поддержать", hint: "энергия для передатчика" },
+      { href: "/contact", label: "Выход на связь", hint: "узел связи: каналы и анонсы" },
     ],
   },
 ];
@@ -250,7 +251,7 @@ export function SiteNav() {
             <DropdownMenuContent
               align="end"
               sideOffset={12}
-              className="w-[min(26rem,calc(100vw-2rem))] border border-white/10 bg-[#0a0d14]/95 p-4 backdrop-blur-md"
+              className="w-[min(32rem,calc(100vw-2rem))] border border-white/10 bg-[#0a0d14]/95 p-4 backdrop-blur-md"
             >
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 {NAV_MORE.map((g) => (
@@ -263,9 +264,16 @@ export function SiteNav() {
                         <DropdownMenuItem key={l.href} asChild>
                           <Link
                             href={l.href}
-                            className="font-mono-cyber cursor-pointer rounded-none px-1 py-2 text-[11px] uppercase tracking-[0.2em] text-white/70 outline-none transition-colors data-[highlighted]:text-[var(--neon-cyan)]"
+                            className="group cursor-pointer rounded-none px-1 py-2 outline-none transition-colors data-[highlighted]:bg-white/[0.04]"
                           >
-                            {l.label}
+                            <span className="font-mono-cyber block text-[11px] uppercase tracking-[0.2em] text-white/70 group-data-[highlighted]:text-[var(--neon-cyan)]">
+                              {l.label}
+                            </span>
+                            {l.hint && (
+                              <span className="font-mono-cyber mt-0.5 block text-[10px] leading-snug tracking-[0.1em] text-white/50">
+                                {l.hint}
+                              </span>
+                            )}
                           </Link>
                         </DropdownMenuItem>
                       ))}

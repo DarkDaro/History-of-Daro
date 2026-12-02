@@ -63,6 +63,7 @@ export function CodexCard({ r, accent }: { r: CodexEntry; accent: Accent }) {
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a16] via-transparent to-transparent" />
+        <span className="card-scan" aria-hidden />
         <span className="font-mono-cyber absolute left-3 top-3 border border-white/20 bg-black/70 px-2.5 py-1 text-[9px] tracking-[0.3em] text-white/70">
           {r.id}
         </span>

@@ -63,6 +63,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string }[]
     links: [
       { href: "/author", label: "Об авторе" },
       { href: "/support", label: "Поддержать" },
+      { href: "/contact", label: "Выход на связь" },
     ],
   },
 ];
@@ -103,6 +104,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
     links: [
       { href: "/author", label: "Об авторе" },
       { href: "/support", label: "Поддержать автора" },
+      { href: "/contact", label: "Выход на связь" },
     ],
   },
 ];

@@ -112,6 +112,7 @@ export default function BooksPage() {
                   >
                     {book.code}
                   </span>
+                  <span className="card-scan" aria-hidden />
                 </Link>
 
                 {/* текст */}

@@ -93,6 +93,7 @@ export default function ChroniclesPage() {
                           className="cover-tone object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a16] via-transparent to-transparent" />
+                        <span className="card-scan" aria-hidden />
                         <p className="font-mono-cyber absolute bottom-2 left-2 text-[8px] uppercase tracking-[0.25em] text-white/60">
                           реконструкция сцены
                         </p>

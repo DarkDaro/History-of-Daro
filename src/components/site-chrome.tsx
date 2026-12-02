@@ -37,6 +37,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string }[]
     title: "Читать",
     links: [
       { href: "/start", label: "С чего начать" },
+      { href: "/faq", label: "Частые вопросы" },
       { href: "/excerpts", label: "Фрагменты" },
       { href: "/chronicles", label: "Хроники" },
     ],
@@ -72,6 +73,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
     title: "Цикл",
     links: [
       { href: "/start", label: "С чего начать" },
+      { href: "/faq", label: "Частые вопросы" },
       { href: "/books", label: "Книги" },
       { href: "/excerpts", label: "Фрагменты" },
       { href: "/story", label: "Суть" },

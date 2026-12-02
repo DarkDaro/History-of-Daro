@@ -36,6 +36,9 @@ export function CodexCard({ r, accent }: { r: CodexEntry; accent: Accent }) {
   const a = ACCENT_CLASSES[accent];
   const accentText =
     accent === "cyan" ? "neon-cyan" : accent === "magenta" ? "neon-magenta" : "text-[var(--neon-amber)]";
+  // Закрытые файлы (группа канона «closed»): штамп на визуальной записи —
+  // реестр не расшифровал дело целиком; UI-словарь, не канон-факт.
+  const isClosed = r.group === "closed";
 
   return (
     <article className={`group lift-card ${a.lift} relative flex h-full flex-col border border-white/10 bg-white/[0.03] backdrop-blur-sm transition-colors duration-300 hover:border-white/25`}>
@@ -67,6 +70,11 @@ export function CodexCard({ r, accent }: { r: CodexEntry; accent: Accent }) {
         <span className="font-mono-cyber absolute left-3 top-3 border border-white/20 bg-black/70 px-2.5 py-1 text-[9px] tracking-[0.3em] text-white/70">
           {r.id}
         </span>
+        {isClosed && (
+          <span className="font-mono-cyber absolute right-3 top-3 -rotate-2 border border-[var(--neon-magenta)]/60 bg-black/70 px-2.5 py-1 text-[9px] uppercase tracking-[0.3em] text-[var(--neon-magenta)]">
+            Доступ закрыт
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-6">

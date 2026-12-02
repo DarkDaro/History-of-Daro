@@ -230,7 +230,9 @@ export function CharacterDossier({ items }: { items: CodexEntry[] }) {
                 </span>
                 <span className="font-mono-cyber flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-white/40">
                   <span className={`pulse-dot h-1.5 w-1.5 rounded-full ${ACCENT_DOT[active.accent]}`} aria-hidden />
-                  файл в доступе сопротивления
+                  {active.group === "closed"
+                    ? "дело с ограниченным доступом"
+                    : "файл в доступе сопротивления"}
                 </span>
               </div>
               <h2 className="font-display mt-4 text-3xl uppercase leading-none tracking-wide text-white sm:text-4xl">

@@ -4,7 +4,7 @@
 > Здесь записано, что в проекте есть, почему оно устроено именно так, что
 > отключено и как это вернуть, а также как откатить любую правку.
 > Файл живёт в корне репозитория и обновляется вместе с проектом.
-> Последнее обновление: 2026-11-03.
+> Последнее обновление: 2026-12-02.
 > Итоги сессий — SESSIONS.md; бэклог развития, идеи и хвосты — BACKLOG.md
 > (решение 2026-11-03: этот файл — только паспорт, дальше не раздувать).
 
@@ -803,5 +803,127 @@ node scripts/check-content.mjs && npx tsc --noEmit \
   рабочая копия = канон, дерево чистое; прочитать хвост PROJECT-META.md,
   статусы ROADMAP.md и BACKLOG.md, свежие записи SESSIONS.md, чтобы
   не делать сделанное заново.
+- Фронтенд-работа — начать с §17 (карта дизайн-системы, навигации,
+  карточек и маршрутов), чтобы не перечитывать скрипты заново.
 - Дальше — чанки по п. 16.2: пайплайн (16.3) → коммит → пуш → CI →
   отчёт с хешем.
+
+---
+
+## 17. Фронтенд-исследование: дизайн-система, карточки, навигация (2026-12-02)
+
+Разовое исследование кода, зафиксированное, чтобы новая сессия входила
+в контекст без перечитывания скриптов. Здесь — фактическая карта
+дизайн-системы: где что живёт и какие правила соблюдаются при любой
+доработке. Канон не трогается: источники текстов и фактов —
+`src/content/*`.
+
+### 17.1 Токены и атмосфера (src/app/globals.css, ~1080 строк)
+
+- База: `body` — фон `#05050a` (layout.tsx); тёмная тема — блок
+  `.dark` (shadcn-токены в oklch). Светлые токены `:root` — заглушка
+  shadcn, сайт всегда тёмный.
+- Неон-палитра (четыре переменных, новых цветов не вводить):
+  `--neon-cyan #00f0ff` — основной; `--neon-magenta #ff2a6d` —
+  опасность/антипод; `--neon-purple #b537f2`; `--neon-amber #f9c80e` —
+  акцент. Все эффекты строятся на них (color-mix/rgba).
+- Шрифты (layout.tsx, next/font/google): display — Russo_One
+  (`--font-display`), текст — Play (`--font-body`), моно —
+  JetBrains_Mono (`--font-mono`); классы-входы: `.font-display`,
+  `.font-cyber`, `.font-mono-cyber`.
+- Библиотека эффектов — группы классов:
+  - текст и заголовки: `.glitch`, `.glitch-title`, `.neon-cyan`,
+    `.neon-magenta`, `.text-gradient-cyan`, `.text-chromatic`,
+    `.title-breathe`, машинописная строка (`.typewriter`,
+    `.hero-typeline`, `.tw-caret`);
+  - сканы, лучи, сетки: `.scanlines`, `.scanlines-box`,
+    `.scan-sweep`, `.beam-border`/`.beam-border-static`, `.cyber-grid`,
+    `.grid-floor`, `.data-line`, `.hud-corner` (уголки карточки,
+    суффиксы `-cyan/-magenta/-amber`), `.card-scan` (линия скана досье
+    при hover, session 15);
+  - среда/погода: `.rain-layer`/`.rain-drop` (cyan/magenta),
+    `.glass-rain`, `.fog-drift`/`.fog-drift-rev`, `.hero-fog`,
+    `.fog-mask*`/`.glass-mask*`, `.aurora-blob`, `.eclipse`,
+    `.lightning-flash`;
+  - движение интерфейса: `.marquee-track` (бегущая строка),
+    `.flicker`, `.sign-flicker`, `.pulse-dot`, `.float-y(-slow)`,
+    `.neon-breathe`, `.eq-bars` (эквалайзер аудио), `.boot-overlay`/
+    `.boot-closed` (boot-заставка);
+  - кнопки и навигация: `.nav-link` (линия подчёркивания,
+    `data-active`), `.btn-beam` (бегущий блик);
+  - карточки: `.lift-card` (подъём + свечение `-cyan/-magenta/-amber`),
+    `.cover-tone` (тон обложки при hover);
+  - служебные: `.skip-link`, `.excerpt-scroll`, `.daro-slider`,
+    `.vignette`, `.noise-overlay`, `.cm-*` (карта города),
+    `.ghost-num`.
+- Правило reduced-motion: в конце globals.css блок гасит движение
+  при `prefers-reduced-motion`; каждый новый анимированный класс
+  обязан там же отключаться (прецедент — `.card-scan`).
+
+### 17.2 Навигация (src/components/site-chrome.tsx)
+
+- Верхняя панель `NAV_MAIN` (4 пункта): /books «Книги», /story
+  «Суть», /world «Мир», /characters «Персонажи».
+- Выпадающее «Ещё» `NAV_MORE` — 4 группы: «Читать» (/start, /faq,
+  /excerpts, /chronicles), «Мир» (/corporations, /map, /timeline),
+  «Кодекс» (/implants, /armory, /glossary), «Автор» (/author,
+  /support).
+- Мобильное меню `NAV_MOBILE_GROUPS`: «Цикл» (/start, /faq, /books,
+  /excerpts, /story, /chronicles), «Мир», «Кодекс», «Автор».
+- Активный пункт: `isActive()` → `data-active="true"` → линия
+  `.nav-link::after`. Новая страница = строка в NAV_MORE/NAV_MOBILE
+  (значимая — ещё и в NAV_MAIN).
+- Поиск: Ctrl+K — `search-palette.tsx` поверх `src/lib/search-index.ts`
+  (индекс собирается из модулей канона при сборке, Fuse.js по
+  title/keywords/text; группы PG-*).
+- Прочее: `reading-progress.tsx` — линия прогресса чтения по нижней
+  кромке шапки (rAF-троттлинг, пассивные слушатели); `scroll-top.tsx`
+  — кнопка «наверх»; `copy-link-button.tsx` — «поделиться»;
+  аудио-контур — `ambient-audio.tsx` + `lib/audio-engine.ts`,
+  `lib/audio-themes.ts`, `lib/sfx.ts` (паспорт — п. 11).
+
+### 17.3 Карточная система (src/components/)
+
+- `codex-card.tsx` — базовая карточка кодекса (персонажи, импланты):
+  `hud-corner` по accent, `lift-card`, скан `.card-scan`; данные —
+  `CodexEntry` из content.
+- Досье: `dossier-console.tsx` (консоль файлов, `DossierFile`),
+  `character-dossier.tsx` (досье персонажей); карточка корпорации
+  открывает досье-панель (`corporation-registry.tsx`).
+- Чтение: `book-detail.tsx` (том; обложка со сканом),
+  `excerpt-reader.tsx` (фрагмент; мини-обложка со сканом),
+  `chronicle-detail.tsx` (хроника; реконструкция сцены со сканом) —
+  точки применения `.card-scan` (чанк 7d2eaec).
+- Прочие реестры и блоки: `resistance-grid.tsx` (фракции
+  `outside: true`), `weapon-specs.tsx` (канон-каталог оружия),
+  `gallery-grid.tsx` (фильтр + лайтбокс), `calendar-view.tsx`,
+  `timeline-view.tsx`, `home-blocks.tsx` (блоки главной),
+  `blocks.tsx` (Chip и мелочи), `random-excerpt-button.tsx`,
+  `subscribe-form.tsx`, `support-actions.tsx`.
+
+### 17.4 Маршруты (src/app/, sitemap.ts)
+
+- Статика: главная, /start, /faq, /books (+ tom-1..tom-3), /story,
+  /world, /characters, /corporations, /map, /timeline, /implants,
+  /armory, /glossary, /excerpts (+ [slug]), /chronicles
+  (+ pobeg-ohotnika), /gallery, /author, /support. Служебные:
+  /feed.xml (route), robots.ts, manifest.ts, not-found.tsx.
+- Sitemap — 26 записей (проверка `check-content` 26=26 на
+  2026-12-02): новая страница обязана попасть в sitemap.ts, иначе
+  проверка падает.
+- Сборка: статический экспорт `npm run build:static`
+  (scripts/build-static.mjs) → `out/` на GitHub Pages (п. 4–5).
+
+### 17.5 Правила любой фронтенд-доработки
+
+1. Дизайн-система зафиксирована (п. 1): палитра, шрифты и классы
+   17.1 не заменяются; новое собирается из существующих токенов.
+2. Канон — только из `src/content/*`: компоненты не выдумывают
+   факты; тексты проходят anti-slop (`rules-kit/anti-slop.md`,
+   `rules-kit/scripts/check-slop.py`).
+3. Новая страница = маршрут + запись в site-chrome (NAV_MORE/
+   NAV_MOBILE) + группа в search-index (PG-*) + sitemap.ts +
+   `check-content` N=N.
+4. Любая анимация — с отключением в reduced-motion-блоке.
+5. Пайплайн чанка (п. 16.3): lint → check-slop → check-content →
+   build:static → smoke → коммит (1 коммит = 1 причина) → пуш.

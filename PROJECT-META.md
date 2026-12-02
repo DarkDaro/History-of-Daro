@@ -864,10 +864,13 @@ node scripts/check-content.mjs && npx tsc --noEmit \
 
 - Верхняя панель `NAV_MAIN` (4 пункта): /books «Книги», /story
   «Суть», /world «Мир», /characters «Персонажи».
-- Выпадающее «Ещё» `NAV_MORE` — 4 группы: «Читать» (/start, /faq,
-  /excerpts, /chronicles), «Мир» (/corporations, /map, /timeline),
-  «Кодекс» (/implants, /armory, /glossary), «Автор» (/author,
-  /support).
+- Выпадающее «Ещё» `NAV_MORE` — 4 группы с однострочными подписями
+  `hint` (индекс архива, панель 32rem, подсветка при наведении —
+  group-data-[highlighted]; мобильное меню без подписей):
+  «Читать» (/start, /faq, /excerpts, /chronicles),
+  «Мир» (/corporations, /map, /timeline),
+  «Кодекс» (/implants, /armory, /glossary),
+  «Автор» (/author, /support, /contact).
 - Мобильное меню `NAV_MOBILE_GROUPS`: «Цикл» (/start, /faq, /books,
   /excerpts, /story, /chronicles), «Мир», «Кодекс», «Автор».
 - Активный пункт: `isActive()` → `data-active="true"` → линия
@@ -886,7 +889,8 @@ node scripts/check-content.mjs && npx tsc --noEmit \
 
 - `codex-card.tsx` — базовая карточка кодекса (персонажи, импланты):
   `hud-corner` по accent, `lift-card`, скан `.card-scan`; данные —
-  `CodexEntry` из content.
+  `CodexEntry` из content; для группы канона `closed` — штамп
+  «ДОСТУП ЗАКРЫТ» на визуальной записи (magenta, поворот печати).
 - Досье: `dossier-console.tsx` (консоль файлов, `DossierFile`),
   `character-dossier.tsx` (досье персонажей); карточка корпорации
   открывает досье-панель (`corporation-registry.tsx`).
@@ -903,12 +907,12 @@ node scripts/check-content.mjs && npx tsc --noEmit \
 
 ### 17.4 Маршруты (src/app/, sitemap.ts)
 
-- Статика: главная, /start, /faq, /books (+ tom-1..tom-3), /story,
+- Статика: главная, /start, /faq, /contact, /books (+ tom-1..tom-3), /story,
   /world, /characters, /corporations, /map, /timeline, /implants,
   /armory, /glossary, /excerpts (+ [slug]), /chronicles
   (+ pobeg-ohotnika), /gallery, /author, /support. Служебные:
   /feed.xml (route), robots.ts, manifest.ts, not-found.tsx.
-- Sitemap — 26 записей (проверка `check-content` 26=26 на
+- Sitemap — 27 записей (проверка `check-content` 27=27 на
   2026-12-02): новая страница обязана попасть в sitemap.ts, иначе
   проверка падает.
 - Сборка: статический экспорт `npm run build:static`

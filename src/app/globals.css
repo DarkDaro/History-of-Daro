@@ -1030,12 +1030,44 @@ body {
   50%      { border-right-color: transparent; }
 }
 
+/* --- Скан записи при наведении на карточку кодекса: тонкая
+       световая линия проходит по визуальному блоку сверху вниз,
+       как сканер досье. Вне hover — невидима; overflow-hidden
+       родителя прячет линию вне прогона. --- */
+.card-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-100%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--neon-cyan) 12%, transparent) 44%,
+    color-mix(in srgb, var(--neon-cyan) 50%, transparent) 50%,
+    color-mix(in srgb, var(--neon-cyan) 12%, transparent) 56%,
+    transparent 100%
+  );
+}
+.group:hover .card-scan {
+  opacity: 1;
+  animation: card-scan-run 0.9s ease-in-out 1;
+}
+@keyframes card-scan-run {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(100%); }
+}
+
 /* --- reduced motion: всё движущееся гасится; строка машинки
        показывается целиком, без курсора (без анимации ширины
        inline-block сворачивается в полную ширину сам) --- */
 @media (prefers-reduced-motion: reduce) {
   .title-breathe, .hero-fog {
     animation: none !important;
+  }
+  .group:hover .card-scan {
+    animation: none !important;
+    opacity: 0;
   }
   .group:hover .glitch-title {
     animation: none !important;

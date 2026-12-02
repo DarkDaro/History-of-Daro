@@ -36,6 +36,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string }[]
   {
     title: "Читать",
     links: [
+      { href: "/start", label: "С чего начать" },
       { href: "/excerpts", label: "Фрагменты" },
       { href: "/chronicles", label: "Хроники" },
     ],
@@ -65,11 +66,12 @@ export const NAV_MORE: { title: string; links: { href: string; label: string }[]
   },
 ];
 
-/** Мобильное меню: все 15 маршрутов, сгруппированные по темам. */
+/** Мобильное меню: все маршруты, сгруппированные по темам. */
 const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Цикл",
     links: [
+      { href: "/start", label: "С чего начать" },
       { href: "/books", label: "Книги" },
       { href: "/excerpts", label: "Фрагменты" },
       { href: "/story", label: "Суть" },
@@ -151,6 +153,33 @@ export function SiteNav() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Линия прогресса чтения по нижней кромке шапки: глубина прокрутки
+  // страницы → scaleX линии (rAF-троттлинг, пассивные слушатели).
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = progressRef.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      el.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
@@ -325,6 +354,15 @@ export function SiteNav() {
           ))}
         </div>
       )}
+
+      {/* линия прогресса чтения по нижней кромке шапки */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px">
+        <div
+          ref={progressRef}
+          className="h-full origin-left bg-[var(--neon-cyan)] shadow-[0_0_8px_var(--neon-cyan)]"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
 
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>

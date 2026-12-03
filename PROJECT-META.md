@@ -739,17 +739,23 @@ GitHub (канон), локальный ПК, рабочая копия песо
 
 ### 16.3 Пайплайн перед коммитом (обязателен, без исключений)
 ```
-node scripts/check-content.mjs && npx tsc --noEmit \
-  && npx eslint <изменённые файлы> && npm run build
+npm run lint && python3 rules-kit/scripts/check-slop.py \
+  && node scripts/check-content.mjs \
+  && npm run build:static && npm run smoke
 ```
-- Всё подсветившееся чинить ДО коммита; `npm run build` должен пройти
-  целиком. Для правок только docs (md) — eslint по файлам пропускается.
-- Правка ТОЛЬКО .md-файлов (метафайлы, ROADMAP, гайды) — без пайплайна
-  вовсе: коммит сразу (решение автора 2026-11-03). Пайплайн обязателен
-  для кода и контента.
+- Всё подсветившееся чинить ДО коммита; сборка должна пройти
+  целиком. Для правок только docs (md) — пайплайн сокращается до
+  check-slop (решение автора 2026-11-03; lint по md бессмыслен).
+- Пайплайн обязателен для кода и контента; порядок — как выше:
+  lint → anti-slop → контент → сборка → смоук.
 - Статика для Pages: `npm run build:static` → `out/`; смоук статики
-  `npm run smoke` (20 маршрутов + sitemap/robots/manifest) — при правках
-  сборки/метаданных.
+  `npm run smoke` — маршрутные и служебные проверки (на 2026-12-02:
+  31 проверка; счётчик растёт с новыми страницами).
+- Визуальная проверка правок фронтенда: скриншоты изменённых мест
+  через playwright (serv out/ + снимки — scripts/shot-chunk.cjs,
+  scripts/shot-quotes.cjs; новый инструмент копируется под задачу).
+  Смотрятся глазами до коммита: ломаная вёрстка, перегруз текстом,
+  потерянный неон — чинятся до пуша.
 - После пуша — проверка CI (scripts/check-run.py или API check-runs
   по sha); первый ответ часто «pending» → пауза 45–75 с и повтор.
   Красный CI = чанк не закрыт.
@@ -907,12 +913,12 @@ node scripts/check-content.mjs && npx tsc --noEmit \
 
 ### 17.4 Маршруты (src/app/, sitemap.ts)
 
-- Статика: главная, /start, /faq, /contact, /books (+ tom-1..tom-3), /story,
+- Статика: главная, /start, /faq, /contact, /quotes, /books (+ tom-1..tom-3), /story,
   /world, /characters, /corporations, /map, /timeline, /implants,
   /armory, /glossary, /excerpts (+ [slug]), /chronicles
   (+ pobeg-ohotnika), /gallery, /author, /support. Служебные:
   /feed.xml (route), robots.ts, manifest.ts, not-found.tsx.
-- Sitemap — 27 записей (проверка `check-content` 27=27 на
+- Sitemap — 28 записей (проверка `check-content` 28=28 на
   2026-12-02): новая страница обязана попасть в sitemap.ts, иначе
   проверка падает.
 - Сборка: статический экспорт `npm run build:static`

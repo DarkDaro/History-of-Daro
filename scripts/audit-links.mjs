@@ -16,6 +16,11 @@ const noBase = (raw) =>
     ? `БЕЗ БАЗЫ (${BASE})`
     : null;
 
+/* якоря могут нести метасимволы regex (канон-id закрытых дел вида
+   «VS-???» — знаки вопроса) — экранируем перед new RegExp,
+   иначе «Nothing to repeat» валит краулер (CI, 2026-12-02) */
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
 const routes = [...sitemap.matchAll(/<loc>[^<]*<\/loc>/g)]
   .map((m) => m[0].replace(/<\/?loc>/g, ""))
@@ -52,7 +57,7 @@ for (const route of pages) {
     if (raw.startsWith("#")) {
       // якорь на той же странице
       const id = raw.slice(1);
-      if (!new RegExp(`id="${id}"`).test(html)) anchorsBroken.push([route, raw]);
+      if (!new RegExp(`id="${escRe(id)}"`).test(html)) anchorsBroken.push([route, raw]);
       continue;
     }
     // внутренний путь, возможно с якорем
@@ -77,7 +82,7 @@ for (const route of pages) {
       const html2 = existsSync(join(targetFile, "index.html"))
         ? readFileSync(join(targetFile, "index.html"), "utf8")
         : readFileSync(existsSync(targetFile) ? targetFile : targetFile + ".html", "utf8");
-      if (!new RegExp(`id="${hash}"`).test(html2)) anchorsBroken.push([route, raw]);
+      if (!new RegExp(`id="${escRe(hash)}"`).test(html2)) anchorsBroken.push([route, raw]);
     }
   }
 }

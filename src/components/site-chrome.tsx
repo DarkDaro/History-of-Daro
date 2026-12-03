@@ -41,6 +41,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string; hi
       { href: "/faq", label: "Частые вопросы", hint: "порядок чтения, стоимость, права" },
       { href: "/excerpts", label: "Фрагменты", hint: "читалка: эпизоды трёх томов" },
       { href: "/chronicles", label: "Хроники", hint: "восстановленные записи города" },
+      { href: "/quotes", label: "Цитаты", hint: "перехваченный эфир: материал для постов" },
     ],
   },
   {
@@ -80,6 +81,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
       { href: "/excerpts", label: "Фрагменты" },
       { href: "/story", label: "Суть" },
       { href: "/chronicles", label: "Хроники" },
+      { href: "/quotes", label: "Цитаты" },
     ],
   },
   {

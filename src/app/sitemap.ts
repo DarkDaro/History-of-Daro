@@ -39,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/author", priority: 0.6, freq: "monthly" },
     { path: "/support", priority: 0.5, freq: "monthly" },
     { path: "/contact", priority: 0.6, freq: "monthly" },
+    { path: "/quotes", priority: 0.6, freq: "weekly" },
   ];
 
   return routes.map((r) => ({

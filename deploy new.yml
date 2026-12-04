@@ -1,0 +1,117 @@
+name: Deploy to GitHub Pages
+
+# Автодеплой статической версии сайта на GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22' # Можно заменить на node-version-file: '.nvmrc'
+          cache: 'npm' # ✅ Включает кэширование node_modules для ускорения
+
+      - name: Lint GitHub Actions workflows
+        uses: reviewdog/action-actionlint@v1
+        with:
+          reporter: github-check
+        continue-on-error: true # ✅ Не ломает сборку, но предупреждает об ошибках в YAML
+
+      - name: Lint content
+        run: node scripts/check-content.mjs
+
+      - name: Install dependencies
+        run: npm ci # ✅ Детерминированная установка вместо npm install
+
+      - name: Compute base path
+        id: base
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          if [[ "$REPO" == *.github.io ]]; then
+            echo "path=" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=/$REPO" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Clean previous builds
+        run: rm -rf .next out # ✅ Гарантирует отсутствие артефактов прошлых сборок
+
+      - name: Build static site
+        run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
+          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io${{ steps.base.outputs.path }}
+          NEXT_PUBLIC_FORM_ENDPOINT: ${{ vars.NEXT_PUBLIC_FORM_ENDPOINT || '' }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL || '' }}
+
+      - name: Smoke static output
+        run: npm run smoke
+
+      - name: Audit internal links
+        run: node scripts/audit-links.mjs
+        env:
+          REQUIRE_BASE: "1"
+
+      # ✅ ОПЦИОНАЛЬНО: Проверка производительности, стилей и анимаций (Lighthouse)
+      # Требует наличия файла lighthouserc.json в корне репозитория (шаблон ниже)
+      - name: Start local server for Lighthouse
+        run: npx serve out -p 3000 &
+
+      - name: Wait for server to be ready
+        run: sleep 5
+
+      - name: Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            http://localhost:3000/
+          configPath: './lighthouserc.json'
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+        continue-on-error: true # ✅ Пока только предупреждает, чтобы не блокировать деплой
+
+      - name: Add .nojekyll
+        run: touch out/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      # ✅ Уведомление о создании деплоя (можно расширить до создания Issue при ошибке)
+      - name: Notify on success
+        if: success()
+        run: echo "✅ Деплой успешно завершен: ${{ steps.deployment.outputs.page_url }}"

@@ -65,7 +65,9 @@ export function ExcerptReader({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[300px_1fr]">
             {/* карточка файла */}
-            <Reveal className="space-y-6">
+            {/* на мобильном текст раньше меты: карточка файла и связи —
+                после фрагмента (order-2), на lg — сайдбар слева */}
+            <Reveal className="order-2 space-y-6 lg:order-1">
               <div className="relative">
                 <Corners color={e.accent} />
                 <div className="beam-border-static p-5">
@@ -140,7 +142,7 @@ export function ExcerptReader({
             </Reveal>
 
             {/* текст фрагмента */}
-            <div>
+            <div className="order-1 lg:order-2">
               <Reveal>
                 <p className={`font-mono-cyber border border-white/10 bg-black/60 px-4 py-3 text-xs tracking-[0.1em] ${ACCENT_TEXT[e.accent]}`}>
                   <Typewriter text={`> daro://fragments/${e.slug} · расшифровка завершена · чтение разрешено`} />
@@ -176,7 +178,7 @@ export function ExcerptReader({
                         className={`font-cyber leading-relaxed ${
                           p.length <= 40
                             ? "text-base font-bold text-white/90 sm:text-lg"
-                            : "text-sm text-white/75 sm:text-base"
+                            : "text-[15px] text-white/75 sm:text-base"
                         }`}
                       >
                         {p}
@@ -195,7 +197,7 @@ export function ExcerptReader({
                             <ScrollText className="h-3 w-3" aria-hidden />
                             {line.speaker}
                           </p>
-                          <p className="font-mono-cyber mt-1.5 text-xs leading-relaxed tracking-[0.08em] text-white/85">
+                          <p className="font-mono-cyber mt-1.5 text-[13px] leading-relaxed tracking-[0.08em] text-white/85">
                             «{line.text}»
                           </p>
                         </div>

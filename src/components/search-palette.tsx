@@ -8,6 +8,7 @@ import Fuse from "fuse.js";
 import { CornerDownLeft, FileSearch } from "lucide-react";
 import { SEARCH_INDEX, type SearchRecord } from "@/lib/search-index";
 import { sfx } from "@/lib/sfx";
+import { stripBasePath } from "@/lib/utils";
 
 /* ============================================================
    Палитра поиска (Ctrl+K / Cmd+K): терминальный ввод, поиск по
@@ -49,7 +50,7 @@ const fuse = new Fuse(SEARCH_INDEX, {
 
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = stripBasePath(usePathname());
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);

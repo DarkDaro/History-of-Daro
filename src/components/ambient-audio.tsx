@@ -13,6 +13,7 @@ import {
 } from "@/lib/audio-engine";
 import { createMusicLayer, themeForPathname } from "@/lib/audio-themes";
 import { etherEnabled, setEtherEnabled } from "@/lib/sfx";
+import { stripBasePath } from "@/lib/utils";
 
 /* ============================================================
    CyberAmbient — генеративный дарк-эмбиент на Web Audio API.
@@ -290,7 +291,7 @@ export function CyberAmbientButton() {
   const [playing, setPlaying] = useState(false);
   const [armed, setArmed] = useState(false); // pref «on», ждём первый жест
   const [supported, setSupported] = useState(true);
-  const pathname = usePathname();
+  const pathname = stripBasePath(usePathname());
   const engineRef = useRef<{
     ctx: AudioContext;
     master: GainNode;

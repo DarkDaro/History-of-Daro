@@ -9,6 +9,7 @@ import { SearchPalette } from "@/components/search-palette";
 import { EffectsToggle } from "@/components/effects-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { sfx } from "@/lib/sfx";
+import { stripBasePath } from "@/lib/utils";
 import { asset } from "@/lib/content";
 
 /* ============================================================
@@ -131,7 +132,10 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function SiteNav() {
-  const pathname = usePathname();
+  // stripBasePath: на прямых заходах usePathname() приносит basePath
+  // («/History-of-Daro/...») и подсветка активного раздела молча
+  // не сходится — срезаем префикс (см. src/lib/utils.ts).
+  const pathname = stripBasePath(usePathname());
 
   // A5: короткий «вжух» при смене страницы (первый рендер — без звука).
   const prevRoute = useRef(pathname);
@@ -150,6 +154,26 @@ export function SiteNav() {
     setPrevPath(pathname);
     if (menuOpen) setMenuOpen(false);
   }
+
+  // Пока меню открыто, страница под ним не прокручивается; Esc и переход
+  // на десктопную ширину (lg) закрывают меню.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onDesktop = () => desktop.matches && setMenuOpen(false);
+    desktop.addEventListener("change", onDesktop);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      desktop.removeEventListener("change", onDesktop);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   // Ctrl+K / Cmd+K открывает палитру поиска с любой страницы.
   useEffect(() => {
@@ -318,8 +342,9 @@ export function SiteNav() {
               setMenuOpen((v) => !v);
             }}
             aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
             aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
-            className="neon-border-cyan p-2 text-[var(--neon-cyan)] lg:hidden"
+            className="neon-border-cyan p-2.5 text-[var(--neon-cyan)] lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
@@ -327,7 +352,20 @@ export function SiteNav() {
       </nav>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#05050a]/95 lg:hidden">
+        <div
+          aria-hidden
+          onClick={() => {
+            sfx("close");
+            setMenuOpen(false);
+          }}
+          className="fixed inset-x-0 bottom-0 top-16 z-0 bg-black/70 backdrop-blur-sm lg:hidden"
+        />
+      )}
+      {menuOpen && (
+        <div
+          id="mobile-menu"
+          className="relative z-10 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#05050a]/95 lg:hidden"
+        >
           {/* Галерея — первой строкой, выделенная. */}
           <div className="px-4 pt-4">
             <Link
@@ -337,18 +375,21 @@ export function SiteNav() {
                 setMenuOpen(false);
               }}
               data-active={isActive(pathname, "/gallery") ? "true" : undefined}
-              className="neon-border-magenta flex items-center gap-3 px-3 py-3 font-mono-cyber text-sm uppercase tracking-[0.25em] text-[var(--neon-magenta)]"
+              className="neon-border-magenta flex min-h-[48px] items-center gap-3 px-3 py-2.5 font-mono-cyber text-sm uppercase tracking-[0.25em] text-[var(--neon-magenta)]"
             >
               <Images className="h-4 w-4 shrink-0" aria-hidden />
               Галерея
             </Link>
           </div>
           {NAV_MOBILE_GROUPS.map((g) => (
-            <div key={g.title} className="px-4 pb-2 pt-4">
-              <p className="font-mono-cyber px-2 text-[9px] uppercase tracking-[0.35em] text-white/40">
+            <div key={g.title} className="px-4 pb-1 pt-4">
+              <p className="font-mono-cyber flex items-center gap-3 px-2 text-[9px] uppercase tracking-[0.35em] text-white/55">
+                <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-[var(--neon-cyan)] shadow-[0_0_6px_var(--neon-cyan)]" />
                 {g.title}
+                <span aria-hidden className="h-px flex-1 bg-white/10" />
               </p>
-              <ul className="mt-1 space-y-0.5">
+              {/* две колонки: всё меню помещается на один экран 390px */}
+              <ul className="mt-1 grid grid-cols-2 gap-x-2">
                 {g.links.map((l) => (
                   <li key={l.href}>
                     <Link
@@ -357,7 +398,7 @@ export function SiteNav() {
                         sfx("click");
                         setMenuOpen(false);
                       }}
-                      className="block px-2 py-3 font-mono-cyber text-sm uppercase tracking-[0.25em] text-white/80 hover:text-[var(--neon-cyan)]"
+                      className="flex min-h-[44px] items-center px-2 font-mono-cyber text-[11px] uppercase leading-snug tracking-[0.18em] text-white/75 transition-colors hover:text-[var(--neon-cyan)] data-[active=true]:bg-white/[0.05] data-[active=true]:text-[var(--neon-cyan)] data-[active=true]:shadow-[inset_2px_0_0_var(--neon-cyan)]"
                       data-active={isActive(pathname, l.href) ? "true" : undefined}
                     >
                       {"//"} {l.label}
@@ -368,7 +409,7 @@ export function SiteNav() {
             </div>
           ))}
           {/* «Шум и свет»: тяжёлые эффекты отключаются в один тап (§18) */}
-          <div className="border-t border-white/10 px-4 pb-6 pt-5">
+          <div className="border-t border-white/10 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
             <EffectsToggle className="w-full justify-center" />
           </div>
         </div>

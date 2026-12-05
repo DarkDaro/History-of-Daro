@@ -1,5 +1,7 @@
 # История Даро — промо-сайт трилогии
 
+[![Deploy to GitHub Pages](https://github.com/DarkDaro/History-of-Daro/actions/workflows/deploy.yml/badge.svg)](https://github.com/DarkDaro/History-of-Daro/actions/workflows/deploy.yml)
+
 Сайт литературного цикла **«История Даро»** — антиутопия с элементами
 постапокалипсиса, боевик и неонуар. Действие — 2147 год, город
 **Хи-Мигата**, семь корпораций, антигерой **Даро** (актив, ушедший с

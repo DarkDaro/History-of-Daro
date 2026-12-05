@@ -2,6 +2,11 @@ name: Deploy to GitHub Pages
 
 # Автодеплой статической версии сайта на GitHub Pages.
 # Pages включается автоматически (enablement: true в configure-pages).
+#
+# Апгрейд 2026-12-05 по внешнему CI/CD-аудиту (файл CI-CD-AUDIT-REPORT.md):
+# npm ci + кэш npm, .nvmrc, actionlint (warn), очистка перед сборкой,
+# Lighthouse CI (warn-only). Слитая версия: шаги аудита + прежние
+# комментарии; кандидат «deploy new.yml» — в archive/2026-12-05/.
 
 on:
   push:
@@ -23,15 +28,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Версия Node — единственный источник .nvmrc (аудит: не хардкодить).
+      # cache: npm — кэш зависимостей, сборка быстрее.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      # Линт самих workflow-файлов: только предупреждает (continue-on-error),
+      # сборку не ломает (решение по аудиту: подстраховка, не гейт).
+      - name: Lint GitHub Actions workflows
+        uses: reviewdog/action-actionlint@v1
+        with:
+          reporter: github-check
+        continue-on-error: true
 
       - name: Lint content
         run: node scripts/check-content.mjs
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci # детерминированная установка строго по package-lock.json
 
       # Для project-сайта (<owner>.github.io/<repo>) нужен basePath = /<repo>.
       # Для пользовательского домена <owner>.github.io — basePath пустой.
@@ -44,6 +60,11 @@ jobs:
           else
             echo "path=/$REPO" >> "$GITHUB_OUTPUT"
           fi
+
+      # Страховка от артефактов прошлых сборок (аудит CI/CD); в свежем
+      # чекауте папок нет, шаг ничего не стоит.
+      - name: Clean previous builds
+        run: rm -rf .next out
 
       - name: Build static site
         run: npm run build:static
@@ -69,6 +90,31 @@ jobs:
         run: node scripts/audit-links.mjs
         env:
           REQUIRE_BASE: "1"
+
+      # Lighthouse CI — только предупреждает (warn-only, см. lighthouserc.json),
+      # деплой не блокирует. Обход basePath: out копируется в подкаталог
+      # с именем репо, иначе ассеты /History-of-Daro/_next/... дают 404 на
+      # localhost и метки фиктивно низкие.
+      # ПРИ ПЕРЕХОДЕ НА СВОЙ ДОМЕН (basePath пустой): копия в подкаталог
+      # не нужна — сервить out напрямую, url = http://localhost:3000/.
+      - name: Serve static output for Lighthouse
+        run: |
+          mkdir -p "lh/${{ github.event.repository.name }}"
+          cp -r out/* "lh/${{ github.event.repository.name }}/"
+          npx serve lh -p 3000 &
+
+      - name: Wait for server
+        run: sleep 3
+
+      - name: Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            http://localhost:3000/${{ github.event.repository.name }}/
+          configPath: './lighthouserc.json'
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+        continue-on-error: true
 
       - name: Add .nojekyll
         run: touch out/.nojekyll

@@ -1,0 +1,92 @@
+name: Deploy to GitHub Pages
+
+# Автодеплой статической версии сайта на GitHub Pages.
+# Pages включается автоматически (enablement: true в configure-pages).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint content
+        run: node scripts/check-content.mjs
+
+      - name: Install dependencies
+        run: npm install
+
+      # Для project-сайта (<owner>.github.io/<repo>) нужен basePath = /<repo>.
+      # Для пользовательского домена <owner>.github.io — basePath пустой.
+      - name: Compute base path
+        id: base
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          if [[ "$REPO" == *.github.io ]]; then
+            echo "path=" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=/$REPO" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build static site
+        run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
+          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io${{ steps.base.outputs.path }}
+          # Каналы доставки формы подписки (subscribe-form.tsx).
+          # Задаются в Settings → Secrets and variables → Actions → Variables;
+          # пустые значения = честный фолбэк (см. PROJECT-META.md, п. 8).
+          NEXT_PUBLIC_FORM_ENDPOINT: ${{ vars.NEXT_PUBLIC_FORM_ENDPOINT || '' }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL || '' }}
+
+      # Гейт рантайма (BACKLOG п.27, 2026-11-04): сборка проходит и с
+      # кривым сайтом — эти два шага ловят то, что типы/линтер не видят
+      # (прецедент: баг иконок 2026-11-04). Провал шага = деплой не
+      # поедет на Pages. REQUIRE_BASE=1 — строгий Pages-режим краулера;
+      # при переходе на пользовательский домен (basePath пустой) шаг
+      # Audit internal links убрать вместе с этим комментарием.
+      - name: Smoke static output
+        run: npm run smoke
+
+      - name: Audit internal links
+        run: node scripts/audit-links.mjs
+        env:
+          REQUIRE_BASE: "1"
+
+      - name: Add .nojekyll
+        run: touch out/.nojekyll
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

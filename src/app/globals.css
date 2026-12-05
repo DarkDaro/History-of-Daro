@@ -1077,3 +1077,57 @@ body {
     border-right-color: transparent;
   }
 }
+
+/* =====================================================================
+   «ШУМ И СВЕТ» — настройки эффектов (PROJECT-META §18, 2026-12-05).
+   html[data-effects="lite"] — приглушённый режим: движущиеся декорации
+   гасятся (тот же список, что у prefers-reduced-motion, плюс вспышки,
+   скан-линии, эквалайзер, бегущий пунктир карты); JS-атмосфера (дождь,
+   частицы, молнии, брызги, boot-заставка) размонтируется в cyber.tsx.
+   Статичный слой (шум, виньетка, силуэт города) остаётся — без него
+   ломается сцена. Выбор читателя живёт в localStorage (daro:effects),
+   дефолт — lite на мобильных и при системном reduced-motion.
+   ===================================================================== */
+html[data-effects="lite"] .rain-drop,
+html[data-effects="lite"] .grid-floor,
+html[data-effects="lite"] .flicker,
+html[data-effects="lite"] .marquee-track,
+html[data-effects="lite"] .beam-border,
+html[data-effects="lite"] .float-y,
+html[data-effects="lite"] .float-y-slow,
+html[data-effects="lite"] .pulse-dot,
+html[data-effects="lite"] .glitch::before,
+html[data-effects="lite"] .glitch::after,
+html[data-effects="lite"] .sign-flicker,
+html[data-effects="lite"] .neon-breathe,
+html[data-effects="lite"] .glass-rain,
+html[data-effects="lite"] .fog-drift,
+html[data-effects="lite"] .fog-drift-rev,
+html[data-effects="lite"] .cm-patrol,
+html[data-effects="lite"] .title-breathe,
+html[data-effects="lite"] .hero-fog,
+html[data-effects="lite"] .eq-bars i,
+html[data-effects="lite"] .scan-sweep:hover::after,
+html[data-effects="lite"] .splash-ripple,
+html[data-effects="lite"] .lightning-flash {
+  animation: none !important;
+}
+html[data-effects="lite"] .scan-sweep:hover::after {
+  opacity: 0 !important;
+}
+html[data-effects="lite"] .data-line::before,
+html[data-effects="lite"] .data-line::after {
+  animation: none !important;
+  opacity: 0;
+}
+html[data-effects="lite"] .group:hover .card-scan {
+  animation: none !important;
+  opacity: 0;
+}
+html[data-effects="lite"] .group:hover .glitch-title {
+  animation: none !important;
+}
+html[data-effects="lite"] .typewriter {
+  animation: none !important;
+  border-right-color: transparent;
+}

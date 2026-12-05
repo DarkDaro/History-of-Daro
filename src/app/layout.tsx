@@ -8,6 +8,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { ScrollTopButton } from "@/components/scroll-top";
 import { JsonLd } from "@/components/seo";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+import { EFFECTS_BOOT_SCRIPT } from "@/lib/effects";
 
 /* Pages-режим (project-сайт на GitHub Pages): Next не добавляет basePath
    к metadata.icons и теряет файловую favicon-ссылку из src/app/favicon.ico
@@ -112,6 +113,11 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Перейти к содержанию
         </a>
+
+        {/* «Шум и свет» (PROJECT-META §18): режим эффектов ставится до первой
+            отрисовки — без вспышки полного режима на мобильных. Логика —
+            src/lib/effects.ts (EFFECTS_BOOT_SCRIPT), ключ daro:effects. */}
+        <script dangerouslySetInnerHTML={{ __html: EFFECTS_BOOT_SCRIPT }} />
 
         {/* глобальные атмосферные эффекты — на всех страницах */}
         <div className="noise-overlay" aria-hidden />

@@ -64,7 +64,7 @@ const ok = (cond, msg) => {
   console.log("MORE_TITLES:", JSON.stringify(panel.titles));
   console.log("MORE_LINKS:", JSON.stringify(panel.links));
   ok(panel.titles.length === 4, "панель «Ещё»: 4 группы");
-  ok(panel.links.length === 10, "панель «Ещё»: 10 ссылок");
+  ok(panel.links.length === 14, "панель «Ещё»: 14 ссылок (с /quotes, сессия 18)");
   await d.screenshot({ path: "/tmp/render/nav-more-panel.png" });
   await d.keyboard.press("Escape");
 

@@ -114,27 +114,31 @@ export default function ExcerptsPage() {
                         ))}
                       </div>
                     </div>
-                    <div className="flex flex-col justify-between gap-5 border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                      <div className="relative aspect-[2/3] max-h-56 w-full max-w-40 overflow-hidden border border-white/10">
-                        <Image
-                          src={book.cover}
-                          alt={`Обложка тома «${book.title}»`}
-                          fill
-                          sizes="(max-width: 1024px) 160px, 260px"
-                          className="cover-tone object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a16] via-transparent to-transparent" />
-                        <span className="card-scan" aria-hidden />
-                        <p className="font-mono-cyber absolute bottom-2 left-2 text-[8px] uppercase tracking-[0.25em] text-white/60">
-                          обложка тома
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-mono-cyber text-[9px] uppercase tracking-[0.3em] text-white/55">Место действия</p>
-                        <p className="font-cyber mt-2 text-sm leading-relaxed text-white/70">{e.place}</p>
+                    <div className="border-t border-white/10 pt-5 lg:flex lg:flex-col lg:justify-between lg:gap-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                      {/* на мобильном обложка и место действия — в одну строку,
+                          кнопка «Читать» — под ними */}
+                      <div className="flex items-start gap-5 lg:block">
+                        <div className="relative aspect-[2/3] w-28 shrink-0 overflow-hidden border border-white/10 lg:mb-5 lg:w-full lg:max-w-40">
+                          <Image
+                            src={book.cover}
+                            alt={`Обложка тома «${book.title}»`}
+                            fill
+                            sizes="(max-width: 1024px) 112px, 260px"
+                            className="cover-tone object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a16] via-transparent to-transparent" />
+                          <span className="card-scan" aria-hidden />
+                          <p className="font-mono-cyber absolute bottom-2 left-2 text-[8px] uppercase tracking-[0.25em] text-white/60">
+                            обложка тома
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-mono-cyber text-[9px] uppercase tracking-[0.3em] text-white/55">Место действия</p>
+                          <p className="font-cyber mt-2 text-sm leading-relaxed text-white/70">{e.place}</p>
+                        </div>
                       </div>
                       <span
-                        className={`font-mono-cyber inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] ${ACCENT_TEXT[e.accent]}`}
+                        className={`font-mono-cyber mt-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] lg:mt-0 ${ACCENT_TEXT[e.accent]}`}
                       >
                         Читать фрагмент
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden />

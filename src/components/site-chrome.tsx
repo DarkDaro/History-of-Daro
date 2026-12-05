@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Images, Menu, Radio, Search, X } from "lucide-react";
 import { CyberAmbientButton } from "@/components/ambient-audio";
 import { SearchPalette } from "@/components/search-palette";
+import { EffectsToggle } from "@/components/effects-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { sfx } from "@/lib/sfx";
 import { asset } from "@/lib/content";
@@ -366,6 +367,10 @@ export function SiteNav() {
               </ul>
             </div>
           ))}
+          {/* «Шум и свет»: тяжёлые эффекты отключаются в один тап (§18) */}
+          <div className="border-t border-white/10 px-4 pb-6 pt-5">
+            <EffectsToggle className="w-full justify-center" />
+          </div>
         </div>
       )}
 
@@ -436,6 +441,10 @@ export function SiteFooter() {
               </ul>
             </div>
           </div>
+        </div>
+        {/* «Шум и свет»: режим эффектов — под колонками ссылок (§18) */}
+        <div className="mt-10 flex justify-center">
+          <EffectsToggle />
         </div>
         <p className="font-mono-cyber mt-10 border-t border-white/5 pt-6 text-center text-[10px] uppercase tracking-[0.3em] text-white/55">
           © 2026 DarkDaro · Вселенная «Истории Даро» — личный авторский проект

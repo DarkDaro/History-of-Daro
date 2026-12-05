@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useInView } from "framer-motion";
 import { sfx } from "@/lib/sfx";
+import { useEffectsMode } from "@/lib/use-effects-mode";
 
 /* ============================================================
    Переиспользуемые киберпанк-компоненты
@@ -68,8 +69,11 @@ function seeded(i: number, salt: number): number {
   return ((i * 9301 + salt * 49297) % 233280) / 233280;
 }
 
-/** CSS-дождь: анимированные капли */
+/** CSS-дождь: анимированные капли.
+ *  «Шум и свет» (§18): в lite не рендерится — 46 анимированных капель
+ *  на телефоне бьют по батарее; статичная сцена остаётся. */
 export function Rain({ count = 46 }: { count?: number }) {
+  const [effects] = useEffectsMode();
   const drops = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -82,6 +86,7 @@ export function Rain({ count = 46 }: { count?: number }) {
       })),
     [count]
   );
+  if (effects === "lite") return null;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {drops.map((d, i) => (
@@ -189,14 +194,17 @@ export function StatBar({
   );
 }
 
-/** Минималистичный прелоадер: логотип, тонкая линия прогресса, процент */
+/** Минималистичный прелоадер: логотип, тонкая линия прогресса, процент.
+ *  «Шум и свет» (§18): в lite заставки нет — мобильный читатель попадает
+ *  на текст сразу; sfx("boot") тоже не звучит. */
 export function BootOverlay() {
+  const [effects] = useEffectsMode();
   const [progress, setProgress] = useState(0);
   const [closing, setClosing] = useState(false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    if (closing) return;
+    if (closing || effects === "lite") return;
     const t = setInterval(() => {
       setProgress((p) => {
         if (p >= 100) {
@@ -208,16 +216,17 @@ export function BootOverlay() {
       });
     }, 90);
     return () => clearInterval(t);
-  }, [closing]);
+  }, [closing, effects]);
 
   useEffect(() => {
-    if (!closing) return;
+    if (!closing || effects === "lite") return;
     // «Пуск систем» — только если включён «Эфир» (иначе тишина)
     sfx("boot");
     const t = setTimeout(() => setGone(true), 650);
     return () => clearTimeout(t);
-  }, [closing]);
+  }, [closing, effects]);
 
+  if (effects === "lite") return null;
   if (gone) return null;
 
   return (
@@ -339,13 +348,17 @@ interface Particle {
   spark: boolean;
 }
 
-/** Плавающие частицы-спрайты: неоновая пыль и редкие искры (canvas) */
+/** Плавающие частицы-спрайты: неоновая пыль и редкие искры (canvas).
+ *  «Шум и свет» (§18): самый прожорливый эффект (rAF-цикл) — в lite
+ *  canvas не монтируется вовсе. */
 export function AtmosphereFX() {
+  const [effects] = useEffectsMode();
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    if (effects === "lite") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx2d = canvas.getContext("2d");
     if (!ctx2d) return;
@@ -421,7 +434,9 @@ export function AtmosphereFX() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [effects]);
+
+  if (effects === "lite") return null;
 
   return (
     <canvas
@@ -432,8 +447,10 @@ export function AtmosphereFX() {
   );
 }
 
-/** Брызги-круги на мокром полу (CSS, детерминированные) */
+/** Брызги-круги на мокром полу (CSS, детерминированные).
+ *  «Шум и свет» (§18): в lite не рендерится. */
 export function Splashes({ count = 12 }: { count?: number }) {
+  const [effects] = useEffectsMode();
   const drops = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -445,6 +462,7 @@ export function Splashes({ count = 12 }: { count?: number }) {
       })),
     [count]
   );
+  if (effects === "lite") return null;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[26%] overflow-hidden">
       {drops.map((d, i) => (
@@ -465,8 +483,11 @@ export function Splashes({ count = 12 }: { count?: number }) {
   );
 }
 
-/** Вспышки молний (CSS) */
+/** Вспышки молний (CSS).
+ *  «Шум и свет» (§18): в lite не рендерится. */
 export function Lightning() {
+  const [effects] = useEffectsMode();
+  if (effects === "lite") return null;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="lightning-flash absolute inset-0" />

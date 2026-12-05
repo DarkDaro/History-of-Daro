@@ -1131,3 +1131,22 @@ html[data-effects="lite"] .typewriter {
   animation: none !important;
   border-right-color: transparent;
 }
+
+/* --- «Шум и свет» full: opt-in усложнения (аудит сайта, §18) --- */
+/* 3D-tilt карточек (TiltCard): наклон за курсором в полном режиме;
+   в lite transform принудительно сброшен, на тач-устройствах хук не вешается */
+.tilt-card {
+  transition: transform 220ms ease;
+  will-change: transform;
+}
+html[data-effects="lite"] .tilt-card {
+  transform: none !important;
+}
+/* усиленный RGB-расщеп заголовков при наведении — только в полном режиме
+   (в lite глитч-анимации гасятся блоком выше) */
+html[data-effects="full"] .group:hover .glitch-title {
+  text-shadow:
+    2px 0 0 rgba(255, 42, 109, 0.8),
+    -2px 0 0 rgba(0, 240, 255, 0.8),
+    0 0 18px rgba(0, 240, 255, 0.22);
+}

@@ -110,8 +110,12 @@ const WHY_HOOKS = [
 
 export default function Home() {
   const { scrollY } = useScroll();
+  // Параллакс hero: «затмение», город, туман — три слоя на разной глубине
+  // (аудит сайта «усилить глубину»: добавлен туман и масштаб обода).
   const ySun = useTransform(scrollY, [0, 700], [0, 160]);
+  const scaleSun = useTransform(scrollY, [0, 700], [1, 1.18]);
   const ySky = useTransform(scrollY, [0, 700], [0, 80]);
+  const yFog = useTransform(scrollY, [0, 700], [0, 44]);
   const opacityHero = useTransform(scrollY, [0, 500], [1, 0.25]);
 
   return (
@@ -121,7 +125,7 @@ export default function Home() {
       {/* ======================= HERO ======================= */}
       <section id="top" className="relative flex min-h-screen items-center justify-center overflow-hidden">
         {/* «Затмение» — тонкий светящийся обод над городом */}
-        <motion.div style={{ y: ySun }} aria-hidden className="absolute inset-x-0 top-[6%] z-0 flex justify-center">
+        <motion.div style={{ y: ySun, scale: scaleSun }} aria-hidden className="absolute inset-x-0 top-[6%] z-0 flex justify-center">
           <div className="eclipse h-64 w-64 sm:h-80 sm:w-80" />
         </motion.div>
 
@@ -130,8 +134,10 @@ export default function Home() {
           <Skyline />
         </motion.div>
 
-        {/* дрейфующий туман над крышами */}
-        <FogBand className="z-[2]" />
+        {/* дрейфующий туман над крышами — третий слой параллакса */}
+        <motion.div style={{ y: yFog }} aria-hidden className="absolute inset-x-0 bottom-0 z-[2] h-52 sm:h-72">
+          <FogBand />
+        </motion.div>
 
         {/* дождь */}
         <div aria-hidden className="absolute inset-0 z-[2]">

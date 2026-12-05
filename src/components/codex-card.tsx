@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import { Chip } from "@/components/blocks";
 import { Corners, StatBar } from "@/components/cyber";
+import { TiltCard } from "@/components/tilt-card";
 import type { Accent, CodexEntry } from "@/lib/content";
 
 /* ============================================================
@@ -41,7 +42,8 @@ export function CodexCard({ r, accent }: { r: CodexEntry; accent: Accent }) {
   const isClosed = r.group === "closed";
 
   return (
-    <article className={`group lift-card ${a.lift} relative flex h-full flex-col border border-white/10 bg-white/[0.03] backdrop-blur-sm transition-colors duration-300 hover:border-white/25`}>
+    <TiltCard className="h-full">
+      <article className={`group lift-card ${a.lift} relative flex h-full flex-col border border-white/10 bg-white/[0.03] backdrop-blur-sm transition-colors duration-300 hover:border-white/25`}>
       <Corners color={accent} />
 
       {/* визуальная запись из досье */}
@@ -108,5 +110,6 @@ export function CodexCard({ r, accent }: { r: CodexEntry; accent: Accent }) {
         )}
       </div>
     </article>
+    </TiltCard>
   );
 }

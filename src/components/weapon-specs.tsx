@@ -19,7 +19,7 @@ const ACCENT_TEXT: Record<Accent, string> = {
 
 function SpecCard({ w }: { w: WeaponSpec }) {
   return (
-    <article className="relative flex h-full flex-col border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors duration-300 hover:border-white/25">
+    <article className="relative flex h-full flex-col border border-white/10 bg-white/[0.03] p-5 backdrop-blur-sm transition-colors duration-300 hover:border-white/25 sm:p-6">
       <Corners color={w.accent} />
       <h4 className="font-display text-lg uppercase leading-snug tracking-wide">{w.name}</h4>
       <p className="font-mono-cyber mt-1.5 text-[10px] uppercase tracking-[0.2em] text-white/40">

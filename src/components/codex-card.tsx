@@ -79,7 +79,7 @@ export function CodexCard({ r, accent }: { r: CodexEntry; accent: Accent }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <Chip accent={accent}>{r.tag}</Chip>
         </div>

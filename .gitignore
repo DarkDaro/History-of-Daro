@@ -61,3 +61,7 @@ vault/.obsidian/
 # DaroSite — отдельный репозиторий (github.com/DarkDaro/DaroSite), живёт локально рядом; .gt — файл токена CI, никогда не трекается
 /DaroSite/
 .gt
+# npm — единственный пакетный менеджер (политика 2026-12-05, PROJECT-META §16):
+# bun.lock возрождается после случайного `bun install` — в гит не приезжает.
+# Старый снимок — archive/2026-12-05/bun.lock; свежий — в ветке backup/pre-cleanup-4c51c9e
+bun.lock

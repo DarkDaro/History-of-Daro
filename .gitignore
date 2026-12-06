@@ -65,3 +65,5 @@ vault/.obsidian/
 # bun.lock возрождается после случайного `bun install` — в гит не приезжает.
 # Старый снимок — archive/2026-12-05/bun.lock; свежий — в ветке backup/pre-cleanup-4c51c9e
 bun.lock
+# python-кэш приёмочных скриптов (py_compile/pycache) — артефакт песочницы, не код
+__pycache__/

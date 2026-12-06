@@ -1,14 +1,19 @@
 "use client";
 
 import { busInput, ensureAudioContext } from "@/lib/audio-engine";
+import { playSample, primeSample } from "@/lib/sfx-samples";
 
 /* ============================================================
-   SFX-движок «Истории Даро»: короткие синтезированные звуки
-   интерфейса на Web Audio API. Без внешних файлов.
+   SFX-движок «Истории Даро»: звуки интерфейса.
+   С сессии 21 — настоящие сэмплы пака public/sfx (Mixkit,
+   лицензия free commercial; см. sfx-samples.ts), синтез на
+   Web Audio API остаётся мгновенным фолбэком на первый вызов
+   каждого kind и на offline-визитах. hover/glitch/whoosh —
+   только синтез: сэмплов в паке нет, собственные сделаны.
    Работает только когда включён «Эфир» (та же кнопка, что и
    дарк-эмбиент) — предпочтение хранится в localStorage.
-   С A1 (ROADMAP) выводится в шину «ui» общего аудио-ядра —
-   громкость регулируется ползунком «Интерфейс» микшера.
+   Вывод в шину «ui» общего аудио-ядра (A1) — громкость
+   регулируется ползунком «Интерфейс» микшера.
    ============================================================ */
 
 export const ETHER_KEY = "daro-ether";
@@ -51,6 +56,16 @@ export function setEtherEnabled(on: boolean): void {
 function audio(): AudioContext | null {
   if (!etherEnabled()) return null;
   return ensureAudioContext();
+}
+
+/** Сэмпл kind из кэша буферов; если ещё не готов — играет
+    синтезированную версию и запускает фоновый прогрев: первый
+    вызов каждого kind звучит синт-фолбэком, со второго —
+    настоящим сэмплом (схема без двойного звука). */
+function trySample(ac: AudioContext, kind: SfxKind): boolean {
+  if (playSample(kind, ac)) return true;
+  primeSample(kind, ac);
+  return false;
 }
 
 /** Один синтезированный тон с огибающей. */
@@ -136,18 +151,22 @@ export function sfx(kind: SfxKind): void {
       break;
     }
     case "click":
+      if (trySample(ac, "click")) break;
       tone(ac, { freq: 740, to: 1180, dur: 0.09, gain: 0.09, type: "triangle" });
       tone(ac, { freq: 2960, dur: 0.03, gain: 0.03, type: "sine", delay: 0.01 });
       break;
     case "confirm":
+      if (trySample(ac, "confirm")) break;
       tone(ac, { freq: 660, dur: 0.12, gain: 0.08, type: "triangle" });
       tone(ac, { freq: 880, dur: 0.12, gain: 0.08, type: "triangle", delay: 0.09 });
       tone(ac, { freq: 1320, dur: 0.2, gain: 0.08, type: "triangle", delay: 0.18 });
       break;
     case "deny":
+      if (trySample(ac, "deny")) break;
       tone(ac, { freq: 420, to: 220, dur: 0.22, gain: 0.09, type: "sawtooth" });
       break;
     case "boot":
+      if (trySample(ac, "boot")) break;
       tone(ac, { freq: 70, to: 330, dur: 0.6, gain: 0.11, type: "sawtooth" });
       noise(ac, { from: 300, to: 3200, dur: 0.55, gain: 0.05, q: 2 });
       tone(ac, { freq: 1320, dur: 0.14, gain: 0.05, type: "sine", delay: 0.62 });
@@ -171,29 +190,36 @@ export function sfx(kind: SfxKind): void {
       break;
     }
     case "type": {
-      /* A5: тик терминала; троттлинг жёстче hover — печать часто. */
+      /* A5+21: тик терминала → сэмплы машинки type-hard/soft
+         (случайное чередование); троттлинг жёстче hover — печать
+         часто. Синт-тик — фолбэк на первый вызов. */
       const tNow = performance.now();
       if (tNow - lastType < 45) return;
       lastType = tNow;
+      if (trySample(ac, "type")) break;
       tone(ac, { freq: 2200 + Math.random() * 600, dur: 0.025, gain: 0.016, type: "square" });
       break;
     }
     case "transition":
-      /* A5: смена страницы — вжух вниз, спокойнее whoosh. */
+      /* A5+21: смена страницы — сэмпл nav-back, синт — фолбэк. */
+      if (trySample(ac, "transition")) break;
       noise(ac, { from: 2400, to: 500, dur: 0.26, gain: 0.045, q: 1.2 });
       break;
     case "palette":
-      /* A5: открытие Ctrl+K — двойной блип вверх. */
+      /* A5+21: открытие Ctrl+K — сэмпл select-option. */
+      if (trySample(ac, "palette")) break;
       tone(ac, { freq: 880, dur: 0.06, gain: 0.05, type: "sine" });
       tone(ac, { freq: 1320, dur: 0.09, gain: 0.05, type: "sine", delay: 0.055 });
       break;
     case "open":
-      /* A5: открытие досье/панели — засов и низкий отклик. */
+      /* A5+21: открытие досье/панели — сэмпл panel-open. */
+      if (trySample(ac, "open")) break;
       noise(ac, { from: 300, to: 1800, dur: 0.14, gain: 0.04, q: 3 });
       tone(ac, { freq: 220, to: 440, dur: 0.1, gain: 0.045, type: "triangle", delay: 0.06 });
       break;
     case "close":
-      /* A5: закрытие — обратный ход. */
+      /* A5+21: закрытие — сэмпл panel-close, синт — фолбэк. */
+      if (trySample(ac, "close")) break;
       tone(ac, { freq: 440, to: 180, dur: 0.12, gain: 0.05, type: "triangle" });
       noise(ac, { from: 1500, to: 400, dur: 0.1, gain: 0.03, q: 3, delay: 0.02 });
       break;

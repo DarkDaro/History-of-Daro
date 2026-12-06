@@ -1,0 +1,108 @@
+"use client";
+
+import { asset } from "@/content/shared";
+import { busInput } from "@/lib/audio-engine";
+import type { SfxKind } from "@/lib/sfx";
+
+/* ============================================================
+   Сэмплы интерфейсных звуков (сессия 21, 2026-12-05).
+   Пак — 44 эффекта из Mixkit в public/sfx/ (лицензия Mixkit:
+   бесплатно для коммерческих проектов, атрибуция не требуется,
+   изменение разрешено; атрибуция по каждому файлу —
+   public/sfx/CREDITS.md). Одиночные удары до 0.8 с — WAV mono
+   16-bit (мгновенный отклик без задержки декодера), остальное —
+   MP3 mono. Атмосферные петли amb/ пока не подключены —
+   эмбиент остаётся генеративным (ambient-audio.tsx).
+
+   Загрузка ленивая: сетевые запросы к /sfx/ идут только у тех
+   посетителей, кто включил «Эфир» (opt-in), и только при первом
+   воспроизведении звука. До этого — ноль запросов.
+
+   Схема без двойного звука: sfx() сначала пробует playSample()
+   (синхронно, из кэша буферов); если буфер ещё не готов —
+   играет прежний синтезированный тон и запускает прогрев
+   primeSample(). Первый раз — синт, со второго — сэмпл.
+   Упавший загрузка кэшируется как null: фолбэк на синт остаётся
+   навсегда, повторных попыток нет (offline-визиты не спамят).
+   ============================================================ */
+
+/** kind → сэмпл(ы) в public/sfx. Массив — случайный выбор
+    при каждом воспроизведении (тик машинки живее с чередованием
+    hard/soft). hover, glitch, whoosh — только синтез: сэмплов
+    в паке нет, собственные хорошо сделаны. */
+const SAMPLES: Partial<Record<SfxKind, string[]>> = {
+  click: ["/sfx/ui/click-interface.wav"],
+  confirm: ["/sfx/ui/confirm-sci-fi.mp3"],
+  deny: ["/sfx/ui/error-tone.mp3"],
+  boot: ["/sfx/ui/boot-start.mp3"],
+  open: ["/sfx/ui/panel-open.mp3"],
+  close: ["/sfx/ui/panel-close.mp3"],
+  palette: ["/sfx/ui/select-option.mp3"],
+  type: ["/sfx/keys/type-hard.wav", "/sfx/keys/type-soft.wav"],
+  transition: ["/sfx/ui/nav-back.mp3"],
+};
+
+/* Пак нормализован до −1.5 dBFS — заметно громче прежних
+   синт-тиков (амплитуды 0.03–0.09). Гейн выравнивает громкость
+   по kind; тики машинки мельче остального. Хочется громче/тише —
+   крути здесь, а не в паке (см. также микшер «Интерфейс»). */
+const GAINS: Partial<Record<SfxKind, number>> = {
+  type: 0.28,
+};
+const DEFAULT_GAIN = 0.4;
+
+/** Кэш буферов. null — загрузка уже падала, больше не пробуем. */
+const cache = new Map<string, AudioBuffer | null>();
+const inflight = new Map<string, Promise<AudioBuffer | null>>();
+
+async function loadBuffer(ac: AudioContext, url: string): Promise<AudioBuffer | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.arrayBuffer();
+    return await ac.decodeAudioData(data);
+  } catch {
+    return null; // offline / 404 / плохой кодек — фолбэк на синт
+  }
+}
+
+/**
+ * Прогрев: фоновой загрузкой положить буфер в кэш. Вызывается
+ * из sfx() при промахе — чтобы следующий вызов уже сыграл сэмпл.
+ */
+export function primeSample(kind: SfxKind, ac: AudioContext): void {
+  const files = SAMPLES[kind];
+  if (!files) return;
+  for (const file of files) {
+    const url = asset(file);
+    if (cache.has(url) || inflight.has(url)) continue;
+    const p = loadBuffer(ac, url).then((buf) => {
+      cache.set(url, buf);
+      inflight.delete(url);
+      return buf;
+    });
+    inflight.set(url, p);
+  }
+}
+
+/**
+ * Синхронно сыграть сэмпл kind из кэша. false — буфера нет
+ * (ещё грузится или не смог загрузиться): вызывающий код играет
+ * синтезированную версию. Один AudioBufferSourceNode на вызов —
+ * узлы одноразовые, наложение тиков машинки допустимо.
+ */
+export function playSample(kind: SfxKind, ac: AudioContext): boolean {
+  const files = SAMPLES[kind];
+  if (!files || files.length === 0) return false;
+  const file = files[Math.floor(Math.random() * files.length)];
+  const buf = cache.get(asset(file));
+  if (!buf) return false;
+
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const g = ac.createGain();
+  g.gain.value = GAINS[kind] ?? DEFAULT_GAIN;
+  src.connect(g).connect(busInput("ui", ac));
+  src.start();
+  return true;
+}

@@ -1,0 +1,90 @@
+/* Приёмка подключения сэмплов (сессия 21): pak public/sfx в движке
+   sfx.ts через «Эфир». Ключевые свойства:
+   1) opt-in: без «Эфира» — ноль запросов к /sfx/ и ноль нод;
+   2) первый клик — синт-фолбэк + фоновая загрузка сэмпла;
+   3) сэмплы клика и машинки реально скачиваются и декодируются;
+   4) страницы без JS-ошибок. */
+const { chromium } = require("playwright");
+
+const BASE = "http://localhost:8901/History-of-Daro";
+let fails = 0;
+const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fails++; };
+
+const INIT = `
+  window.__sfx = { sources: 0, osc: 0, decodes: 0 };
+  const s0 = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...a) { window.__sfx.sources++; return s0.apply(this, a); };
+  const o0 = OscillatorNode.prototype.start;
+  OscillatorNode.prototype.start = function (...a) { window.__sfx.osc++; return o0.apply(this, a); };
+  const d0 = AudioContext.prototype.decodeAudioData;
+  AudioContext.prototype.decodeAudioData = function (b, ...r) { window.__sfx.decodes++; return d0.apply(this, [b, ...r]); };
+`;
+
+const sfxFetches = (page) => page.evaluate(() =>
+  performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.includes("/sfx/") && !u.includes("CREDITS"))
+);
+
+(async () => {
+  const browser = await chromium.launch();
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(String(e)));
+  await p.addInitScript(INIT);
+
+  /* --- 1. Opt-in: без «Эфира» звука и запросов нет --- */
+  await p.goto(`${BASE}/excerpts/`, { waitUntil: "networkidle" });
+  const tgl = p.locator("button.effects-toggle").first();
+  await tgl.click(); await p.waitForTimeout(200);
+  await tgl.click(); await p.waitForTimeout(300);
+  const silent = await p.evaluate(() => window.__sfx);
+  const f0 = await sfxFetches(p);
+  ok(silent.osc === 0 && silent.sources === 0, `без «Эфира» нод нет (osc=${silent.osc}, src=${silent.sources})`);
+  ok(f0.length === 0, `без «Эфира» запросов к /sfx/ нет (${f0.length})`);
+  ok(silent.decodes === 0, `без «Эфира» декодирований нет (${silent.decodes})`);
+
+  /* --- 2. Включение «Эфира» (кнопка = жест пользователя) ---
+     После включения aria-label меняется («Эфир OFF…» → «Эфир…»),
+     поэтому старый локатор не резолвим повторно: ждём кнопку
+     по новому состоянию data-playing="true". */
+  await p.locator('button[aria-label*="Эфир OFF"]').first().click();
+  const on = await p.waitForSelector('button[data-playing="true"]', { timeout: 5000 });
+  ok(!!on, "«Эфир» включился по клику (data-playing=true)");
+
+  /* --- 3. Первый клик: синт-фолбэк + прогрев сэмпла клика --- */
+  await tgl.click(); await p.waitForTimeout(350);
+  const f1 = await sfxFetches(p);
+  ok(f1.some((u) => u.includes("/sfx/ui/click-interface.wav")), `сэмпл клика запросился (${f1.length} ресурс(ов) /sfx/)`);
+  const s1 = await p.evaluate(() => window.__sfx);
+  ok(s1.decodes >= 1, `буфер сэмпла декодирован (decodes=${s1.decodes})`);
+
+  /* --- 4. Второй клик: сэмпл из кэша (источники растут) --- */
+  const srcBefore = s1.sources;
+  await tgl.click(); await p.waitForTimeout(300);
+  const s2 = await p.evaluate(() => window.__sfx);
+  ok(s2.sources > srcBefore, `после второго клика звучат источники (src ${srcBefore}→${s2.sources})`);
+
+  /* --- 5. Машинка: тики type-hard/soft на /excerpts ---
+     Кнопка печатает 10 кадров × 42 мс и уводит router.push на
+     читалку (~660 мс после клика): замеряем ДО перехода —
+     навигация сбрасывает __sfx и performance-записи. */
+  const pick = p.locator('button[aria-label*="случайный фрагмент"]').first();
+  await pick.scrollIntoViewIfNeeded();
+  await pick.click(); await p.waitForTimeout(300);
+  const f2 = await sfxFetches(p);
+  const keys = f2.filter((u) => u.includes("/sfx/keys/type-"));
+  ok(keys.length >= 1, `тики машинки запросились (${keys.length} keys-файл(ов): ${keys.map((u) => u.split("/").pop()).join(", ")})`);
+  const s3 = await p.evaluate(() => window.__sfx);
+  ok(s3.decodes >= 1, `тики декодированы как буферы (decodes=${s3.decodes})`);
+  await p.waitForURL(/\/excerpts\/[^/]+\/$/, { timeout: 5000 }).then(
+    () => ok(true, "переход в читалку после печати работает"),
+    () => ok(false, "переход в читалку после печати работает")
+  );
+
+  /* --- 6. Чистота страниц --- */
+  ok(errors.length === 0, `страницы без JS-ошибок (${errors.length})`);
+  await p.screenshot({ path: "/tmp/render/sfx-excerpts.png" });
+
+  await browser.close();
+  console.log(fails === 0 ? "SFX VERIFICATION: ALL PASSED" : `SFX VERIFICATION: ${fails} FAILED`);
+  process.exit(fails === 0 ? 0 : 1);
+})();

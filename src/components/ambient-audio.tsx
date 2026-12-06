@@ -12,6 +12,7 @@ import {
   type VolumeKey,
 } from "@/lib/audio-engine";
 import { createMusicLayer, themeForPathname } from "@/lib/audio-themes";
+import { loadLoop, loopForPath } from "@/lib/amb-loops";
 import { etherEnabled, setEtherEnabled } from "@/lib/sfx";
 import { stripBasePath } from "@/lib/utils";
 
@@ -275,9 +276,58 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const music = createMusicLayer(ctx);
   music.setTheme(themeForPathname(initialPath));
 
+  /* ---------- Слой 6: петля города (сессия 22) ----------
+     Атмосферный сэмпл amb/ по разделу — второй слой под
+     генеративным дождём/дроном. Кроссфейд при смене раздела,
+     кэш буферов в amb-loops.ts. Загрузка ленивая — только у
+     включивших «Эфир» (жест уже был —autoplay ок). */
+  const cityGain = ctx.createGain();
+  cityGain.gain.value = 0;
+  cityGain.connect(master);
+  let citySrc: AudioBufferSourceNode | null = null;
+  let cityWanted = "";
+
+  const setCityLoop = async (name: string) => {
+    if (name === cityWanted) return;
+    cityWanted = name;
+    const buf = await loadLoop(ctx, name);
+    // раздел сменили, пока файл грузился, или Эфир остановили
+    if (!buf || dead || name !== cityWanted) return;
+    const old = citySrc;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(cityGain);
+    src.start();
+    citySrc = src;
+    stops.push(() => {
+      try {
+        src.stop();
+      } catch {
+        /* already stopped */
+      }
+    });
+    // кроссфейд: старую петлю вниз, новую — до рабочего уровня
+    const t = ctx.currentTime;
+    cityGain.gain.cancelScheduledValues(t);
+    cityGain.gain.setValueAtTime(cityGain.gain.value, t);
+    cityGain.gain.linearRampToValueAtTime(0, t + 1.2);
+    cityGain.gain.setValueAtTime(0, t + 1.2);
+    cityGain.gain.linearRampToValueAtTime(0.42, t + 3.0);
+    setTimeout(() => {
+      try {
+        old?.stop();
+      } catch {
+        /* already stopped */
+      }
+    }, 1300);
+  };
+  void setCityLoop(loopForPath(initialPath));
+
   return {
     master,
     music,
+    setCityLoop,
     cleanup() {
       dead = true;
       timers.forEach(clearTimeout);
@@ -296,12 +346,15 @@ export function CyberAmbientButton() {
     ctx: AudioContext;
     master: GainNode;
     music: { setTheme: (id: ReturnType<typeof themeForPathname>) => void };
+    setCityLoop: (name: string) => Promise<void>;
     cleanup: () => void;
   } | null>(null);
 
-  // A4: смена страницы — переключение музыкальной темы (кроссфейд).
+  // A4: смена страницы — переключение музыкальной темы (кроссфейд);
+  // сессия 22 — заодно петля города под новое разделение (кроссфейд).
   useEffect(() => {
     engineRef.current?.music.setTheme(themeForPathname(pathname));
+    void engineRef.current?.setCityLoop(loopForPath(pathname));
   }, [pathname]);
 
   // Предпочтение «Эфира» живёт в localStorage и известно только браузеру,

@@ -382,7 +382,7 @@ export function CyberAmbientButton() {
       if (engineRef.current) return;
       const ac = ensureAudioContext();
       if (!ac) return;
-      const engine = createEngine(ac, window.location.pathname);
+      const engine = createEngine(ac, stripBasePath(window.location.pathname));
       engineRef.current = { ctx: ac, ...engine };
       void ac.resume();
       setPlaying(true);
@@ -427,7 +427,7 @@ export function CyberAmbientButton() {
     }
     const ctx = ensureAudioContext();
     if (!ctx) return;
-    const engine = createEngine(ctx, window.location.pathname);
+    const engine = createEngine(ctx, stripBasePath(window.location.pathname));
     engineRef.current = { ctx, ...engine };
     ctx.resume().catch(() => undefined);
     setPlaying(true);

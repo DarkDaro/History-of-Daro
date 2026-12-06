@@ -177,7 +177,7 @@ export function SoundsBoard() {
         На сайте эти звуки играют только у включивших «Эфир» (кнопка в шапке) —
         витрина не включает его сама. Громкость витрины — ползунок «Интерфейс»
         в микшере «Эфира». Сэмплы: Mixkit, свободная лицензия; полная атрибуция —{" "}
-        <a href="/sfx/CREDITS.md" className="text-[var(--neon-cyan)] hover:underline">
+        <a href={asset("/sfx/CREDITS.md")} className="text-[var(--neon-cyan)] hover:underline">
           sfx/CREDITS.md
         </a>
         .

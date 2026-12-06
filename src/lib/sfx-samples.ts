@@ -90,12 +90,18 @@ export function primeSample(kind: SfxKind, ac: AudioContext): void {
  * (ещё грузится или не смог загрузиться): вызывающий код играет
  * синтезированную версию. Один AudioBufferSourceNode на вызов —
  * узлы одноразовые, наложение тиков машинки допустимо.
+ * prefer — индекс файла в SAMPLES[kind], когда нужен конкретный
+ * сэмпл (hero-машинка: заглавные/знаки — type-hard, строчные —
+ * type-soft); без него — случайный выбор из массива.
  */
-export function playSample(kind: SfxKind, ac: AudioContext): boolean {
+export function playSample(kind: SfxKind, ac: AudioContext, prefer?: number): boolean {
   const files = SAMPLES[kind];
   if (!files || files.length === 0) return false;
-  const file = files[Math.floor(Math.random() * files.length)];
-  const buf = cache.get(asset(file));
+  const idx =
+    prefer !== undefined && prefer >= 0 && prefer < files.length
+      ? prefer
+      : Math.floor(Math.random() * files.length);
+  const buf = cache.get(asset(files[idx]));
   if (!buf) return false;
 
   const src = ac.createBufferSource();

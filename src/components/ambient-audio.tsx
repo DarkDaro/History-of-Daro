@@ -13,7 +13,13 @@ import {
 } from "@/lib/audio-engine";
 import { createMusicLayer, themeForPathname } from "@/lib/audio-themes";
 import { loadLoop, loopForPath } from "@/lib/amb-loops";
-import { etherEnabled, setEtherEnabled } from "@/lib/sfx";
+import { etherEnabled, notifyEtherStarted, setEtherEnabled } from "@/lib/sfx";
+import {
+  getTypeTempo,
+  previewTempo,
+  setTypeTempo,
+  type TypeTempo,
+} from "@/lib/typewriter";
 import { stripBasePath } from "@/lib/utils";
 
 /* ============================================================
@@ -387,6 +393,9 @@ export function CyberAmbientButton() {
       void ac.resume();
       setPlaying(true);
       setArmed(false);
+      // prefer уже «on» — setEtherEnabled не вызывается; анонсируем
+      // «Эфир стал слышен» (hero-машинка перепечатает строку с тиками)
+      notifyEtherStarted();
     };
     window.addEventListener("pointerdown", startOnGesture, { once: true });
     window.addEventListener("keydown", startOnGesture, { once: true });
@@ -444,6 +453,9 @@ export function CyberAmbientButton() {
   // --- Микшер громкости (A2): ползунки шин ядра ---
   const [mixerOpen, setMixerOpen] = useState(false);
   const [vols, setVols] = useState<Record<VolumeKey, number>>(VOL_DEFAULTS);
+  // Темп тиков hero-машинки (п.49): читаем при открытии микшера,
+  // пишем по клику — драйвер подхватывает на лету
+  const [tempo, setTempo] = useState<TypeTempo>("mid");
   const mixerRef = useRef<HTMLDivElement | null>(null);
 
   const openMixer = () => {
@@ -454,6 +466,7 @@ export function CyberAmbientButton() {
       music: getVolume("music"),
       ui: getVolume("ui"),
     });
+    setTempo(getTypeTempo());
     setMixerOpen(true);
   };
 
@@ -587,6 +600,42 @@ export function CyberAmbientButton() {
               />
             </label>
           ))}
+          <div className="mt-3 border-t border-white/10 pt-3">
+            <span className="font-mono-cyber block text-[10px] uppercase tracking-[0.2em] text-white/60">
+              Темп тиков машинки
+            </span>
+            <div className="mt-1.5 grid grid-cols-3 gap-1">
+              {(
+                [
+                  ["slow", "Медленно"],
+                  ["mid", "Средне"],
+                  ["fast", "Быстро"],
+                ] as Array<[TypeTempo, string]>
+              ).map(([value, btnLabel]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setTypeTempo(value);
+                    setTempo(value);
+                    previewTempo(value); // пробный залп: вкус п.49 сразу
+                  }}
+                  aria-pressed={tempo === value}
+                  title={`Печать строки терминала на главной: ${btnLabel.toLowerCase()}`}
+                  className={`border px-1 py-1.5 font-mono-cyber text-[9px] uppercase tracking-[0.15em] transition-colors ${
+                    tempo === value
+                      ? "neon-border-cyan text-[var(--neon-cyan)]"
+                      : "border-white/15 text-white/50 hover:text-white/80"
+                  }`}
+                >
+                  {btnLabel}
+                </button>
+              ))}
+            </div>
+            <p className="font-mono-cyber mt-2 text-[9px] uppercase tracking-[0.2em] text-white/30">
+              Слышно на главной, пока играет «Эфир»
+            </p>
+          </div>
           <p className="font-mono-cyber mt-3 text-[9px] uppercase tracking-[0.2em] text-white/30">
             Настройки запоминаются в браузере
           </p>

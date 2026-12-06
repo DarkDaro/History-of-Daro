@@ -1030,6 +1030,18 @@ body {
   50%      { border-right-color: transparent; }
 }
 
+/* --- JS-драйвер машинки (п.49, сессия 23): классы ставит
+       hero-typewriter.tsx у включивших «Эфир». --js гасит CSS-печать —
+       ширину ведёт JS по символу (шрифт моноширинный, ch точен);
+       --done возвращает мигание курсора после набора. В lite и при
+       reduced-motion классы не ставятся вовсе — работает ветка выше. --- */
+.typewriter--js {
+  animation: none;
+}
+.typewriter--js.typewriter--done {
+  animation: cursor-blink 1.05s step-end infinite;
+}
+
 /* --- Скан записи при наведении на карточку кодекса: тонкая
        световая линия проходит по визуальному блоку сверху вниз,
        как сканер досье. Вне hover — невидима; overflow-hidden

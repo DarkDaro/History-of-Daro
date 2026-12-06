@@ -18,6 +18,20 @@ import { playSample, primeSample } from "@/lib/sfx-samples";
 
 export const ETHER_KEY = "daro-ether";
 
+/** Событие «Эфир стал слышен / замолчал» (detail: { on: boolean }).
+    Срабатывает из setEtherEnabled (кнопка) и из notifyEtherStarted
+    (восстановленный с прошлого визита «Эфир» дождался жеста).
+    Слушает hero-машинка: включили посреди визита — строка
+    перепечатывается с тиками, выключили — показывает текст целиком. */
+export const ETHER_EVENT = "daro:ether";
+
+/** Анонс «Эфир реально звучит» — для armed-восстановления, где
+    setEtherEnabled не вызывается (в хранилище уже «on»). */
+export function notifyEtherStarted(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(ETHER_EVENT, { detail: { on: true } }));
+}
+
 export type SfxKind =
   | "hover"
   | "click"
@@ -51,6 +65,9 @@ export function setEtherEnabled(on: boolean): void {
   } catch {
     /* приватный режим — просто не запоминаем */
   }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(ETHER_EVENT, { detail: { on } }));
+  }
 }
 
 function audio(): AudioContext | null {
@@ -62,8 +79,8 @@ function audio(): AudioContext | null {
     синтезированную версию и запускает фоновый прогрев: первый
     вызов каждого kind звучит синт-фолбэком, со второго —
     настоящим сэмплом (схема без двойного звука). */
-function trySample(ac: AudioContext, kind: SfxKind): boolean {
-  if (playSample(kind, ac)) return true;
+function trySample(ac: AudioContext, kind: SfxKind, prefer?: number): boolean {
+  if (playSample(kind, ac, prefer)) return true;
   primeSample(kind, ac);
   return false;
 }
@@ -134,11 +151,16 @@ function noise(
   src.stop(t0 + seconds);
 }
 
+/** Опции воспроизведения. hard — тон тика машинки: true —
+    акцентный type-hard (заглавные, цифры, знаки), false —
+    type-soft; undefined — случайное чередование (как раньше). */
+export type SfxOpts = { hard?: boolean };
+
 /**
  * Проиграть звук интерфейса. Тихий, ненавязчивый, с защитой
  * от спама (ховер — не чаще раза в 90 мс).
  */
-export function sfx(kind: SfxKind): void {
+export function sfx(kind: SfxKind, opts?: SfxOpts): void {
   const ac = audio();
   if (!ac) return;
 
@@ -190,13 +212,15 @@ export function sfx(kind: SfxKind): void {
       break;
     }
     case "type": {
-      /* A5+21: тик терминала → сэмплы машинки type-hard/soft
-         (случайное чередование); троттлинг жёстче hover — печать
-         часто. Синт-тик — фолбэк на первый вызов. */
+      /* A5+21+23: тик терминала → сэмплы машинки type-hard/soft;
+         hero-драйвер задаёт тон удара по символу (opts.hard),
+         прочие вызовы — случайное чередование. Троттлинг жёстче
+         hover — печать часто. Синт-тик — фолбэк на первый вызов. */
       const tNow = performance.now();
       if (tNow - lastType < 45) return;
       lastType = tNow;
-      if (trySample(ac, "type")) break;
+      const prefer = opts?.hard === undefined ? undefined : opts.hard ? 0 : 1;
+      if (trySample(ac, "type", prefer)) break;
       tone(ac, { freq: 2200 + Math.random() * 600, dur: 0.025, gain: 0.016, type: "square" });
       break;
     }

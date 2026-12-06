@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { BootOverlay, Corners, Rain, Skyline } from "@/components/cyber";
 import { FogBand } from "@/components/blocks";
+import { HeroTypewriter } from "@/components/hero-typewriter";
 import { HomeBlocks } from "@/components/home-blocks";
 import { SubscribeForm } from "@/components/subscribe-form";
 import { BOOKS, CHRONICLES, HOMEPAGE_BLOCKS, HUMAN_STORIES, MARQUEE_ITEMS } from "@/lib/content";
@@ -193,16 +194,15 @@ export default function Home() {
             за куполом — имя Даро.
           </motion.p>
 
-          {/* строка терминала: печатается по символу, курсор едет с краем (ATMO v5) */}
+          {/* строка терминала: печатается по символу, курсор едет с краем
+              (ATMO v5); сессия 23 — JS-драйвер с тиками у включивших «Эфир» */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.9, duration: 0.2 }}
             className="hero-typeline"
           >
-            <span className="typewriter">
-              &gt; доступ к архиву: «История Даро» — восстановлено 98.4%
-            </span>
+            <HeroTypewriter text="> доступ к архиву: «История Даро» — восстановлено 98.4%" />
           </motion.p>
 
           <motion.div

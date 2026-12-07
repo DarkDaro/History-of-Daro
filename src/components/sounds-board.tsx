@@ -27,7 +27,6 @@ export function SoundsBoard() {
   const [playing, setPlaying] = useState<PlayState | null>(null);
   const [durations, setDurations] = useState<Record<string, number>>({});
   const sourcesRef = useRef<AudioBufferSourceNode[]>([]);
-  const gainsRef = useRef<Record<string, GainNode>>({});
   const bufferCache = useRef<Map<string, AudioBuffer>>(new Map());
 
   const stopAll = useCallback(() => {
@@ -63,11 +62,14 @@ export function SoundsBoard() {
           if (!res.ok) throw new Error(String(res.status));
           buf = await ac.decodeAudioData(await res.arrayBuffer());
           bufferCache.current.set(url, buf);
-          setDurations((prev) => ({ ...prev, [entry.file]: buf!.duration }));
         } catch {
           return; // offline / 404 — молча, витрина не критична
         }
       }
+      // длительность показываем и при повторном воспроизведении из кэша
+      setDurations((prev) =>
+        prev[entry.file] === buf!.duration ? prev : { ...prev, [entry.file]: buf!.duration }
+      );
 
       const src = ac.createBufferSource();
       src.buffer = buf;
@@ -80,7 +82,6 @@ export function SoundsBoard() {
       };
       src.start();
       sourcesRef.current.push(src);
-      gainsRef.current[entry.file] = g;
       setPlaying({ file: entry.file, since: Date.now() });
     },
     [playing, stopAll]

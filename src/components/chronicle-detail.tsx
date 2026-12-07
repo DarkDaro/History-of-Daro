@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, FileWarning } from "lucide-react";
-import { PageHero, SceneBanner, TerminalQuote } from "@/components/blocks";
+import { PageHero, SceneBanner, TerminalQuote, MoreLink } from "@/components/blocks";
 import { Corners, Reveal } from "@/components/cyber";
 import type { Chronicle } from "@/lib/content";
 
@@ -252,6 +252,11 @@ export function ChronicleDetail({
           ) : (
             <span aria-hidden className="hidden sm:block" />
           )}
+        </div>
+        {/* перекрёстная ссылка на раздел: с детального файла —
+            назад к индексу хроник (только крошки в hero недостаточно) */}
+        <div className="mt-8 text-center">
+          <MoreLink href="/chronicles">Все файлы раздела · хроники города</MoreLink>
         </div>
       </section>
     </main>

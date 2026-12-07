@@ -233,6 +233,10 @@ export function BookDetail({
             <span aria-hidden className="hidden sm:block" />
           )}
         </div>
+        {/* перекрёстная ссылка на раздел: с тома — назад к индексу книг */}
+        <div className="mt-8 text-center">
+          <MoreLink href="/books">Все тома цикла · каталог книг</MoreLink>
+        </div>
       </section>
     </main>
   );

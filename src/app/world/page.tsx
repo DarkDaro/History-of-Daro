@@ -141,8 +141,9 @@ export default function WorldPage() {
           <Reveal>
             <DossierConsole files={DOSSIER_FILES} />
           </Reveal>
-          <Reveal className="mt-10 text-center">
+          <Reveal className="mt-10 flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-center">
             <MoreLink href="/corporations">Реестр корпораций · отдельная страница</MoreLink>
+            <MoreLink href="/map">Карта города · ярусы и доки</MoreLink>
           </Reveal>
         </div>
       </section>

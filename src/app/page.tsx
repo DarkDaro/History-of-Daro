@@ -12,7 +12,7 @@ import {
   ScrollText,
   User,
 } from "lucide-react";
-import { BootOverlay, Rain, Skyline } from "@/components/cyber";
+import { BootOverlay, Corners, Rain, Skyline } from "@/components/cyber";
 import { FogBand } from "@/components/blocks";
 import { HeroTypewriter } from "@/components/hero-typewriter";
 import { SubscribeForm } from "@/components/subscribe-form";
@@ -23,7 +23,8 @@ import { BOOKS, HUMAN_STORIES, MARQUEE_ITEMS } from "@/lib/content";
    Даро — человек, которого нет в реестрах. Город — Хи-Мигата.
    С прошлого варианта (архив archive/2026-12-07/home-v1.tsx.txt)
    убраны: «Справочник цикла» (сетка разделов), тизер хроник,
-   блоки-из-контента HOMEPAGE_BLOCKS и тяжёлые неоновые свечения.
+   блоки-из-контента HOMEPAGE_BLOCKS (сессия 28: неон вернули —
+   перегружена была информация, а не стиль).
    Убранная информация живёт на своих страницах: справочник
    разделов — в меню шапки, хроники — /chronicles, цифры — /world,
    хронология — /timeline, арсенал — /armory.
@@ -157,7 +158,7 @@ export default function Home() {
           >
             <Link
               href="/excerpts/holodnyj-start"
-              className="group inline-flex items-center gap-2 border border-[var(--neon-magenta)]/60 bg-[var(--neon-magenta)]/10 px-8 py-4 font-mono-cyber text-sm font-bold uppercase tracking-widest text-white transition-colors hover:bg-[var(--neon-magenta)]/20"
+              className="btn-beam group inline-flex items-center gap-2 bg-[var(--neon-magenta)] px-8 py-4 font-mono-cyber text-sm font-bold uppercase tracking-widest text-black shadow-[0_0_28px_rgba(255,42,109,0.45)] transition-shadow hover:shadow-[0_0_44px_var(--neon-magenta)]"
             >
               <ScrollText className="h-4 w-4" aria-hidden />
               Читать фрагмент
@@ -165,7 +166,7 @@ export default function Home() {
             </Link>
             <Link
               href="/books"
-              className="inline-flex items-center gap-2 border border-white/25 px-8 py-4 font-mono-cyber text-sm uppercase tracking-widest text-white/80 transition-colors hover:border-white/60 hover:text-white"
+              className="inline-flex items-center gap-2 px-8 py-4 font-mono-cyber text-sm uppercase tracking-widest neon-border-cyan text-[var(--neon-cyan)] transition-colors hover:bg-[var(--neon-cyan)]/10"
             >
               <BookOpen className="h-4 w-4" aria-hidden />
               Книги цикла
@@ -176,7 +177,7 @@ export default function Home() {
         <Link
           href="#essence"
           aria-label="Листайте вниз — о сути истории"
-          className="absolute bottom-7 left-1/2 z-10 -translate-x-1/2 text-white/50 transition-colors hover:text-white"
+          className="absolute bottom-7 left-1/2 z-10 -translate-x-1/2 text-white/50 transition-colors hover:text-[var(--neon-cyan)]"
         >
           <ChevronDown className="h-8 w-8 animate-bounce" aria-hidden />
         </Link>
@@ -208,7 +209,7 @@ export default function Home() {
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.7, ease: "easeOut" }}
             >
-              <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] text-white/50">
+              <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] neon-cyan">
                 00 / О чём это на самом деле
               </p>
               <h2 className="font-display mt-3 text-3xl uppercase tracking-wide text-white sm:text-4xl">
@@ -223,7 +224,7 @@ export default function Home() {
               <div className="mt-8">
                 <Link
                   href="/story"
-                  className="group inline-flex items-center gap-2 border border-white/20 bg-white/5 px-6 py-3.5 font-mono-cyber text-xs uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white"
+                  className="btn-beam group inline-flex items-center gap-2 border border-white/15 bg-white/5 px-6 py-3.5 font-mono-cyber text-xs uppercase tracking-widest text-white/80 transition-colors hover:border-[var(--neon-cyan)] hover:text-[var(--neon-cyan)]"
                 >
                   Прочитать целиком
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -243,7 +244,13 @@ export default function Home() {
                 >
                   <span
                     aria-hidden
-                    className="font-mono-cyber absolute right-4 top-4 text-[10px] tracking-[0.3em] text-white/30"
+                    className={`font-mono-cyber absolute right-4 top-4 text-[10px] tracking-[0.3em] ${
+                      s.accent === "cyan"
+                        ? "text-[var(--neon-cyan)]/50"
+                        : s.accent === "magenta"
+                          ? "text-[var(--neon-magenta)]/50"
+                          : "text-[var(--neon-amber)]/50"
+                    }`}
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>
@@ -270,11 +277,11 @@ export default function Home() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="mb-14 text-center"
           >
-            <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] text-white/50">01 / Почему читать</p>
+            <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] neon-magenta">01 / Почему читать</p>
             <h2 className="font-display mt-3 text-3xl uppercase tracking-wide text-white sm:text-5xl">
               Зачем заходить в Хи-Мигату
             </h2>
-            <div className="mx-auto mt-5 h-px w-24 bg-white/20" />
+            <div className="mx-auto mt-5 h-px w-24 bg-[var(--neon-magenta)] shadow-[0_0_12px_var(--neon-magenta)]" />
           </motion.div>
 
           <div className="grid gap-6 sm:grid-cols-2">
@@ -292,13 +299,27 @@ export default function Home() {
                 >
                   <span
                     aria-hidden
-                    className="font-mono-cyber absolute right-5 top-5 text-[10px] tracking-[0.3em] text-white/30"
+                    className={`font-mono-cyber absolute right-5 top-5 text-[10px] tracking-[0.3em] ${
+                      h.accent === "cyan"
+                        ? "text-[var(--neon-cyan)]/50"
+                        : h.accent === "magenta"
+                          ? "text-[var(--neon-magenta)]/50"
+                          : "text-[var(--neon-amber)]/50"
+                    }`}
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="font-display pr-10 text-xl uppercase tracking-wide text-white">{h.title}</h3>
                   <p className="font-cyber mt-3 text-sm leading-relaxed text-white/65">{h.text}</p>
-                  <span className="font-mono-cyber mt-5 inline-block text-[10px] uppercase tracking-[0.3em] text-white/60 opacity-0 transition-opacity group-hover:opacity-100">
+                  <span
+                    className={`font-mono-cyber mt-5 inline-block text-[10px] uppercase tracking-[0.3em] opacity-0 transition-opacity group-hover:opacity-100 ${
+                      h.accent === "cyan"
+                        ? "neon-cyan"
+                        : h.accent === "magenta"
+                          ? "neon-magenta"
+                          : "text-[var(--neon-amber)]"
+                    }`}
+                  >
                     Открыть {"//"} →
                   </span>
                 </Link>
@@ -310,6 +331,7 @@ export default function Home() {
 
       {/* ======================= КНИГИ (полоса) ======================= */}
       <section className="relative border-t border-white/10 py-24 sm:py-28">
+        <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 32 }}
@@ -319,14 +341,14 @@ export default function Home() {
             className="mb-14 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end"
           >
             <div>
-              <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] text-white/50">02 / Каталог</p>
+              <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] neon-magenta">02 / Каталог</p>
               <h2 className="font-display mt-3 text-3xl uppercase tracking-wide text-white sm:text-5xl">
                 Тома цикла
               </h2>
             </div>
             <Link
               href="/books"
-              className="font-mono-cyber inline-flex items-center py-3 -my-3 text-xs uppercase tracking-[0.25em] text-white/50 transition-colors hover:text-white"
+              className="font-mono-cyber inline-flex items-center py-3 -my-3 text-xs uppercase tracking-[0.25em] text-white/50 transition-colors hover:text-[var(--neon-cyan)]"
             >
               Все тома {"//"} подробнее →
             </Link>
@@ -366,7 +388,15 @@ export default function Home() {
                     <p className="font-cyber mt-4 flex-1 text-sm leading-relaxed text-white/70">
                       {book.logline}
                     </p>
-                    <span className="font-mono-cyber mt-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-white/60 transition-colors group-hover:text-white">
+                    <span
+                      className={`font-mono-cyber mt-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] ${
+                        book.accent === "cyan"
+                          ? "neon-cyan"
+                          : book.accent === "magenta"
+                            ? "neon-magenta"
+                            : "text-[var(--neon-amber)]"
+                      }`}
+                    >
                       Открыть том <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </span>
                   </div>
@@ -385,18 +415,20 @@ export default function Home() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, ease: "easeOut" }}
-            className="mx-auto max-w-3xl border border-white/10 bg-white/[0.03]"
+            className="relative mx-auto max-w-3xl"
           >
-            <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/25" aria-hidden />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/25" aria-hidden />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/25" aria-hidden />
-              <span className="font-mono-cyber ml-3 text-[10px] uppercase tracking-[0.3em] text-white/55">
-                мировоззрение цикла
-              </span>
-            </div>
-            <div className="p-6 sm:p-8">
-              <Quote className="mb-4 h-5 w-5 text-white/40" aria-hidden />
+            <Corners color="magenta" />
+            <div className="beam-border-static">
+              <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon-magenta)]/70" aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon-amber)]/70" aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon-cyan)]/70" aria-hidden />
+                <span className="font-mono-cyber ml-3 text-[10px] uppercase tracking-[0.3em] text-white/55">
+                  мировоззрение цикла
+                </span>
+              </div>
+              <div className="p-6 sm:p-8">
+                <Quote className="neon-magenta mb-4 h-5 w-5" aria-hidden />
               <p className="font-cyber text-lg italic leading-relaxed text-white/85 sm:text-xl">
                 «Мир не разрушен. Он контролируется. Это хуже. Но контроль
                 держится на реестрах, а реестры — на людях, которые их ещё
@@ -405,6 +437,7 @@ export default function Home() {
               <cite className="font-mono-cyber mt-4 block text-xs uppercase not-italic tracking-[0.3em] text-white/50">
                 — СВОДКА ОБСТАНОВКИ · ЦЕНЗУРА «СПЕКТРА»
               </cite>
+              </div>
             </div>
           </motion.blockquote>
         </div>
@@ -412,8 +445,9 @@ export default function Home() {
 
       {/* ======================= ПОДПИСКА ======================= */}
       <section id="subscribe" className="relative overflow-hidden border-t border-white/10 py-24 sm:py-28">
-        <div aria-hidden className="aurora-blob cyan left-[8%] top-[10%] h-72 w-72 opacity-50" />
-        <div aria-hidden className="aurora-blob magenta bottom-[5%] right-[6%] h-80 w-80 opacity-50" />
+        <div aria-hidden className="aurora-blob cyan left-[8%] top-[10%] h-72 w-72" />
+        <div aria-hidden className="aurora-blob magenta bottom-[5%] right-[6%] h-80 w-80" />
+        <FogBand className="opacity-60" />
         <div className="relative mx-auto max-w-2xl px-4 text-center sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 32 }}
@@ -421,11 +455,11 @@ export default function Home() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
-            <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] text-white/50">03 / Связь</p>
+            <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] neon-cyan">03 / Связь</p>
             <h2 className="font-display mt-3 text-3xl uppercase tracking-wide text-white sm:text-5xl">
               Подписка
             </h2>
-            <div className="mx-auto mt-5 h-px w-24 bg-white/20" />
+            <div className="mx-auto mt-5 h-px w-24 bg-[var(--neon-cyan)] shadow-[0_0_12px_var(--neon-cyan)]" />
             <p className="font-cyber mt-8 text-white/70">
               Канал связи с «Периметром Зеро»: анонсы томов, фрагменты глав и
               заметки о мире Хи-Мигаты.
@@ -440,7 +474,7 @@ export default function Home() {
       {/* ======================= АВТОР (тизер) ======================= */}
       <section className="relative border-t border-white/10 py-20">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
-          <Feather className="h-7 w-7 text-white/50" aria-hidden />
+          <Feather className="neon-cyan h-7 w-7" aria-hidden />
           <p className="font-cyber max-w-2xl text-sm leading-relaxed text-white/60">
             Пишу о городе, которого нет, — о людях, которые в нём очень даже
             есть. «История Даро» началась с вопроса: если память можно отнять,
@@ -448,7 +482,7 @@ export default function Home() {
           </p>
           <Link
             href="/author"
-            className="font-mono-cyber inline-flex items-center gap-2 py-3 -my-3 text-xs uppercase tracking-[0.25em] text-white/50 transition-colors hover:text-white"
+            className="font-mono-cyber inline-flex items-center gap-2 py-3 -my-3 text-xs uppercase tracking-[0.25em] text-white/50 transition-colors hover:text-[var(--neon-cyan)]"
           >
             <User className="h-3.5 w-3.5" aria-hidden />
             Страница автора →

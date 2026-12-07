@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Lock } from "lucide-react";
+import { sfx } from "@/lib/sfx";
 import { Corners, Typewriter } from "@/components/cyber";
 import {
   TIMELINE_ERAS,
@@ -50,7 +51,11 @@ export function TimelineView({ events }: { events: TimelineEvent[] }) {
       {/* фильтр эпох */}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Фильтр по эпохам">
         <button
-          onClick={() => setFilter("all")}
+          onClick={() => {
+            sfx("click");
+            setFilter("all");
+          }}
+          onMouseEnter={() => sfx("hover")}
           aria-pressed={filter === "all"}
           className={`font-mono-cyber border px-4 py-2 text-[10px] uppercase tracking-[0.25em] transition-colors ${
             filter === "all"
@@ -65,7 +70,11 @@ export function TimelineView({ events }: { events: TimelineEvent[] }) {
           return (
             <button
               key={e.id}
-              onClick={() => setFilter(e.id)}
+              onClick={() => {
+                sfx("click");
+                setFilter(e.id);
+              }}
+              onMouseEnter={() => sfx("hover")}
               aria-pressed={isActive}
               className={`font-mono-cyber border px-4 py-2 text-[10px] uppercase tracking-[0.25em] transition-colors ${
                 isActive

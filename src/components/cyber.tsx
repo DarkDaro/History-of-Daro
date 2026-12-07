@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useInView } from "framer-motion";
 import { sfx } from "@/lib/sfx";
@@ -492,5 +493,30 @@ export function Lightning() {
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="lightning-flash absolute inset-0" />
     </div>
+  );
+}
+
+/** Ссылка со звуком (сессия 24): hover-шорох и клик — для
+    серверных блоков, которым нельзя обработчики (blocks.tsx).
+    Переход звучит и сам по себе («transition» на смене маршрута),
+    клик здесь — тактильный отклик до смены страницы. */
+export function SfxLink({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={className}
+      onMouseEnter={() => sfx("hover")}
+      onClick={() => sfx("click")}
+    >
+      {children}
+    </Link>
   );
 }

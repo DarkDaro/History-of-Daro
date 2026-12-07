@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { asset, type Accent } from "@/lib/content";
-import { Corners, Reveal } from "@/components/cyber";
+import { Corners, Reveal, SfxLink } from "@/components/cyber";
 
 /* ============================================================
    Серверные UI-блоки, общие для всех страниц.
@@ -249,13 +249,13 @@ export function TerminalQuote({
 /** Кнопка-ссылка «Читать далее» */
 export function MoreLink({ href, children }: { href: string; children: string }) {
   return (
-    <Link
+    <SfxLink
       href={href}
       className="btn-beam group inline-flex items-center gap-2 border border-white/15 bg-white/5 px-5 py-3 font-mono-cyber text-xs uppercase tracking-widest text-white/80 transition-colors hover:border-[var(--neon-cyan)] hover:text-[var(--neon-cyan)]"
     >
       {children}
       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
-    </Link>
+    </SfxLink>
   );
 }
 

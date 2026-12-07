@@ -13,7 +13,7 @@ import {
 } from "@/lib/audio-engine";
 import { createMusicLayer, themeForPathname } from "@/lib/audio-themes";
 import { loadLoop, loopForPath } from "@/lib/amb-loops";
-import { etherEnabled, notifyEtherStarted, setEtherEnabled } from "@/lib/sfx";
+import { etherEnabled, notifyEtherStarted, setEtherEnabled, sfx } from "@/lib/sfx";
 import {
   getTypeTempo,
   previewTempo,
@@ -492,6 +492,9 @@ export function CyberAmbientButton() {
     const v = Number(raw) / 100;
     setVolume(key, v);
     setVols((prev) => ({ ...prev, [key]: v }));
+    // тик отклика на движение ползунка: type-soft c троттлингом 45 мс —
+    // драг не превращается в треск; молчит при выключенном «Эфире»
+    sfx("type", { hard: false });
   };
 
   return (

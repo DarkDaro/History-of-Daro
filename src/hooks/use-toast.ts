@@ -3,6 +3,7 @@
 // Inspired by react-hot-toast library
 import * as React from "react"
 
+import { sfx } from "@/lib/sfx"
 import type {
   ToastActionElement,
   ToastProps,
@@ -144,6 +145,11 @@ type Toast = Omit<ToasterToast, "id">
 
 function toast({ ...props }: Toast) {
   const id = genId()
+
+  // Всплывашка озвучена (сессия 24): обычная — «открытие панели»,
+  // destructive (ошибка формы, отказ) — «отказ действия». Молча,
+  // если «Эфир» выключен (opt-in не нарушается).
+  sfx(props.variant === "destructive" ? "deny" : "open")
 
   const update = (props: ToasterToast) =>
     dispatch({

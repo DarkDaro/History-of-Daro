@@ -168,15 +168,26 @@ export function PageHero({
             <Link href="/" className="transition-colors hover:text-[var(--neon-cyan)]">
               Главная
             </Link>
-            {breadcrumb.map((b) => (
-              <span key={b.href}>
-                {" "}
-                <span className="text-white/25">{"//"}</span>{" "}
-                <Link href={b.href} className="transition-colors hover:text-[var(--neon-cyan)]">
-                  {b.label}
-                </Link>
-              </span>
-            ))}
+            {/* последний элемент крошки — текущая страница: без ссылки,
+                с aria-current (a11y/SEO: страница не ссылается сама на себя) */}
+            {breadcrumb.map((b, i) => {
+              const last = i === breadcrumb.length - 1;
+              return (
+                <span key={b.href}>
+                  {" "}
+                  <span className="text-white/25">{"//"}</span>{" "}
+                  {last ? (
+                    <span aria-current="page" className="text-white/80">
+                      {b.label}
+                    </span>
+                  ) : (
+                    <Link href={b.href} className="transition-colors hover:text-[var(--neon-cyan)]">
+                      {b.label}
+                    </Link>
+                  )}
+                </span>
+              );
+            })}
           </nav>
         )}
         <Reveal>

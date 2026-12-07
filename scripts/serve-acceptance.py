@@ -21,6 +21,10 @@ class Handler(SimpleHTTPRequestHandler):
         # рерайт префикса GitHub Pages на корень out/
         if path.startswith(PREFIX):
             path = path[len(PREFIX):] or "/"
+        # query-string как у Pages: RSC-запросы вида __next._tree.txt?_rsc=…
+        # должны отдавать файл (сессия 27: без этого — консольные 404
+        # в verify-nav2 при идентичном проде)
+        path, _, _ = path.partition("?")
         # директории SimpleHTTPRequestHandler обслужит через index.html
         return str(OUT / path.lstrip("/"))
 

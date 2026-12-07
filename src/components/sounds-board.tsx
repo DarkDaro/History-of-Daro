@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Square, Shuffle, Volume2 } from "lucide-react";
 import { asset } from "@/content/shared";
 import { busInput, ensureAudioContext } from "@/lib/audio-engine";
@@ -23,11 +23,66 @@ import { SFX_CATALOG, SFX_CATS, type SfxCat, type SfxEntry } from "@/lib/sfx-cat
 
 type PlayState = { file: string; since: number };
 
+/** Громкость витрины (сессия 24): отдельный ключ, не «Интерфейс» —
+    стенд крутят и у выключивших «Эфир». Границы как в setVolume. */
+const BOARD_VOL_KEY = "daro-vol-board";
+const BOARD_VOL_DEFAULT = 0.9;
+
+function getBoardVolume(): number {
+  try {
+    const n = Number(window.localStorage.getItem(BOARD_VOL_KEY));
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : BOARD_VOL_DEFAULT;
+  } catch {
+    return BOARD_VOL_DEFAULT;
+  }
+}
+
+/** Список уже прослушанных сэмплов (сессия 24) — отметки на карточках. */
+const HEARD_KEY = "daro-sounds-heard";
+
+function loadHeard(): string[] {
+  try {
+    const raw = window.localStorage.getItem(HEARD_KEY);
+    const arr = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(arr) ? arr.filter((f): f is string => typeof f === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export function SoundsBoard() {
   const [playing, setPlaying] = useState<PlayState | null>(null);
   const [durations, setDurations] = useState<Record<string, number>>({});
+  // localStorage читаем только после гидратации (SSR-совпадение, см. ambient-audio)
+  const [boardVol, setBoardVol] = useState<number | null>(null);
+  const [heard, setHeard] = useState<string[]>([]);
   const sourcesRef = useRef<AudioBufferSourceNode[]>([]);
+  const boardVolRef = useRef<{ g: GainNode; vol: number } | null>(null);
   const bufferCache = useRef<Map<string, AudioBuffer>>(new Map());
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      setBoardVol(getBoardVolume());
+      setHeard(loadHeard());
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const changeBoardVol = (raw: string) => {
+    const v = Math.min(1, Math.max(0, Number(raw) / 100));
+    try {
+      window.localStorage.setItem(BOARD_VOL_KEY, String(v));
+    } catch {
+      /* приватный режим — не запоминаем */
+    }
+    setBoardVol(v);
+    // если сэмпл звучит — громкость меняется сразу, плавно и без щелчка
+    const live = boardVolRef.current;
+    if (live) {
+      const ac = ensureAudioContext();
+      if (ac) live.g.gain.setTargetAtTime(v, ac.currentTime, 0.05);
+    }
+  };
 
   const stopAll = useCallback(() => {
     sourcesRef.current.forEach((s) => {
@@ -39,6 +94,7 @@ export function SoundsBoard() {
       }
     });
     sourcesRef.current = [];
+    boardVolRef.current = null;
     setPlaying(null);
   }, []);
 
@@ -74,15 +130,32 @@ export function SoundsBoard() {
       const src = ac.createBufferSource();
       src.buffer = buf;
       const g = ac.createGain();
-      g.gain.value = 0.9;
+      // громкость витрины: свой ползунок страницы (daro-vol-board),
+      // а не шина «Интерфейс» — стенд работает и без «Эфира»
+      const vol = getBoardVolume();
+      g.gain.value = vol;
+      // ползунок подвинули во время звучания — применяем к живому источнику
+      boardVolRef.current = { g, vol };
       src.connect(g).connect(busInput("ui", ac));
       src.onended = () => {
         sourcesRef.current = sourcesRef.current.filter((s) => s !== src);
+        boardVolRef.current = null;
         setPlaying((cur) => (cur?.file === entry.file ? null : cur));
       };
       src.start();
       sourcesRef.current.push(src);
       setPlaying({ file: entry.file, since: Date.now() });
+      // отметка «уже слушали» — сохраняется между визитами
+      setHeard((prev) => {
+        if (prev.includes(entry.file)) return prev;
+        const next = [...prev, entry.file];
+        try {
+          window.localStorage.setItem(HEARD_KEY, JSON.stringify(next));
+        } catch {
+          /* приватный режим — отметки не сохраняются */
+        }
+        return next;
+      });
     },
     [playing, stopAll]
   );
@@ -118,6 +191,32 @@ export function SoundsBoard() {
         <span className="font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/35">
           {playing ? "играет…" : "выбери звук и кликни"}
         </span>
+        <span className="font-mono-cyber ml-auto text-[10px] uppercase tracking-[0.2em] text-white/35">
+          прослушано {heard.length} / {SFX_CATALOG.length}
+        </span>
+      </div>
+
+      {/* громкость витрины: свой ползунок страницы, живёт в daro-vol-board */}
+      <div className="mb-8 flex items-center gap-4 border border-white/10 bg-white/[0.02] px-4 py-3">
+        <Volume2 className="h-4 w-4 shrink-0 text-[var(--neon-cyan)]" aria-hidden />
+        <label className="flex flex-1 items-center gap-3">
+          <span className="font-mono-cyber shrink-0 text-[10px] uppercase tracking-[0.2em] text-white/55">
+            Громкость стенда
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={Math.round((boardVol ?? BOARD_VOL_DEFAULT) * 100)}
+            onChange={(e) => changeBoardVol(e.target.value)}
+            aria-label="Громкость звукового стенда"
+            className="daro-slider flex-1"
+          />
+          <span className="neon-cyan font-mono-cyber w-10 shrink-0 text-right text-[10px] tracking-[0.1em]">
+            {Math.round((boardVol ?? BOARD_VOL_DEFAULT) * 100)}%
+          </span>
+        </label>
       </div>
 
       {cats.map((cat) => (
@@ -160,7 +259,17 @@ export function SoundsBoard() {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm leading-snug">{entry.title}</span>
+                    <span className="flex items-center gap-2 text-sm leading-snug">
+                      {entry.title}
+                      {heard.includes(entry.file) && (
+                        <span
+                          className="font-mono-cyber shrink-0 border border-[var(--neon-cyan)]/40 px-1 text-[8px] uppercase tracking-[0.15em] text-[var(--neon-cyan)]/80"
+                          title="Этот звук ты уже слушал"
+                        >
+                          слушано
+                        </span>
+                      )}
+                    </span>
                     <span className="font-mono-cyber block truncate text-[9px] uppercase tracking-[0.15em] text-white/35">
                       {entry.file.replace("/sfx/", "").replace(/\.(wav|mp3)$/, "")}
                       {dur ? ` · ${dur.toFixed(1)} с` : ""}
@@ -176,8 +285,9 @@ export function SoundsBoard() {
 
       <p className="font-mono-cyber mt-10 border-t border-white/10 pt-5 text-[10px] uppercase leading-relaxed tracking-[0.15em] text-white/35">
         На сайте эти звуки играют только у включивших «Эфир» (кнопка в шапке) —
-        витрина не включает его сама. Громкость витрины — ползунок «Интерфейс»
-        в микшере «Эфира». Сэмплы: Mixkit, свободная лицензия; полная атрибуция —{" "}
+        витрина не включает его сама. Громкость стенда — свой ползунок выше;
+        звуки интерфейса сайта — ползунок «Интерфейс» в микшере «Эфира».
+        Сэмплы: Mixkit, свободная лицензия; полная атрибуция —{" "}
         <a href={asset("/sfx/CREDITS.md")} className="text-[var(--neon-cyan)] hover:underline">
           sfx/CREDITS.md
         </a>

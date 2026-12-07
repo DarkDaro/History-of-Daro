@@ -12,7 +12,10 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "История Даро",
     description:
       "Город Хи-Мигата, 2147 год: воздух и память продаются, а человек по имени Даро числится на балансе семи корпораций — и вышел из него.",
-    start_url: "/",
+    // start_url со scope: на project-сайте GitHub Pages корень домена — 404,
+    // иконка «на главный экран» без basePath открывала пустую страницу.
+    start_url: `${base}/`,
+    scope: `${base}/`,
     display: "standalone",
     background_color: "#05050a",
     theme_color: "#05050a",

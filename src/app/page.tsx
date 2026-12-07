@@ -68,7 +68,9 @@ export default function Home() {
   const scaleSun = useTransform(scrollY, [0, 700], [1, 1.18]);
   const ySky = useTransform(scrollY, [0, 700], [0, 80]);
   const yFog = useTransform(scrollY, [0, 700], [0, 44]);
-  const opacityHero = useTransform(scrollY, [0, 500], [1, 0.25]);
+  // Сессия 27: scroll-затухание текста hero (opacityHero) удалено —
+  // на мобильном при листании вниз текст «расплывался»/гас; текст
+  // теперь статичен, глубину даёт только параллакс фоновых слоёв.
 
   return (
     <main className="min-h-screen flex flex-col overflow-x-clip bg-[#05050a] text-white">
@@ -95,10 +97,7 @@ export default function Home() {
 
         <div aria-hidden className="absolute inset-0 z-[3] bg-gradient-to-b from-[#05050a]/85 via-[#05050a]/35 to-[#05050a]" />
 
-        <motion.div
-          style={{ opacity: opacityHero }}
-          className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-28 text-center sm:px-6 lg:px-8"
-        >
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-28 text-center sm:px-6 lg:px-8">
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -172,7 +171,7 @@ export default function Home() {
               Книги цикла
             </Link>
           </motion.div>
-        </motion.div>
+        </div>
 
         <Link
           href="#essence"

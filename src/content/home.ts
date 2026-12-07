@@ -1,11 +1,16 @@
 /* ============================================================
    ИСТОРИЯ ДАРО — главная страница: данные.
-   Маркиза и конфиг блоков-из-контента (C2 ROADMAP).
-   Главная рендерит HOMEPAGE_BLOCKS: порядок в массиве = порядок
-   на странице, правка без кода. content.ts — только ре-экспорт.
-   ============================================================ */
+   Маркиза (бегущая строка под первым экраном). content.ts —
+   только ре-экспорт.
 
-import { type Accent } from "./shared";
+   С сессии 26 (редизайн главной) HOMEPAGE_BLOCKS и тип
+   HomepageBlock удалены: сетка блоков-из-контента («Хи-Мигата
+   в цифрах», «Что известно о 2147-м», «Технологии войны», цитата
+   пролога) ушла с главной — разделы по-прежнему доступны на
+   своих страницах (/world, /timeline, /armory). Компонент
+   home-blocks.tsx удалён вместе с ними. Снимок прежней главной
+   — archive/2026-12-07/home-v1.tsx.txt.
+   ============================================================ */
 
 /** Бегущая строка под первым экраном. */
 export const MARQUEE_ITEMS = [
@@ -15,92 +20,4 @@ export const MARQUEE_ITEMS = [
   "ТОМ III · «ПЕПЕЛ И НЕОН» — В РАБОТЕ",
   "ГОРОД ХИ-МИГАТА · 2147",
   "«ПЕРИМЕТР ЗЕРО» НА СВЯЗИ",
-];
-
-/**
- * Блоки-из-контента для главной (C2 ROADMAP). Виды:
- *  - stats    — полоса анимированных цифр из WORLD_STATS (limit — сколько первых);
- *  - timeline — тизер таймлайна из TIMELINE (засекреченные пропускаются);
- *  - arsenal  — превью арсенала из WEAPON_SPECS (limit; group — подгруппа каталога);
- *  - quote    — цитата: текст автора дословно;
- *  - links    — плитки-ссылки на любые разделы сайта.
- * Поля href проверяются линтером контента (check-content.mjs).
- */
-export type HomepageBlock =
-  | {
-      kind: "stats";
-      kicker: string;
-      title: string;
-      accent: Accent;
-      limit?: number;
-      href?: string;
-      linkLabel?: string;
-    }
-  | {
-      kind: "timeline";
-      kicker: string;
-      title: string;
-      accent: Accent;
-      limit?: number;
-      href?: string;
-      linkLabel?: string;
-    }
-  | {
-      kind: "arsenal";
-      kicker: string;
-      title: string;
-      accent: Accent;
-      limit?: number;
-      group?: string;
-      href?: string;
-      linkLabel?: string;
-    }
-  | {
-      kind: "quote";
-      accent: Accent;
-      text: string;
-      source: string;
-    }
-  | {
-      kind: "links";
-      kicker: string;
-      title: string;
-      accent: Accent;
-      items: { href: string; title: string; text: string; accent: Accent }[];
-    };
-
-/** Порядок массива = порядок секций на главной (после хроник, перед подпиской). */
-export const HOMEPAGE_BLOCKS: HomepageBlock[] = [
-  {
-    kind: "stats",
-    kicker: "Счёт мира",
-    title: "Хи-Мигата в цифрах",
-    accent: "cyan",
-    href: "/world",
-    linkLabel: "Весь мир // подробнее",
-  },
-  {
-    kind: "timeline",
-    kicker: "Хронология",
-    title: "Что известно о 2147-м",
-    accent: "amber",
-    limit: 3,
-    href: "/timeline",
-    linkLabel: "Полный таймлайн // подробнее",
-  },
-  {
-    kind: "arsenal",
-    kicker: "Арсенал",
-    title: "Технологии войны",
-    accent: "magenta",
-    limit: 3,
-    href: "/armory",
-    linkLabel: "Весь арсенал // подробнее",
-  },
-  {
-    kind: "quote",
-    accent: "cyan",
-    text: "У всякой силы в Хи-Мигате есть владелец. Это не правило — это строка в реестре. Даро — строка, которой нет.",
-    source: "Красный сдвиг · пролог",
-  },
 ];

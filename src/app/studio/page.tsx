@@ -6,6 +6,7 @@ import { WordCounter } from "@/components/studio/word-counter";
 import { PublishLog } from "@/components/studio/publish-log";
 import { PinBoard } from "@/components/studio/pin-board";
 import { AnnounceGen } from "@/components/studio/announce-gen";
+import { CanonNotes } from "@/components/studio/canon-notes";
 
 export const metadata: Metadata = {
   title: "Студия",
@@ -28,6 +29,7 @@ const tabs: StudioTab[] = [
   { id: "publish", label: "Журнал публикаций", content: <PublishLog /> },
   { id: "ideas", label: "Пин-борд идей", content: <PinBoard /> },
   { id: "announce", label: "Генератор анонсов", content: <AnnounceGen /> },
+  { id: "canon", label: "Канон-заметки", content: <CanonNotes /> },
 ];
 
 export default function StudioPage() {
@@ -36,7 +38,7 @@ export default function StudioPage() {
       <PageHero
         kicker="Служебный терминал"
         title="Студия автора"
-        lead="Личный пульт писателя «Истории Даро»: трекер глав, дневник объёма, журнал публикаций, пин-борд идей, генератор анонсов. Данные живут только в этом браузере — в сети их нет."
+        lead="Личный пульт писателя «Истории Даро»: трекер глав, дневник объёма, журнал публикаций, пин-борд идей, генератор анонсов, канон-заметки. Данные живут только в этом браузере — в сети их нет."
         accent="magenta"
       />
 

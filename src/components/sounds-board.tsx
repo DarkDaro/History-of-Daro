@@ -59,6 +59,25 @@ export function SoundsBoard() {
   const sourcesRef = useRef<AudioBufferSourceNode[]>([]);
   const boardVolRef = useRef<{ g: GainNode; vol: number } | null>(null);
   const bufferCache = useRef<Map<string, AudioBuffer>>(new Map());
+  // токен запуска: если во время await (resume/fetch) кликнули другой
+  // сэмпл — завершение старой загрузки не должно звучать поверх нового
+  const playTokenRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      // размонтирование страницы /sounds — глушим источники
+      playTokenRef.current += 1;
+      sourcesRef.current.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+          /* уже остановлен */
+        }
+      });
+      sourcesRef.current = [];
+    },
+    []
+  );
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -109,6 +128,7 @@ export function SoundsBoard() {
       const ac = ensureAudioContext();
       if (!ac) return;
       await ac.resume().catch(() => undefined);
+      const token = ++playTokenRef.current;
 
       const url = asset(entry.file);
       let buf = bufferCache.current.get(url);
@@ -122,6 +142,8 @@ export function SoundsBoard() {
           return; // offline / 404 — молча, витрина не критична
         }
       }
+      // пока грузились — выбрали другой сэмпл или ушли со страницы
+      if (token !== playTokenRef.current) return;
       // длительность показываем и при повторном воспроизведении из кэша
       setDurations((prev) =>
         prev[entry.file] === buf!.duration ? prev : { ...prev, [entry.file]: buf!.duration }

@@ -119,11 +119,13 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     });
   };
 
-  const noiseSource = (buf: AudioBuffer) => {
+  /* Петли и базовый дождь стартуют со случайного смещения буфера:
+     каждый визит звучит иначе, шва нет (loop целого буфера). */
+  const noiseSource = (buf: AudioBuffer, randomOffset = false) => {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
-    src.start();
+    src.start(0, randomOffset ? Math.random() * buf.duration : 0);
     stops.push(() => {
       try {
         src.stop();
@@ -142,7 +144,7 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const rainGain = ctx.createGain();
   rainGain.gain.value = 0.17;
   rainFilter.connect(rainGain).connect(master);
-  noiseSource(pinkNoiseBuffer(4.3)).connect(rainFilter);
+  noiseSource(pinkNoiseBuffer(4.3), true).connect(rainFilter);
   lfo(0.05, 0.12, 0.21, rainGain.gain);
 
   const hiss = ctx.createBiquadFilter();
@@ -152,7 +154,7 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const hissGain = ctx.createGain();
   hissGain.gain.value = 0.015;
   hiss.connect(hissGain).connect(master);
-  noiseSource(noiseBuffer(1.7)).connect(hiss);
+  noiseSource(noiseBuffer(1.7), true).connect(hiss);
   lfo(0.11, 0.007, 0.024, hissGain.gain);
 
   /* Капли по металлу и брезенту: короткие всплески через bandpass,
@@ -170,6 +172,13 @@ function createEngine(ctx: AudioContext, initialPath: string) {
       }
     });
     return p;
+  };
+
+  /* Планировщики с интервалами (капли 55–85 мс!) пишут свой таймер
+     в фиксированный слот: push в общий массив растёт неограниченно
+     за длинную сессию (сотни тысяч id за час — утечка). */
+  const timerSlot = (slot: number, fn: () => void, ms: number) => {
+    timers[slot] = setTimeout(fn, ms);
   };
 
   const droplet = () => {
@@ -190,10 +199,9 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     src.connect(f).connect(g).connect(p ?? master);
     src.start(t);
     src.stop(t + dur + 0.05);
-    const next = setTimeout(droplet, 55 + Math.random() * 85);
-    timers.push(next);
+    timerSlot(0, droplet, 55 + Math.random() * 85);
   };
-  timers.push(setTimeout(droplet, 900 + Math.random() * 800));
+  timerSlot(0, droplet, 900 + Math.random() * 800);
 
   /* Желоб: редкая одиночная капля с нисходящим пингом (раз в 9–20 с). */
   const gutterDrop = () => {
@@ -216,10 +224,9 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     src.connect(f).connect(g).connect(p ?? master);
     src.start(t);
     src.stop(t + dur + 0.1);
-    const next = setTimeout(gutterDrop, 9000 + Math.random() * 11000);
-    timers.push(next);
+    timerSlot(1, gutterDrop, 9000 + Math.random() * 11000);
   };
-  timers.push(setTimeout(gutterDrop, 5000 + Math.random() * 6000));
+  timerSlot(1, gutterDrop, 5000 + Math.random() * 6000);
 
   /* ---------- Слой 2: дрон ---------- */
   const droneFilter = ctx.createBiquadFilter();
@@ -273,10 +280,9 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     src.connect(f).connect(g).connect(master);
     src.start(t);
     src.stop(t + 3.4);
-    const next = setTimeout(thunder, 16000 + Math.random() * 22000);
-    timers.push(next);
+    timerSlot(2, thunder, 16000 + Math.random() * 22000);
   };
-  timers.push(setTimeout(thunder, 7000 + Math.random() * 9000));
+  timerSlot(2, thunder, 7000 + Math.random() * 9000);
 
   /* ---------- Слой тем страниц (A4): шина «music» ---------- */
   const music = createMusicLayer(ctx);

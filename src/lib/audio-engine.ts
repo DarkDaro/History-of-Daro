@@ -92,7 +92,11 @@ export function ensureAudioContext(): AudioContext | null {
     ctx = new AudioContext();
     buildBuses(ctx);
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  if (ctx.state === "suspended") {
+    // reject (жест ещё не был, политика autoplay) — не должен падать
+    // как unhandled promise rejection в консоли
+    ctx.resume().catch(() => undefined);
+  }
   return ctx;
 }
 

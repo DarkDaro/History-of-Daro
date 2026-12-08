@@ -265,7 +265,9 @@ export function createMusicLayer(ctx: AudioContext): MusicLayer {
       const every =
         spec.melodicEvery[0] +
         Math.random() * (spec.melodicEvery[1] - spec.melodicEvery[0]);
-      localTimers.push(setTimeout(note, every));
+      // слот 0 вместо push: ноты планируются всю сессию — массив
+      // из push растёт неограниченно (та же утечка, что в каплях)
+      localTimers[0] = setTimeout(note, every);
     };
     localTimers.push(setTimeout(note, 1500 + Math.random() * 2500));
 

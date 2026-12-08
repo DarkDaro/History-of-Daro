@@ -3,6 +3,7 @@ import { PageHero, SectionHeading } from "@/components/blocks";
 import { StudioShell, type StudioTab } from "@/components/studio/studio-shell";
 import { ChapterTracker } from "@/components/studio/chapter-tracker";
 import { WordCounter } from "@/components/studio/word-counter";
+import { PublishLog } from "@/components/studio/publish-log";
 
 export const metadata: Metadata = {
   title: "Студия",
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 const tabs: StudioTab[] = [
   { id: "tracker", label: "Трекер глав", content: <ChapterTracker /> },
   { id: "words", label: "Объём и стрик", content: <WordCounter /> },
+  { id: "publish", label: "Журнал публикаций", content: <PublishLog /> },
 ];
 
 export default function StudioPage() {

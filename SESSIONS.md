@@ -1279,3 +1279,24 @@ verify-nav2/sfx/sounds/mixer/amb-loop/hero-type ALL PASSED; скриншоты
 - verify-sfx: покрытие собственных сэмплов с33 — hover (a.nav-link шапки), whoosh (кнопка «наверх»), glitch (кнопка случайного фрагмента); факт запроса WAV доказывает проводку в sfx() — повтор бага с34 «мёртвых сэмплов» теперь ловится приёмкой.
 - Ловушка: p.locator("header a").first() — логотип без onMouseEnter-озвучки; hover-звук висит на a.nav-link.
 - Проверено: node --check всех verify-*, tsc 0, lint 0, build:static, smoke 32/32, все аудио-приёмки ALL PASSED.
+
+## Сессия 36 — 2026-12-08: ядро студии автора (пп. 36–38)
+
+Скрытый маршрут /studio (вне навигации и sitemap, noindex) — пульт
+писателя, всё client-only в localStorage. Заставка-кодовое слово —
+удобство, не защита; хранилище src/lib/studio-store.ts (подписка
+useSyncExternalStore: same-tab custom-событие daro:studio + cross-tab
+storage, снапшот — сырая строка JSON, разбор через useMemo).
+
+- 36: трекер глав — статусы черновик → редактура → выложено кликом,
+  объём в словах, дедлайны, предзаполнение актами BOOKS (`8f945e6`).
+- 37: счётчик слов и стрик — дневной лог, цели день/неделя
+  (500/3500), недельный прогресс, объём по томам живьём из трекера
+  (`d52fe2e`).
+- 38: журнал публикаций — чеклист AUTHOR-GUIDE 5.8 из 7 шагов,
+  прогресс-бар, записи с датами (`20149dc`).
+
+Проверено на каждый чанк: tsc 0, eslint 0 (set-state-in-effect
+пресечён: ни одного setState в эффектах), check-slop 0/0,
+check-content 0, build:static OK, smoke 32/32. Пуш после каждого
+коммита — force-push не требовался.

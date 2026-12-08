@@ -7,6 +7,8 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 const BASE = "http://localhost:8901/History-of-Daro";
+require("./lib/acceptance.cjs").ensureServerSync();
+
 const WIDTHS = [320, 375];
 
 // источник правды — src/app/sitemap.ts, как в smoke.mjs

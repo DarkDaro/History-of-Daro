@@ -4,6 +4,8 @@
 const { chromium } = require("playwright");
 
 const BASE = "http://localhost:8901/History-of-Daro";
+require("./lib/acceptance.cjs").ensureServerSync();
+
 
 (async () => {
   const browser = await chromium.launch();

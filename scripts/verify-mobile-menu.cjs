@@ -1,6 +1,8 @@
 // Проверка поведения мобильного меню: бэкдроп, Esc, скролл-лок, активная подсветка.
 const { chromium } = require("playwright");
 const BASE = "http://localhost:8901/History-of-Daro";
+require("./lib/acceptance.cjs").ensureServerSync();
+
 let fails = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fails++; };
 

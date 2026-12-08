@@ -15,6 +15,8 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = process.env.ACCEPTANCE_BASE || "http://localhost:8901/History-of-Daro";
+require("./lib/acceptance.cjs").ensureServerSync();
+
 let fails = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fails++; };
 

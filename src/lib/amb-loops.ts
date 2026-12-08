@@ -21,14 +21,14 @@ const MAP: Array<[string, string]> = [
   ["/books", "machine-hum"],
   ["/excerpts", "machine-hum"],
   ["/world", "drone-engine"],
-  ["/map", "drone-engine"],
+  ["/map", "synth-dark"], // сессия 33: у карты — свой тёмный синтовый фон
   ["/corporations", "drone-engine"],
   ["/characters", "drone-terror"],
   ["/gallery", "drone-terror"],
   ["/timeline", "wind-tunnel"],
   ["/chronicles", "wind-tunnel"],
   ["/armory", "bass-glitch"],
-  ["/implants", "bass-glitch"],
+  ["/implants", "hum-tech"], // сессия 33: клиника — гул медтехники
   ["/story", "machine-hum"],
 ];
 

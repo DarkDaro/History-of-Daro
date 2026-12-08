@@ -28,9 +28,11 @@ import type { SfxKind } from "@/lib/sfx";
 
 /** kind → сэмпл(ы) в public/sfx. Массив — случайный выбор
     при каждом воспроизведении (тик машинки живее с чередованием
-    hard/soft). hover, glitch, whoosh — только синтез: сэмплов
-    в паке нет, собственные хорошо сделаны. */
+    hard/soft). hover, glitch, whoosh — собственные сэмплы,
+    сгенерированы tools/sfx-gen/fallbacks.cjs (свой синтез,
+    лицензия наша); до сессии 33 были только синтезом в рантайме. */
 const SAMPLES: Partial<Record<SfxKind, string[]>> = {
+  hover: ["/sfx/ui/hover.wav"],
   click: ["/sfx/ui/click-interface.wav"],
   confirm: ["/sfx/ui/confirm-sci-fi.mp3"],
   deny: ["/sfx/ui/error-tone.mp3"],
@@ -40,6 +42,8 @@ const SAMPLES: Partial<Record<SfxKind, string[]>> = {
   palette: ["/sfx/ui/select-option.mp3"],
   type: ["/sfx/keys/type-hard.wav", "/sfx/keys/type-soft.wav"],
   transition: ["/sfx/ui/nav-back.mp3"],
+  whoosh: ["/sfx/ui/whoosh.wav"],
+  glitch: ["/sfx/ui/glitch.wav"],
 };
 
 /* Пак нормализован до −1.5 dBFS — заметно громче прежних
@@ -48,6 +52,11 @@ const SAMPLES: Partial<Record<SfxKind, string[]>> = {
    крути здесь, а не в паке (см. также микшер «Интерфейс»). */
 const GAINS: Partial<Record<SfxKind, number>> = {
   type: 0.28,
+  // собственные WAV нормализованы в генераторе (hover −6 dBFS,
+  // whoosh −7, glitch −6): гейн сводит их к громкости прежнего синтеза
+  hover: 0.22,
+  whoosh: 0.3,
+  glitch: 0.32,
 };
 const DEFAULT_GAIN = 0.4;
 

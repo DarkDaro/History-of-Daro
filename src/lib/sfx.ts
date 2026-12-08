@@ -9,7 +9,7 @@ import { playSample, primeSample } from "@/lib/sfx-samples";
    лицензия free commercial; см. sfx-samples.ts), синтез на
    Web Audio API остаётся мгновенным фолбэком на первый вызов
    каждого kind и на offline-визитах. hover/glitch/whoosh —
-   только синтез: сэмплов в паке нет, собственные сделаны.
+   собственные сэмплы tools/sfx-gen/fallbacks.cjs (сессия 33).
    Работает только когда включён «Эфир» (та же кнопка, что и
    дарк-эмбиент) — предпочтение хранится в localStorage.
    Вывод в шину «ui» общего аудио-ядра (A1) — громкость

@@ -36,15 +36,17 @@ function wavMono(samples, peak = 1) {
   }
   return buf;
 }
-/** State-variable фильтр: вход x, частота fc (Гц), Q; режим band/low. */
+/** State-variable фильтр: вход x, частота fc (Гц), Q (резонанс);
+    обратная связь — 1/Q (дампинг), иначе Q>1 взрывает фильтр. */
 function svf(x, fcStart, fcEnd, Q, mode = "band") {
   const out = new Float64Array(x.length);
   let low = 0, band = 0;
+  const damp = 1 / Math.max(0.5, Q);
   for (let i = 0; i < x.length; i++) {
     const t = i / x.length;
     const fc = fcStart * Math.pow(fcEnd / fcStart, t); // лог-свип
     const f = 2 * Math.sin(Math.PI * Math.min(fc, SR / 2.2) / SR);
-    const high = x[i] - low - Q * band;
+    const high = x[i] - low - damp * band;
     band += f * high;
     low += f * band;
     out[i] = mode === "band" ? band : low;

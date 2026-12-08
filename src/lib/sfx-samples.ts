@@ -52,11 +52,14 @@ const SAMPLES: Partial<Record<SfxKind, string[]>> = {
    крути здесь, а не в паке (см. также микшер «Интерфейс»). */
 const GAINS: Partial<Record<SfxKind, number>> = {
   type: 0.28,
-  // собственные WAV нормализованы в генераторе (hover −6 dBFS,
-  // whoosh −7, glitch −6): гейн сводит их к громкости прежнего синтеза
-  hover: 0.22,
-  whoosh: 0.3,
-  glitch: 0.32,
+  // собственные WAV (tools/sfx-gen/fallbacks.cjs): гейн сведён по
+  // замерам RMS пакета (ffmpeg) к эффективным −28 dBFS — середина
+  // диапазона эффективных уровней пакета (−25…−35):
+  // gain = 10^((−28 − RMS)/20): hover −16.1→0.25, whoosh −22.8→0.55,
+  // glitch −20.4→0.42
+  hover: 0.25,
+  whoosh: 0.55,
+  glitch: 0.42,
 };
 const DEFAULT_GAIN = 0.4;
 

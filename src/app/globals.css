@@ -1010,6 +1010,29 @@ body {
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--neon-cyan) 60%, white);
 }
+/* сессия 31: строка «доступ к архиву» — фиксированные ~441px (55ch);
+   на телефонах масштабируется под ширину экрана, иначе её обрезает
+   overflow-x-clip на main */
+@media (max-width: 479px) {
+  .hero-typeline {
+    font-size: clamp(0.52rem, 2.55vw, 0.7rem);
+  }
+}
+/* сессия 31: на мобильном трек одноколоночной сетки раздувается до
+   max-content контента (трек вылезает за контейнер — story/glossary/
+   world); min-width:0 у детей сетки прижимает трек к ширине контейнера
+   (решение из замеров: min-content карточки ≤ 256px при контейнере 288) */
+@media (max-width: 639px) {
+  .grid > * {
+    min-width: 0;
+  }
+  /* заголовочные строки «термин + чип»: без min-width:0 длинный
+     термин не даёт чипу ужаться — чип вылезает за экран (world) */
+  .flex.items-center.justify-between > *,
+  .flex.items-baseline.justify-between > * {
+    min-width: 0;
+  }
+}
 .typewriter {
   display: inline-block;
   overflow: hidden;

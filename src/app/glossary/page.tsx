@@ -72,7 +72,9 @@ export default function GlossaryPage() {
                         {e.term}
                       </h3>
                       {e.kind && (
-                        <span className="font-mono-cyber shrink-0 text-[9px] uppercase tracking-[0.25em] text-white/55">
+                        <span className="font-mono-cyber min-w-0 text-right break-words text-[9px] uppercase tracking-[0.25em] text-white/55">
+                          {/* сессия 31: без shrink-0 — длинный kind с разрядкой
+                              вылезал за экран на 320px; min-w-0 разрешает сжаться */}
                           {e.kind}
                         </span>
                       )}

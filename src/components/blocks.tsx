@@ -43,10 +43,10 @@ export { ACCENT_TEXT, ACCENT_NEON, ACCENT_BORDER, ACCENT_DOT };
 export function Chip({ children, accent }: { children: string; accent: Accent }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 border bg-black/50 px-2.5 py-1 font-mono-cyber text-[9px] uppercase tracking-[0.25em] ${ACCENT_BORDER[accent]}`}
+      className={`inline-flex max-w-full items-center gap-1.5 border bg-black/50 px-2.5 py-1 font-mono-cyber text-[9px] uppercase tracking-[0.25em] ${ACCENT_BORDER[accent]}`}
     >
-      <span className={`pulse-dot h-1 w-1 rounded-full ${ACCENT_DOT[accent]}`} aria-hidden />
-      {children}
+      <span className={`pulse-dot h-1 w-1 shrink-0 rounded-full ${ACCENT_DOT[accent]}`} aria-hidden />
+      <span className="min-w-0 break-words">{children}</span>
     </span>
   );
 }

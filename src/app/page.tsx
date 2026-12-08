@@ -98,7 +98,10 @@ export default function Home() {
 
         <div aria-hidden className="absolute inset-0 z-[3] bg-gradient-to-b from-[#05050a]/85 via-[#05050a]/35 to-[#05050a]" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-28 text-center sm:px-6 lg:px-8">
+        {/* w-full: секция — flex, без этого контейнер сжимается по
+            max-content (ширина самой широкой строки) и текст hero
+            вылезает за края экрана телефона */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 pt-28 text-center sm:px-6 lg:px-8">
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -108,11 +111,15 @@ export default function Home() {
             Цикл романов · Хи-Мигата · 2147 год
           </motion.p>
 
+          {/* сессия 30: только opacity — анимация letterSpacing/scale
+              растрирует текст в GPU-слой, после скролла вниз и возврата
+              он остаётся размытым (баг мобильных); размер — clamp,
+              чтобы «История Даро» не выходила за экран телефона */}
           <motion.h1
-            initial={{ opacity: 0, letterSpacing: "0.2em", scale: 0.97 }}
-            animate={{ opacity: 1, letterSpacing: "0.02em", scale: 1 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="font-display text-5xl uppercase leading-none sm:text-7xl md:text-8xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="font-display text-[clamp(1.75rem,8.6vw,8rem)] uppercase leading-none"
           >
             <span className="text-white">История</span>{" "}
             <span className="glitch text-gradient-cyan" data-text="Даро">
@@ -121,8 +128,8 @@ export default function Home() {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.8 }}
             className="font-mono-cyber mt-7 text-xs tracking-[0.35em] text-white/55 sm:text-sm"
           >
@@ -130,8 +137,8 @@ export default function Home() {
           </motion.p>
 
           <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.8 }}
             className="font-cyber mx-auto mt-8 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg"
           >
@@ -151,8 +158,8 @@ export default function Home() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ delay: 0.75, duration: 0.8 }}
             className="mt-11 flex flex-col items-center justify-center gap-4 sm:flex-row"
           >

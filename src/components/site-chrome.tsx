@@ -175,6 +175,15 @@ export function SiteNav() {
     };
   }, [menuOpen]);
 
+  // с41: шапка сообщает «меню открыто» — подсказка «Эфира» уходит с
+  // экрана, пока меню поверх неё (ambient-audio слушает daro:nav-menu).
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("daro:nav-menu", { detail: { open: menuOpen } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("daro:nav-menu", { detail: { open: false } }));
+    };
+  }, [menuOpen]);
+
   // Ctrl+K / Cmd+K открывает палитру поиска с любой страницы.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -215,14 +224,17 @@ export function SiteNav() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#05050a]/85 text-white backdrop-blur-md">
+    // с41: на мобильном без backdrop-blur (джанк скролла на слабых Android),
+    // фон плотнее; скобки-скосы и градиентная линия — класс header-hud
+    <header className="header-hud fixed inset-x-0 top-0 z-50 bg-[#05050a]/95 text-white lg:bg-[#05050a]/85 lg:backdrop-blur-md">
       <nav
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:gap-3 sm:px-6 lg:px-8"
         aria-label="Основная навигация"
       >
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="ДАРО// — на главную">
+        <Link href="/" className="logo-link flex shrink-0 items-center gap-2" aria-label="ДАРО// — на главную">
           <Radio className="neon-cyan h-5 w-5" aria-hidden />
-          <span className="font-display text-lg tracking-widest">
+          {/* RGB-глитч только на hover/focus ссылки; текст «ДАРО» — literal */}
+          <span data-text="ДАРО//" className="logo-glitch font-display text-base tracking-widest sm:text-lg">
             ДАРО<span className="neon-magenta">{"//"}</span>
           </span>
         </Link>
@@ -251,7 +263,7 @@ export function SiteNav() {
           <Link
             href="/gallery"
             data-active={isActive(pathname, "/gallery") ? "true" : undefined}
-            className={`btn-beam neon-border-magenta hidden items-center gap-2 px-3.5 py-2 font-mono-cyber text-[11px] uppercase tracking-[0.2em] text-[var(--neon-magenta)] transition-colors hover:bg-[var(--neon-magenta)]/10 lg:inline-flex ${
+            className={`btn-beam hud-btn hud-btn-magenta btn-scan neon-border-magenta hidden h-10 items-center gap-2 px-3.5 font-mono-cyber text-[11px] uppercase tracking-[0.2em] text-[var(--neon-magenta)] hover:bg-[var(--neon-magenta)]/10 lg:inline-flex ${
               isActive(pathname, "/gallery") ? "bg-[var(--neon-magenta)]/15" : ""
             }`}
             onMouseEnter={() => sfx("hover")}
@@ -269,7 +281,7 @@ export function SiteNav() {
                 onClick={() => sfx("click")}
                 data-active={isMoreActive(pathname) ? "true" : undefined}
                 aria-label="Ещё разделы"
-                className="hidden items-center gap-2 border border-white/15 bg-white/[0.03] px-3 py-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 transition-colors hover:border-[var(--neon-cyan)]/50 hover:text-[var(--neon-cyan)] data-[active=true]:border-[var(--neon-cyan)]/60 data-[active=true]:text-[var(--neon-cyan)] lg:inline-flex"
+                className="hud-btn hud-btn-cyan btn-scan hidden h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-3 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-cyan)]/50 hover:text-[var(--neon-cyan)] data-[active=true]:border-[var(--neon-cyan)]/60 data-[active=true]:text-[var(--neon-cyan)] lg:inline-flex"
               >
                 Ещё
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden />
@@ -278,12 +290,13 @@ export function SiteNav() {
             <DropdownMenuContent
               align="end"
               sideOffset={12}
-              className="w-[min(32rem,calc(100vw-2rem))] border border-white/10 bg-[#0a0d14]/95 p-4 backdrop-blur-md"
+              className="chamfer-clip w-[min(32rem,calc(100vw-2rem))] rounded-none border border-[rgba(0,240,255,0.22)] bg-[#0a0d14]/95 p-4 shadow-none backdrop-blur-md"
             >
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 {NAV_MORE.map((g) => (
                   <div key={g.title}>
-                    <p className="font-mono-cyber px-1 text-[9px] uppercase tracking-[0.35em] text-white/35">
+                    <p className="font-mono-cyber flex items-center gap-2 px-1 text-[9px] uppercase tracking-[0.35em] text-white/35">
+                      <span aria-hidden className="hud-tick text-[var(--neon-magenta)]" />
                       {g.title}
                     </p>
                     <ul className="mt-1.5">
@@ -312,7 +325,7 @@ export function SiteNav() {
           </DropdownMenu>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => {
@@ -321,7 +334,7 @@ export function SiteNav() {
             }}
             aria-label="Поиск по сайту · Ctrl+K"
             title="Поиск · Ctrl+K"
-            className="group flex items-center gap-2 border border-white/15 bg-white/[0.03] px-3 py-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 transition-colors hover:border-[var(--neon-cyan)]/50 hover:text-[var(--neon-cyan)]"
+            className="hud-btn hud-btn-cyan btn-scan group flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-cyan)]/50 hover:text-[var(--neon-cyan)] sm:px-3"
           >
             <Search className="h-4 w-4" aria-hidden />
             <kbd className="hidden border border-white/15 px-1.5 py-0.5 text-[9px] tracking-[0.15em] text-white/40 group-hover:text-white/60 2xl:inline">
@@ -331,7 +344,7 @@ export function SiteNav() {
           <CyberAmbientButton />
           <Link
             href="/#subscribe"
-            className="btn-beam neon-border-cyan hidden px-3.5 py-2 font-mono-cyber text-xs uppercase tracking-widest text-[var(--neon-cyan)] transition-colors hover:bg-[var(--neon-cyan)]/10 lg:inline-flex"
+            className="hud-cta btn-beam hidden h-10 items-center px-4 font-mono-cyber text-xs uppercase tracking-widest lg:inline-flex"
           >
             Подписаться
           </Link>
@@ -344,7 +357,7 @@ export function SiteNav() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
-            className="neon-border-cyan p-2.5 text-[var(--neon-cyan)] lg:hidden"
+            className="hud-btn hud-btn-magenta hud-bracket btn-scan neon-border-magenta inline-flex h-10 w-10 items-center justify-center text-[var(--neon-magenta)] [--hud-color:var(--neon-magenta)] sm:h-11 sm:w-11 lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
@@ -362,10 +375,13 @@ export function SiteNav() {
         />
       )}
       {menuOpen && (
+        // с41: панель — chamfer-панель (рамка — слой ::before); скролл
+        // вынесен во внутренний div, чтобы фон-слой не уезжал при прокрутке
         <div
           id="mobile-menu"
-          className="relative z-10 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#05050a]/95 lg:hidden"
+          className="chamfer-panel chamfer-menu relative z-10 lg:hidden"
         >
+          <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto">
           {/* Галерея — первой строкой, выделенная. */}
           <div className="px-4 pt-4">
             <Link
@@ -375,7 +391,7 @@ export function SiteNav() {
                 setMenuOpen(false);
               }}
               data-active={isActive(pathname, "/gallery") ? "true" : undefined}
-              className="neon-border-magenta flex min-h-[48px] items-center gap-3 px-3 py-2.5 font-mono-cyber text-sm uppercase tracking-[0.25em] text-[var(--neon-magenta)]"
+              className="hud-btn hud-btn-magenta btn-scan neon-border-magenta flex min-h-[48px] items-center gap-3 px-3 py-2.5 font-mono-cyber text-sm uppercase tracking-[0.25em] text-[var(--neon-magenta)]"
             >
               <Images className="h-4 w-4 shrink-0" aria-hidden />
               Галерея
@@ -384,7 +400,7 @@ export function SiteNav() {
           {NAV_MOBILE_GROUPS.map((g) => (
             <div key={g.title} className="px-4 pb-1 pt-4">
               <p className="font-mono-cyber flex items-center gap-3 px-2 text-[9px] uppercase tracking-[0.35em] text-white/55">
-                <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-[var(--neon-cyan)] shadow-[0_0_6px_var(--neon-cyan)]" />
+                <span aria-hidden className="hud-tick text-[var(--neon-cyan)]" />
                 {g.title}
                 <span aria-hidden className="h-px flex-1 bg-white/10" />
               </p>
@@ -398,7 +414,7 @@ export function SiteNav() {
                         sfx("click");
                         setMenuOpen(false);
                       }}
-                      className="flex min-h-[44px] items-center px-2 font-mono-cyber text-[11px] uppercase leading-snug tracking-[0.18em] text-white/75 transition-colors hover:text-[var(--neon-cyan)] data-[active=true]:bg-white/[0.05] data-[active=true]:text-[var(--neon-cyan)] data-[active=true]:shadow-[inset_2px_0_0_var(--neon-cyan)]"
+                      className="menu-link flex min-h-[44px] items-center px-2 font-mono-cyber text-[11px] uppercase leading-snug tracking-[0.18em] text-white/75 hover:text-[var(--neon-cyan)] data-[active=true]:bg-white/[0.05] data-[active=true]:text-[var(--neon-cyan)]"
                       data-active={isActive(pathname, l.href) ? "true" : undefined}
                     >
                       {"//"} {l.label}
@@ -409,8 +425,9 @@ export function SiteNav() {
             </div>
           ))}
           {/* «Шум и свет»: тяжёлые эффекты отключаются в один тап (§18) */}
-          <div className="border-t border-white/10 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
+          <div className="px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
             <EffectsToggle className="w-full justify-center" />
+          </div>
           </div>
         </div>
       )}

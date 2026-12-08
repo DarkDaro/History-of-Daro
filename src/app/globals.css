@@ -1188,3 +1188,284 @@ html[data-effects="full"] .group:hover .glitch-title {
     -2px 0 0 rgba(0, 240, 255, 0.8),
     0 0 18px rgba(0, 240, 255, 0.22);
 }
+
+/* =====================================================================
+   HEADER v5 (CP2077 rework, сессия 41): шапка и кнопки навигации.
+   Приёмы CP2077 без кислотного жёлтого: срезанные углы панелей,
+   HUD-скобки, RGB-глитч лого (только hover/focus), сканлайн-текстура
+   кнопок, градиентная линия низа шапки cyan→purple. Тап-отклик —
+   :active с transition ≤ 120 ms (не keyframes, в lite не гасится).
+   Дропдаун «Ещё» использует однослойный .chamfer-clip: контент
+   Radix скроллится внутри панели, двойной слой там отвалился бы.
+   ===================================================================== */
+
+/* --- Срез углов без рамки: для solid-заливок и скролл-панелей --- */
+.chamfer-clip {
+  clip-path: polygon(
+    10px 0, 100% 0,
+    100% calc(100% - 10px), calc(100% - 10px) 100%,
+    0 100%, 0 10px
+  );
+}
+
+/* --- Chamfer-панель, двойной слой: внешний фон = цвет рамки,
+       внутренний (псевдо, inset 1px) = фон панели. border и
+       box-shadow с clip-path не работают, поэтому рамка — слой.
+       clip-path: inherit на псевдо даёт тот же полигон на
+       уменьшенном боксе — рамка держит ~1px по всему периметру. --- */
+.chamfer-panel {
+  --chamfer: 14px;
+  --chamfer-frame: rgba(0, 240, 255, 0.4);
+  --chamfer-bg: rgba(5, 5, 10, 0.95);
+  /* позиционирование задаёт разметка (fixed/absolute/relative):
+     position здесь перебил бы Tailwind-утилиты (вне @layer) */
+  isolation: isolate; /* ::before с z-index:-1 не уходит под фон родителя */
+  background: var(--chamfer-frame);
+  clip-path: polygon(
+    var(--chamfer) 0, 100% 0,
+    100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%,
+    0 100%, 0 var(--chamfer)
+  );
+}
+.chamfer-panel::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: inherit;
+  background: var(--chamfer-bg);
+}
+/* мобильное меню: плотный фон, крупный срез */
+.chamfer-menu {
+  --chamfer: 16px;
+  --chamfer-frame: rgba(0, 240, 255, 0.35);
+  --chamfer-bg: rgba(5, 5, 10, 0.96);
+}
+/* подсказка «Эфира»: компактный срез; свечение через filter —
+   box-shadow с clip-path режется по форме */
+.chamfer-hint {
+  --chamfer: 10px;
+  filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.2));
+}
+
+/* --- HUD-скобки: L-уголки на важной кнопке (бургер), вспыхивают
+       на hover/active/focus и у раскрытого состояния aria-expanded --- */
+.hud-bracket::before,
+.hud-bracket::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.hud-bracket::before {
+  left: -4px;
+  top: -4px;
+  border-left: 1.5px solid var(--hud-color, var(--neon-cyan));
+  border-top: 1.5px solid var(--hud-color, var(--neon-cyan));
+}
+.hud-bracket::after {
+  right: -4px;
+  bottom: -4px;
+  border-right: 1.5px solid var(--hud-color, var(--neon-cyan));
+  border-bottom: 1.5px solid var(--hud-color, var(--neon-cyan));
+}
+.hud-bracket:hover::before,
+.hud-bracket:hover::after,
+.hud-bracket:active::before,
+.hud-bracket:active::after,
+.hud-bracket:focus-visible::before,
+.hud-bracket:focus-visible::after,
+.hud-bracket[aria-expanded="true"]::before,
+.hud-bracket[aria-expanded="true"]::after {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--hud-color, var(--neon-cyan)));
+}
+
+/* --- Мгновенный отклик кнопок шапки: сдвиг/заливка без задержек --- */
+.hud-btn {
+  position: relative;
+  touch-action: manipulation;
+  transition: color 0.1s ease, background-color 0.1s ease,
+    border-color 0.1s ease, transform 0.1s ease;
+}
+.hud-btn:active {
+  transform: translateY(1px);
+}
+.hud-btn-cyan:active {
+  background-color: rgba(0, 240, 255, 0.14);
+  border-color: rgba(0, 240, 255, 0.6);
+  color: var(--neon-cyan);
+}
+.hud-btn-magenta:active {
+  background-color: rgba(255, 42, 109, 0.2);
+  border-color: rgba(255, 42, 109, 0.85);
+}
+
+/* --- Сканлайн-текстура кнопок шапки (статичная, не анимация) --- */
+.btn-scan {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(255, 255, 255, 0.03) 3px,
+    rgba(255, 255, 255, 0.03) 4px
+  );
+}
+
+/* --- CTA «Подписаться»: заливка маджентой, тёмный текст, срез
+       правого нижнего угла; свечение через filter (clip-path режет
+       box-shadow); btn-beam даёт блик поверх заливки --- */
+.hud-cta {
+  background-color: var(--neon-magenta);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(5, 5, 10, 0.14) 3px,
+    rgba(5, 5, 10, 0.14) 4px
+  );
+  color: #05050a;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  filter: drop-shadow(0 0 10px rgba(255, 42, 109, 0.4));
+  touch-action: manipulation;
+  transition: filter 0.12s ease, transform 0.1s ease;
+}
+.hud-cta:hover {
+  filter: drop-shadow(0 0 18px rgba(255, 42, 109, 0.65));
+}
+.hud-cta:active {
+  transform: translateY(1px);
+  filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
+}
+
+/* --- Лого: RGB-глитч только на hover/focus ссылки (постоянного
+       глитча нет); кейфреймы glitch-shift переиспользованы --- */
+.logo-link {
+  touch-action: manipulation;
+  transition: opacity 0.1s ease;
+}
+.logo-link:active {
+  opacity: 0.8;
+}
+.logo-glitch {
+  position: relative;
+  display: inline-block;
+}
+.logo-glitch::before,
+.logo-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.logo-glitch::before {
+  color: var(--neon-magenta);
+  clip-path: inset(0 0 55% 0);
+}
+.logo-glitch::after {
+  color: var(--neon-cyan);
+  clip-path: inset(55% 0 0 0);
+}
+.logo-link:hover .logo-glitch::before,
+.logo-link:focus-visible .logo-glitch::before {
+  opacity: 0.8;
+  animation: glitch-shift 0.5s steps(2, jump-none) infinite;
+}
+.logo-link:hover .logo-glitch::after,
+.logo-link:focus-visible .logo-glitch::after {
+  opacity: 0.8;
+  animation: glitch-shift 0.44s steps(2, jump-none) infinite reverse;
+}
+
+/* --- Десктоп-навигация: ускоренный отклик цвета и HUD-скобка
+       активного пункта (::after занят линией подчёркивания) --- */
+.nav-link {
+  transition-duration: 0.12s;
+  touch-action: manipulation;
+}
+.nav-link:active {
+  color: var(--neon-cyan);
+}
+.nav-link[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: -5px;
+  width: 7px;
+  height: 7px;
+  border-left: 1.5px solid var(--neon-cyan);
+  border-top: 1.5px solid var(--neon-cyan);
+  filter: drop-shadow(0 0 4px var(--neon-cyan));
+}
+
+/* --- Линия низа шапки: статичный градиент cyan→purple вместо
+       border-b; линия прогресса чтения (дальше в DOM) остаётся
+       поверх неё. Не анимирована — в lite не гасится. --- */
+.header-hud::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.8), rgba(181, 55, 242, 0.8));
+  pointer-events: none;
+}
+
+/* --- Ссылки мобильного меню: тап-отклик; активный пункт —
+       скобка-кронштейн «[» у левого края (вместо плоской тени) --- */
+.menu-link {
+  position: relative;
+  touch-action: manipulation;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.menu-link:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+.menu-link:active {
+  background-color: rgba(0, 240, 255, 0.1);
+  color: var(--neon-cyan);
+}
+.menu-link[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 7px;
+  background:
+    linear-gradient(var(--neon-cyan), var(--neon-cyan)) left center / 2px 100% no-repeat,
+    linear-gradient(var(--neon-cyan), var(--neon-cyan)) left top / 7px 2px no-repeat,
+    linear-gradient(var(--neon-cyan), var(--neon-cyan)) left bottom / 7px 2px no-repeat;
+  filter: drop-shadow(0 0 4px rgba(0, 240, 255, 0.6));
+}
+
+/* --- Тики заголовков групп: срезанный квадрат цвета группы --- */
+.hud-tick {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 55% 100%, 0 100%);
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+/* --- Закон §18.4: новый keyframes-потребитель (.logo-glitch на
+       glitch-shift) гасится в двух местах. Без анимации слои-двойники
+       невидимы (opacity 0) — глитч и не должен быть постоянным. --- */
+@media (prefers-reduced-motion: reduce) {
+  .logo-glitch::before,
+  .logo-glitch::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+html[data-effects="lite"] .logo-glitch::before,
+html[data-effects="lite"] .logo-glitch::after {
+  animation: none !important;
+  opacity: 0 !important;
+}

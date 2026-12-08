@@ -325,6 +325,8 @@ export function CyberAmbientButton() {
   const [muted, setMutedState] = useState(false);
   /* с33: онбординг/подсказка «Эфира» — один раз на посетителя */
   const [hint, setHint] = useState<string | null>(null);
+  /* с41: открытое мобильное меню глушит подсказку (событие site-chrome) */
+  const [menuHidden, setMenuHidden] = useState(false);
   /* с33: EQ-бары ведёт реальный сигнал через masterAnalyser() */
   const barRefs = useRef<Array<HTMLElement | null>>([]);
 
@@ -395,6 +397,17 @@ export function CyberAmbientButton() {
       );
     });
     return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // с41: шапка сообщает об открытом мобильном меню (daro:nav-menu) —
+  // подсказка не висит поверх пунктов меню; слушатель только в
+  // эффекте (SSR-правило), без localStorage — состояние локальное
+  useEffect(() => {
+    const onNavMenu = (e: Event) => {
+      setMenuHidden((e as CustomEvent<{ open?: boolean }>).detail?.open === true);
+    };
+    window.addEventListener("daro:nav-menu", onNavMenu);
+    return () => window.removeEventListener("daro:nav-menu", onNavMenu);
   }, []);
 
   // с33: EQ-бары — реальный сигнал мастер-шины, 4 полосы по 3 бина,
@@ -542,7 +555,7 @@ export function CyberAmbientButton() {
 
   return (
     <div className="relative" ref={mixerRef}>
-      <div className="inline-flex items-stretch">
+      <div className="inline-flex items-stretch chamfer-clip">
         <button
           type="button"
           onClick={toggle}
@@ -563,7 +576,7 @@ export function CyberAmbientButton() {
                 ? "«Эфир» включён — оживёт при первом клике на странице"
                 : "Атмосферный звук: ВЫКЛ — включить дарк-эмбиент и звуки интерфейса"
           }
-          className={`group inline-flex h-9 items-center gap-2 px-3 font-mono-cyber text-[10px] uppercase tracking-[0.2em] transition-colors ${
+          className={`group hud-btn hud-btn-cyan inline-flex h-10 items-center gap-2 px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] sm:px-3 ${
             playing
               ? "neon-border-cyan text-[var(--neon-cyan)]"
               : "border border-white/15 text-white/50 hover:text-white/80"
@@ -608,7 +621,7 @@ export function CyberAmbientButton() {
               ? "Звук заглушён (мьют) — вернуть"
               : "Мьют: заглушить всё, не трогая ползунки"
           }
-          className={`inline-flex h-9 w-9 items-center justify-center border border-l-0 font-mono-cyber transition-colors ${
+          className={`hud-btn hud-btn-cyan inline-flex h-10 w-9 items-center justify-center border border-l-0 font-mono-cyber sm:w-10 ${
             muted
               ? "neon-border-cyan border-l-0 text-[var(--neon-cyan)]"
               : "border-white/15 text-white/50 hover:text-white/80"
@@ -623,7 +636,7 @@ export function CyberAmbientButton() {
           aria-expanded={mixerOpen}
           aria-label="Открыть микшер громкости «Эфира»"
           title="Микшер: общая громкость и баланс слоёв"
-          className={`inline-flex h-9 w-9 items-center justify-center border border-l-0 font-mono-cyber transition-colors ${
+          className={`hud-btn hud-btn-cyan inline-flex h-10 w-9 items-center justify-center border border-l-0 font-mono-cyber sm:w-10 ${
             mixerOpen
               ? "neon-border-cyan border-l-0 text-[var(--neon-cyan)]"
               : "border-white/15 text-white/50 hover:text-white/80"
@@ -633,11 +646,14 @@ export function CyberAmbientButton() {
         </button>
       </div>
 
-      {/* с33: онбординг/подсказка — один раз, до первого включения */}
-      {hint && !mixerOpen && (
+      {/* с33: онбординг/подсказка — один раз, до первого включения.
+          с41: на мобильном — фиксированная полоса ПОД шапкой (64px + 8px),
+          не поверх hero и меню; на sm+ — прежняя панель под кнопкой.
+          Глушится при открытом мобильном меню (menuHidden). */}
+      {hint && !mixerOpen && !menuHidden && (
         <div
           role="status"
-          className="absolute right-0 top-full z-50 mt-2 flex max-w-72 items-start gap-2 border border-[rgba(0,240,255,0.35)] bg-black/95 px-3 py-2 shadow-[0_0_30px_rgba(0,240,255,0.15)] backdrop-blur-sm"
+          className="chamfer-panel chamfer-hint fixed inset-x-3 top-[4.5rem] z-40 flex items-start gap-2 px-3 py-2 backdrop-blur-sm sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:z-50 sm:mt-2 sm:max-w-72"
         >
           <span className="font-mono-cyber text-[10px] uppercase leading-relaxed tracking-[0.15em] text-white/70">
             {hint}

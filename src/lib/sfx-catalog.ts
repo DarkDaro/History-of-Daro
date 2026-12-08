@@ -54,6 +54,9 @@ export const SFX_CATALOG: SfxEntry[] = [
   { file: "/sfx/ui/error-reject.mp3", title: "Ошибка: отказ", cat: "ui" },
   { file: "/sfx/ui/scan.mp3", title: "Сканирование", cat: "ui" },
   { file: "/sfx/ui/hint.mp3", title: "Подсказка", cat: "ui" },
+  { file: "/sfx/ui/hover.wav", title: "Ховер", note: "наведение на элементы", cat: "ui" },
+  { file: "/sfx/ui/whoosh.wav", title: "Вжух", note: "переходы, свайпы", cat: "ui" },
+  { file: "/sfx/ui/glitch.wav", title: "Глитч", note: "расшифровка досье", cat: "ui" },
   /* — клавиатура и машинка — */
   { file: "/sfx/keys/type-hard.wav", title: "Машинка: жёсткий тик", note: "печать на сайте", cat: "keys" },
   { file: "/sfx/keys/type-soft.wav", title: "Машинка: мягкий тик", note: "печать на сайте", cat: "keys" },

@@ -1,4 +1,4 @@
-/* Приёмка витрины /sounds (сессия 22): 44 карточки, клик играет
+/* Приёмка витрины /sounds (сессия 22): 47 карточек, клик играет
    сэмпл в шину «ui», повторный клик — стоп, amb-файлы грузятся,
    страницы без JS-ошибок, sitemap покрывает маршрут. */
 const { chromium } = require("playwright");
@@ -28,9 +28,9 @@ const sfxFetches = (page) => page.evaluate(() =>
 
   await p.goto(`${BASE}/sounds/`, { waitUntil: "networkidle" });
 
-  /* --- 1. Каталог полный: 44 карточки в 4 группах --- */
+  /* --- 1. Каталог полный: 47 карточек в 4 группах --- */
   const n = await p.locator("[data-sfx-btn]").count();
-  ok(n === 44, `карточек 44 (найдено ${n})`);
+  ok(n === 47, `карточек 47 (найдено ${n})`);
   const groups = await p.locator("section h2").count();
   ok(groups === 4, `групп 4 (найдено ${groups})`);
   const f0 = await sfxFetches(p);
@@ -89,7 +89,7 @@ const sfxFetches = (page) => page.evaluate(() =>
     const small = els.filter((el) => el.getBoundingClientRect().height < 44);
     return { total: els.length, small: small.length };
   });
-  ok(targets.total === 44 && targets.small === 0, `мобильные тап-цели ≥44px (${targets.small}/${targets.total} меньше)`);
+  ok(targets.total === 47 && targets.small === 0, `мобильные тап-цели ≥44px (${targets.small}/${targets.total} меньше)`);
   const overflow = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   ok(overflow <= 0, `нет горизонтального переполнения на 390px (${overflow}px)`);
   await m.screenshot({ path: "/tmp/render/sounds-mobile.png" });

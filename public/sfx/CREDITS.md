@@ -78,3 +78,16 @@
 | `ui/select-tech.wav` (43 КБ) | 3124 | Modern technology select |
 
 Итого ~8.6 МБ.
+
+## собственные сэмплы · не из Mixkit
+
+Три файла — не из пакета Mixkit, а синтезированы кодом и добавлены
+сессией 33 (2026-12-08); лицензия — проекта, автор DarkDaro:
+
+| Файл | Источник |
+| --- | --- |
+| `ui/hover.wav` (8 КБ) | tools/sfx-gen/fallbacks.cjs — блип 1250→1650 Гц |
+| `ui/whoosh.wav` (35 КБ) | tools/sfx-gen/fallbacks.cjs — band-SVF свип 500→2600 Гц |
+| `ui/glitch.wav` (14 КБ) | tools/sfx-gen/fallbacks.cjs — 3 burst'а + суб, битcrush |
+
+Регенерация: `node tools/sfx-gen/fallbacks.cjs`.

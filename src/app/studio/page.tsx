@@ -4,6 +4,7 @@ import { StudioShell, type StudioTab } from "@/components/studio/studio-shell";
 import { ChapterTracker } from "@/components/studio/chapter-tracker";
 import { WordCounter } from "@/components/studio/word-counter";
 import { PublishLog } from "@/components/studio/publish-log";
+import { PinBoard } from "@/components/studio/pin-board";
 
 export const metadata: Metadata = {
   title: "Студия",
@@ -24,6 +25,7 @@ const tabs: StudioTab[] = [
   { id: "tracker", label: "Трекер глав", content: <ChapterTracker /> },
   { id: "words", label: "Объём и стрик", content: <WordCounter /> },
   { id: "publish", label: "Журнал публикаций", content: <PublishLog /> },
+  { id: "ideas", label: "Пин-борд идей", content: <PinBoard /> },
 ];
 
 export default function StudioPage() {
@@ -32,7 +34,7 @@ export default function StudioPage() {
       <PageHero
         kicker="Служебный терминал"
         title="Студия автора"
-        lead="Личный пульт писателя «Истории Даро»: трекер глав, дневник объёма, журнал публикаций. Данные живут только в этом браузере — в сети их нет."
+        lead="Личный пульт писателя «Истории Даро»: трекер глав, дневник объёма, журнал публикаций, пин-борд идей. Данные живут только в этом браузере — в сети их нет."
         accent="magenta"
       />
 

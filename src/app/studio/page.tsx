@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero, SectionHeading } from "@/components/blocks";
-import { Corners } from "@/components/cyber";
-import { StudioShell } from "@/components/studio/studio-shell";
+import { StudioShell, type StudioTab } from "@/components/studio/studio-shell";
 import { ChapterTracker } from "@/components/studio/chapter-tracker";
+import { WordCounter } from "@/components/studio/word-counter";
 
 export const metadata: Metadata = {
   title: "Студия",
@@ -19,6 +19,11 @@ export const metadata: Metadata = {
    защита; секретов в студии не хранят.
    ============================================================ */
 
+const tabs: StudioTab[] = [
+  { id: "tracker", label: "Трекер глав", content: <ChapterTracker /> },
+  { id: "words", label: "Объём и стрик", content: <WordCounter /> },
+];
+
 export default function StudioPage() {
   return (
     <div>
@@ -30,13 +35,8 @@ export default function StudioPage() {
       />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <StudioShell>
-          <SectionHeading num="36" kicker="пульт" title="Инструменты" />
-          <div className="relative mt-8 border border-white/10 bg-black/40 p-6">
-            <Corners color="magenta" />
-            <ChapterTracker />
-          </div>
-        </StudioShell>
+        <SectionHeading num="36" kicker="пульт" title="Инструменты" />
+        <StudioShell tabs={tabs} />
       </section>
     </div>
   );

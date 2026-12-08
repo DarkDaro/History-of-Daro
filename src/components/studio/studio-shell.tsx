@@ -15,7 +15,14 @@ import { studioSubscribe } from "@/lib/studio-store";
 const GATE_KEY = "daro:studio";
 const PASS = "даро";
 
-export function StudioShell({ children }: { children: React.ReactNode }) {
+export interface StudioTab {
+  id: string;
+  label: string;
+  /** Панель пульта — серверная страница передаёт client-компонент */
+  content: React.ReactNode;
+}
+
+export function StudioShell({ tabs }: { tabs: StudioTab[] }) {
   const open = useSyncExternalStore(
     studioSubscribe,
     () => window.localStorage.getItem(GATE_KEY) === "on",
@@ -23,6 +30,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
   );
   const [value, setValue] = useState("");
   const [shake, setShake] = useState(false);
+  const [active, setActive] = useState(tabs[0]?.id ?? "");
 
   const unlock = useCallback(() => {
     if (value.trim().toLowerCase() === PASS) {
@@ -78,5 +86,44 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <div>
+      <div
+        role="tablist"
+        aria-label="Инструменты студии"
+        className="font-mono-cyber flex flex-wrap gap-2"
+      >
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={active === tab.id}
+            onClick={() => {
+              sfx("click");
+              setActive(tab.id);
+            }}
+            className={`border px-4 py-2 text-xs uppercase tracking-[0.2em] transition-colors ${
+              active === tab.id
+                ? "border-[var(--neon-magenta)]/60 bg-[var(--neon-magenta)]/10 text-[var(--neon-magenta)]"
+                : "border-white/15 text-white/50 hover:border-white/30 hover:text-white/80"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((tab) => (
+        <div
+          key={tab.id}
+          role="tabpanel"
+          hidden={active !== tab.id}
+          className="relative mt-8 border border-white/10 bg-black/40 p-6"
+        >
+          <Corners color="magenta" />
+          {tab.content}
+        </div>
+      ))}
+    </div>
+  );
 }

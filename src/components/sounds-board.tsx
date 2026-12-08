@@ -138,6 +138,12 @@ export function SoundsBoard() {
           if (!res.ok) throw new Error(String(res.status));
           buf = await ac.decodeAudioData(await res.arrayBuffer());
           bufferCache.current.set(url, buf);
+          // лимит кэша (с33): витрина хранит до 12 буферов (~десятки МБ),
+          // старые вытесняются FIFO — вкладка не раздувается от «случайного»
+          if (bufferCache.current.size > 12) {
+            const oldest = bufferCache.current.keys().next().value;
+            if (oldest !== undefined && oldest !== url) bufferCache.current.delete(oldest);
+          }
         } catch {
           return; // offline / 404 — молча, витрина не критична
         }

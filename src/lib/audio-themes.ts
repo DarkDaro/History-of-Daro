@@ -18,6 +18,7 @@
    ============================================================ */
 
 import { busInput } from "./audio-engine";
+import { dspLfo, dspOsc } from "./audio-dsp";
 
 export type ThemeId =
   | "home"
@@ -213,33 +214,9 @@ export function createMusicLayer(ctx: AudioContext): MusicLayer {
       const noteGain = ctx.createGain();
       noteGain.gain.value = 0.3;
       noteGain.connect(padFilter);
-      const o = ctx.createOscillator();
-      o.type = spec.padType;
-      o.frequency.value = f;
-      o.detune.value = i * 4 - 6;
-      o.connect(noteGain);
-      o.start();
-      localStops.push(() => {
-        try {
-          o.stop();
-        } catch {
-          /* already stopped */
-        }
-      });
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.015 + i * 0.008;
-      const lg = ctx.createGain();
-      lg.gain.value = 0.12;
-      lfo.connect(lg);
-      lg.connect(noteGain.gain);
-      lfo.start();
-      localStops.push(() => {
-        try {
-          lfo.stop();
-        } catch {
-          /* already stopped */
-        }
-      });
+      // осциллятор и LFO — общие генераторы audio-dsp.ts (с33)
+      dspOsc(ctx, localStops, spec.padType, f, noteGain, i * 4 - 6);
+      dspLfo(ctx, localStops, 0.015 + i * 0.008, 0.18, 0.42, noteGain.gain);
     });
 
     /* Мелодическая фигура: редкие ноты из лада раздела. */

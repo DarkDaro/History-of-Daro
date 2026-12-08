@@ -63,6 +63,25 @@ const GAINS: Partial<Record<SfxKind, number>> = {
 };
 const DEFAULT_GAIN = 0.4;
 
+/** Лимит полифонии по kind (с33): тик машинки и ховеры часто —
+    одноразовые узлы наслаиваются и дают треск; при превышении
+    лимита самый старый узел этого kind гасится (steal-oldest). */
+const MAX_ACTIVE: Partial<Record<SfxKind, number>> = {
+  type: 6,
+  hover: 4,
+  click: 4,
+  confirm: 3,
+  deny: 3,
+  boot: 1,
+  open: 3,
+  close: 3,
+  palette: 3,
+  transition: 2,
+  whoosh: 2,
+  glitch: 2,
+};
+const activeNodes = new Map<SfxKind, AudioBufferSourceNode[]>();
+
 /** Кэш буферов. null — загрузка уже падала, больше не пробуем. */
 const cache = new Map<string, AudioBuffer | null>();
 const inflight = new Map<string, Promise<AudioBuffer | null>>();
@@ -121,6 +140,25 @@ export function playSample(kind: SfxKind, ac: AudioContext, prefer?: number): bo
   const g = ac.createGain();
   g.gain.value = GAINS[kind] ?? DEFAULT_GAIN;
   src.connect(g).connect(busInput("ui", ac));
+  // steal-oldest в пределах лимита полифонии этого kind
+  const list = activeNodes.get(kind) ?? [];
+  while (list.length >= (MAX_ACTIVE[kind] ?? 4)) {
+    const old = list.shift();
+    try {
+      old?.stop();
+    } catch {
+      /* already stopped */
+    }
+  }
+  list.push(src);
+  activeNodes.set(kind, list);
+  src.onended = () => {
+    const l = activeNodes.get(kind);
+    if (l) {
+      const i = l.indexOf(src);
+      if (i >= 0) l.splice(i, 1);
+    }
+  };
   src.start();
   return true;
 }

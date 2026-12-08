@@ -16,6 +16,7 @@ import {
 } from "@/lib/audio-engine";
 import { createMusicLayer, themeForPathname } from "@/lib/audio-themes";
 import { loadLoop, loopForPath } from "@/lib/amb-loops";
+import { dspLfo, dspOsc, noiseBuffer, noiseSource, pinkNoiseBuffer } from "@/lib/audio-dsp";
 import { etherEnabled, notifyEtherStarted, setEtherEnabled, sfx } from "@/lib/sfx";
 import {
   getTypeTempo,
@@ -54,93 +55,8 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const timers: Array<ReturnType<typeof setTimeout>> = [];
   let dead = false; // флаг остановки для планировщиков (капли не живут после cleanup)
 
-  const osc = (
-    type: OscillatorType,
-    freq: number,
-    dest: AudioNode,
-    detune = 0
-  ) => {
-    const o = ctx.createOscillator();
-    o.type = type;
-    o.frequency.value = freq;
-    o.detune.value = detune;
-    o.connect(dest);
-    o.start();
-    stops.push(() => {
-      try {
-        o.stop();
-      } catch {
-        /* already stopped */
-      }
-    });
-    return o;
-  };
-
-  const noiseBuffer = (seconds = 2) => {
-    const buf = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    return buf;
-  };
-
-  /* Розовый шум (фильтр Пола Келлета): энергия падает с частотой —
-     база дождя звучит «водой», а не шипением белого шума (A3).
-     Стерео-каналы генерируются независимо — широкая база. */
-  const pinkNoiseBuffer = (seconds = 4) => {
-    const len = Math.ceil(ctx.sampleRate * seconds);
-    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.969 * b2 + white * 0.153852;
-        b3 = 0.8665 * b3 + white * 0.3104856;
-        b4 = 0.55 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.016898;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
-        b6 = white * 0.115926;
-      }
-    }
-    return buf;
-  };
-
-  const lfo = (freq: number, min: number, max: number, param: AudioParam) => {
-    const o = ctx.createOscillator();
-    o.frequency.value = freq;
-    const g = ctx.createGain();
-    g.gain.value = (max - min) / 2;
-    o.connect(g);
-    g.connect(param);
-    param.value = (max + min) / 2;
-    o.start();
-    stops.push(() => {
-      try {
-        o.stop();
-      } catch {
-        /* already stopped */
-      }
-    });
-  };
-
-  /* Петли и базовый дождь стартуют со случайного смещения буфера:
-     каждый визит звучит иначе, шва нет (loop целого буфера). */
-  const noiseSource = (buf: AudioBuffer, randomOffset = false) => {
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    src.start(0, randomOffset ? Math.random() * buf.duration : 0);
-    stops.push(() => {
-      try {
-        src.stop();
-      } catch {
-        /* already stopped */
-      }
-    });
-    return src;
-  };
+  /* Генераторы (osc/lfo/шумовые источники) — общие, в audio-dsp.ts:
+     они же используются темами страниц (сессия 33). */
 
   /* ---------- Слой 1: дождь (A3: розовый шум + капли + желоба) ---------- */
   const rainFilter = ctx.createBiquadFilter();
@@ -150,8 +66,8 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const rainGain = ctx.createGain();
   rainGain.gain.value = 0.17;
   rainFilter.connect(rainGain).connect(master);
-  noiseSource(pinkNoiseBuffer(4.3), true).connect(rainFilter);
-  lfo(0.05, 0.12, 0.21, rainGain.gain);
+  noiseSource(ctx, stops, pinkNoiseBuffer(ctx, 4.3), true).connect(rainFilter);
+  dspLfo(ctx, stops, 0.05, 0.12, 0.21, rainGain.gain);
 
   const hiss = ctx.createBiquadFilter();
   hiss.type = "bandpass";
@@ -160,8 +76,8 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const hissGain = ctx.createGain();
   hissGain.gain.value = 0.015;
   hiss.connect(hissGain).connect(master);
-  noiseSource(noiseBuffer(1.7), true).connect(hiss);
-  lfo(0.11, 0.007, 0.024, hissGain.gain);
+  noiseSource(ctx, stops, noiseBuffer(ctx, 1.7), true).connect(hiss);
+  dspLfo(ctx, stops, 0.11, 0.007, 0.024, hissGain.gain);
 
   /* Капли по металлу и брезенту: короткие всплески через bandpass,
      случайная плотность 7–18 в секунду, случайный стерео-разлёт. */
@@ -192,7 +108,7 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     const t = ctx.currentTime;
     const dur = 0.02 + Math.random() * 0.04;
     const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(Math.max(0.06, dur + 0.02));
+    src.buffer = noiseBuffer(ctx, Math.max(0.06, dur + 0.02));
     const f = ctx.createBiquadFilter();
     f.type = "bandpass";
     f.frequency.value = 1200 + Math.random() * 3000;
@@ -215,7 +131,7 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     const t = ctx.currentTime;
     const dur = 0.22 + Math.random() * 0.18;
     const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(dur + 0.1);
+    src.buffer = noiseBuffer(ctx, dur + 0.1);
     const f = ctx.createBiquadFilter();
     f.type = "bandpass";
     const f0 = 620 + Math.random() * 320;
@@ -242,10 +158,10 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const droneGain = ctx.createGain();
   droneGain.gain.value = 0.11;
   droneFilter.connect(droneGain).connect(master);
-  osc("sine", 55, droneFilter);
-  osc("sine", 55, droneFilter, 9);
-  osc("sawtooth", 110, droneFilter, -6);
-  lfo(0.03, 150, 330, droneFilter.frequency);
+  dspOsc(ctx, stops, "sine", 55, droneFilter);
+  dspOsc(ctx, stops, "sine", 55, droneFilter, 9);
+  dspOsc(ctx, stops, "sawtooth", 110, droneFilter, -6);
+  dspLfo(ctx, stops, 0.03, 150, 330, droneFilter.frequency);
 
   /* ---------- Слой 3: медленный пэд-аккорд (A2 · E3 · A3 · C4) ---------- */
   const padFilter = ctx.createBiquadFilter();
@@ -258,22 +174,22 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     const g = ctx.createGain();
     g.gain.value = 0.35;
     g.connect(padFilter);
-    osc("triangle", f, g, i * 4 - 6);
-    lfo(0.017 + i * 0.009, 0.12, 0.55, g.gain);
+    dspOsc(ctx, stops, "triangle", f, g, i * 4 - 6);
+    dspLfo(ctx, stops, 0.017 + i * 0.009, 0.12, 0.55, g.gain);
   });
 
   /* ---------- Слой 4: суб-пульс (сердцебиение города) ---------- */
   const subGain = ctx.createGain();
   subGain.gain.value = 0.05;
   subGain.connect(master);
-  osc("sine", 27.5, subGain);
-  lfo(0.24, 0.012, 0.06, subGain.gain);
+  dspOsc(ctx, stops, "sine", 27.5, subGain);
+  dspLfo(ctx, stops, 0.24, 0.012, 0.06, subGain.gain);
 
   /* ---------- Слой 5: гром ---------- */
   const thunder = () => {
     const t = ctx.currentTime;
     const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(3.5);
+    src.buffer = noiseBuffer(ctx, 3.5);
     const f = ctx.createBiquadFilter();
     f.type = "lowpass";
     f.frequency.setValueAtTime(700, t);
@@ -350,13 +266,13 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   const radioGain = ctx.createGain();
   radioGain.gain.value = 0;
   radioGain.connect(master);
-  const radioNoise = noiseSource(noiseBuffer(2.1));
+  const radioNoise = noiseSource(ctx, stops, noiseBuffer(ctx, 2.1));
   const radioFilter = ctx.createBiquadFilter();
   radioFilter.type = "bandpass";
   radioFilter.frequency.value = 2100;
   radioFilter.Q.value = 9;
   radioNoise.connect(radioFilter).connect(radioGain);
-  lfo(0.13, 0.012, 0.05, radioGain.gain); // флаттер приёма
+  dspLfo(ctx, stops, 0.13, 0.012, 0.05, radioGain.gain); // флаттер приёма
   const radioTimers: Array<ReturnType<typeof setTimeout>> = [];
   let radioWanted = false;
 

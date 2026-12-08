@@ -1300,3 +1300,25 @@ storage, снапшот — сырая строка JSON, разбор чере�
 пресечён: ни одного setState в эффектах), check-slop 0/0,
 check-content 0, build:static OK, smoke 32/32. Пуш после каждого
 коммита — force-push не требовался.
+
+## Сессия 37 — 2026-12-08: хвосты аудита с34 — последние 4 предложения
+
+Возобновление после простоя: контейнер откатился к снапшоту (пустая
+папка History-of-Daro/, рабочее дерево wiped) — восстановлено
+`git fetch` + `git reset --hard` от origin/main (сессия 36). Реальный
+корень репозитория — /home/z/my-project (History-of-Daro/ пустая).
+
+Хвосты — 4 из 6 предложений аудита с34 (автостарт приёмки, покрытие
+verify-sfx и тул переписи уже закрыты сессией 35):
+
+- `a0fb820` — FIFO-лимит кэша amb-петель (12, как витринный);
+- `7862acd` — бейдж «· мьют» в шапке микшера (мьют был невидим
+  в ползунках);
+- `9c34787` — приёмка «каталог = пак» verify-catalog-pack.cjs
+  (47=47 + CREDITS-отметка), включена в audit-regress.sh — ловит
+  повтор бага с34 «сэмплы мёртвым грузом»;
+- `99a34ad` — CREDITS.md: собственные hover/whoosh/glitch отдельно
+  от Mixkit.
+
+Проверено: tsc 0, lint 0, build:static OK, smoke 32/32,
+verify-sounds + verify-audio-rms + verify-catalog-pack — ALL PASSED.

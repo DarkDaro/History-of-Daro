@@ -36,6 +36,9 @@ import { stripBasePath } from "@/lib/utils";
 
 const AUDIO_OK = typeof window !== "undefined" && "AudioContext" in window;
 
+/** Маршруты архива: слой «радио Спектра» (помехи приёмника). */
+const RADIO_PATHS = ["/chronicles", "/excerpts", "/characters"];
+
 function createEngine(ctx: AudioContext, initialPath: string) {
   // С A1: внутренний «master» — это фейд-гейнер слоя эмбиента,
   // он подключается к шине «ambience» общего ядра (микшер).
@@ -336,13 +339,59 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   };
   void setCityLoop(loopForPath(initialPath));
 
+  /* ---------- Слой 7: радио «Спектра» (сессия 33) ----------
+     Тихая помеха коротковолнового приёмника на страницах
+     архива: band-шум через резонансный SVF с медленным
+     дрейфом настройки + случайные чирпы (перенастройка).
+     Синтез без файлов, включается маршрутом. */
+  const radioGain = ctx.createGain();
+  radioGain.gain.value = 0;
+  radioGain.connect(master);
+  const radioNoise = noiseSource(noiseBuffer(2.1));
+  const radioFilter = ctx.createBiquadFilter();
+  radioFilter.type = "bandpass";
+  radioFilter.frequency.value = 2100;
+  radioFilter.Q.value = 9;
+  radioNoise.connect(radioFilter).connect(radioGain);
+  lfo(0.13, 0.012, 0.05, radioGain.gain); // флаттер приёма
+  const radioTimers: Array<ReturnType<typeof setTimeout>> = [];
+  let radioWanted = false;
+
+  const radioChirp = () => {
+    if (dead || !radioWanted) return;
+    const t = ctx.currentTime;
+    const to = 900 + Math.random() * 3400;
+    radioFilter.frequency.cancelScheduledValues(t);
+    radioFilter.frequency.setValueAtTime(radioFilter.frequency.value, t);
+    radioFilter.frequency.exponentialRampToValueAtTime(to, t + 0.5 + Math.random() * 1.2);
+    radioTimers.push(setTimeout(radioChirp, 2600 + Math.random() * 5200));
+  };
+
+  const setRadio = (on: boolean) => {
+    if (on === radioWanted) return;
+    radioWanted = on;
+    const t = ctx.currentTime;
+    radioGain.gain.cancelScheduledValues(t);
+    radioGain.gain.setValueAtTime(radioGain.gain.value, t);
+    radioGain.gain.linearRampToValueAtTime(on ? 0.5 : 0, t + 1.5);
+    if (on) {
+      radioTimers.push(setTimeout(radioChirp, 800 + Math.random() * 1500));
+    } else {
+      radioTimers.forEach(clearTimeout);
+      radioTimers.length = 0;
+    }
+  };
+  setRadio(RADIO_PATHS.some((p) => initialPath.startsWith(p)));
+
   return {
     master,
     music,
     setCityLoop,
+    setRadio,
     cleanup() {
       dead = true;
       timers.forEach(clearTimeout);
+      radioTimers.forEach(clearTimeout);
       stops.forEach((s) => s());
       music.cleanup();
     },
@@ -359,14 +408,17 @@ export function CyberAmbientButton() {
     master: GainNode;
     music: { setTheme: (id: ReturnType<typeof themeForPathname>) => void };
     setCityLoop: (name: string) => Promise<void>;
+    setRadio: (on: boolean) => void;
     cleanup: () => void;
   } | null>(null);
 
   // A4: смена страницы — переключение музыкальной темы (кроссфейд);
-  // сессия 22 — заодно петля города под новое разделение (кроссфейд).
+  // сессия 22 — заодно петля города под новое разделение (кроссфейд);
+  // сессия 33 — слой «радио Спектра» на маршрутах архива.
   useEffect(() => {
     engineRef.current?.music.setTheme(themeForPathname(pathname));
     void engineRef.current?.setCityLoop(loopForPath(pathname));
+    engineRef.current?.setRadio(RADIO_PATHS.some((p) => pathname.startsWith(p)));
   }, [pathname]);
 
   // Предпочтение «Эфира» живёт в localStorage и известно только браузеру,

@@ -3,10 +3,13 @@
    1) opt-in: без «Эфира» — ноль запросов к /sfx/ и ноль нод;
    2) первый клик — синт-фолбэк + фоновая загрузка сэмпла;
    3) сэмплы клика и машинки реально скачиваются и декодируются;
-   4) страницы без JS-ошибок. */
+   4) собственные сэмплы с33 (hover/whoosh/glitch) реально запросились;
+   5) страницы без JS-ошибок. */
 const { chromium } = require("playwright");
 
 const BASE = "http://localhost:8901/History-of-Daro";
+require("./lib/acceptance.cjs").ensureServerSync();
+
 let fails = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fails++; };
 
@@ -75,12 +78,28 @@ const sfxFetches = (page) => page.evaluate(() =>
   ok(keys.length >= 1, `тики машинки запросились (${keys.length} keys-файл(ов): ${keys.map((u) => u.split("/").pop()).join(", ")})`);
   const s3 = await p.evaluate(() => window.__sfx);
   ok(s3.decodes >= 1, `тики декодированы как буферы (decodes=${s3.decodes})`);
+  ok(f2.some((u) => u.includes("/sfx/ui/glitch.wav")),
+     "glitch-сэмпл запросился (кнопка случайного фрагмента, с33/с34)");
   await p.waitForURL(/\/excerpts\/[^/]+\/$/, { timeout: 5000 }).then(
     () => ok(true, "переход в читалку после печати работает"),
     () => ok(false, "переход в читалку после печати работает")
   );
 
-  /* --- 6. Чистота страниц --- */
+  /* --- 6. Собственные сэмплы с33/с34: hover и whoosh ---
+     hover: onMouseEnter в шапке; whoosh: кнопка «наверх» (scroll-top).
+     Первый вызов kind — синт-фолбэк + фоновый прогрев, поэтому сам
+     факт запроса WAV и есть доказательство проводки в sfx() (баг с34:
+     ветки играли синтез и сэмплы лежали мёртвым грузом). */
+  await p.locator("header a.nav-link").first().hover(); await p.waitForTimeout(350);
+  const f3 = await sfxFetches(p);
+  ok(f3.some((u) => u.includes("/sfx/ui/hover.wav")), "hover-сэмпл запросился (наведение в шапке)");
+  await p.evaluate(() => window.scrollTo(0, 800)); await p.waitForTimeout(300);
+  const top = p.locator('button[aria-label="Вернуться наверх страницы"]').first();
+  await top.click(); await p.waitForTimeout(350);
+  const f4 = await sfxFetches(p);
+  ok(f4.some((u) => u.includes("/sfx/ui/whoosh.wav")), "whoosh-сэмпл запросился (кнопка «наверх»)");
+
+  /* --- 7. Чистота страниц --- */
   ok(errors.length === 0, `страницы без JS-ошибок (${errors.length})`);
   await p.screenshot({ path: "/tmp/render/sfx-excerpts.png" });
 

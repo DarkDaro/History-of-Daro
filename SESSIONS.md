@@ -1271,3 +1271,11 @@ verify-nav2/sfx/sounds/mixer/amb-loop/hero-type ALL PASSED; скриншоты
 - Баг найден и починен: hover/whoosh/glitch никогда не играли собственные сэмплы — trySample в этих ветках sfx() не вызывался, WAV и гейны с33 лежали мёртвым грузом (b223ff4). Каталог витрины отстал от пака: 44 карточки при 47 файлах — hover/whoosh/glitch добавлены, verify-sounds 44→47 (93c09aa).
 - История переписана под DarkDaro по запросу автора: 294 коммита (22 были «Z User <z@container>»), author+committer → DarkDaro, сообщения и даты сохранены, дерево идентично (force-push f905838); старая локальная линейка с23 — в backup/pre-unify-e6e0f6d.
 - Урок: приёмки покрывают путь «клик → сэмпл» только для click/type — новый kind нужно заводить сразу в три места (sfx.ts проводка, sfx-catalog.ts, verify-ожидания), иначе пак молчит незаметно.
+
+## Сессия 35 — 2026-12-08: скрипты аудита в репо, автостарт приёмки, покрытие сэмплов
+
+- Тул в репо: scripts/rewrite-authors.sh — перепись author+committer линейки под одного автора (дефолт DarkDaro) с верификацией дерева и числа коммитов, без авто-push; scripts/audit-regress.sh — вся регрессия одной командой (восстановлены после отката среды, были только в песочнице).
+- Приёмки: scripts/lib/acceptance.cjs — автостарт serve-acceptance.py из каждого verify-скрипта (curl-проба :8901 → detached-подъём → ожидание до 10 с); запуск приёмок «вслепую» больше не падает разом с ERR_CONNECTION_REFUSED, как в с34.
+- verify-sfx: покрытие собственных сэмплов с33 — hover (a.nav-link шапки), whoosh (кнопка «наверх»), glitch (кнопка случайного фрагмента); факт запроса WAV доказывает проводку в sfx() — повтор бага с34 «мёртвых сэмплов» теперь ловится приёмкой.
+- Ловушка: p.locator("header a").first() — логотип без onMouseEnter-озвучки; hover-звук висит на a.nav-link.
+- Проверено: node --check всех verify-*, tsc 0, lint 0, build:static, smoke 32/32, все аудио-приёмки ALL PASSED.

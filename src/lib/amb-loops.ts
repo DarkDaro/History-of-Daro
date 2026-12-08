@@ -44,6 +44,8 @@ export function loopFile(name: string): string {
 }
 
 const cache = new Map<string, AudioBuffer | null>();
+const CACHE_MAX = 12; // FIFO-вытеснение — как витринный кэш (с34/с37):
+// имена петель ограничены, лимит страхует будущие новые файлы
 
 /** Декодировать петлю (кэш по имени). null — загрузка не удалась. */
 export async function loadLoop(
@@ -55,6 +57,10 @@ export async function loadLoop(
     const res = await fetch(loopFile(name));
     if (!res.ok) throw new Error(String(res.status));
     const buf = await ac.decodeAudioData(await res.arrayBuffer());
+    if (cache.size >= CACHE_MAX) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined && oldest !== name) cache.delete(oldest);
+    }
     cache.set(name, buf);
     return buf;
   } catch {

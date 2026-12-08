@@ -1333,3 +1333,16 @@ verify-sounds + verify-audio-rms + verify-catalog-pack — ALL PASSED.
 закрыт, в §5Б остаток: 39, 40 (и 34/35 — ждут решения/данных автора).
 
 Проверено: tsc 0, lint 0, build:static OK, smoke 32/32.
+
+## Сессия 39 — 2026-12-08: генератор анонсов (п. 40)
+
+Продолжение по приоритету BACKLOG §5Б (после п. 41 — следующий
+открытый пункт). `src/components/studio/announce-gen.tsx` + таб в
+/studio: селект фрагмента (EXCERPTS, номер по положению), два живых
+шаблона — Boosty (цитата + ссылка прод + Boosty из SUPPORT_WAYS) и
+Telegram (номер, цитата terminalQuote, ссылка). Копирование в буфер
+по протоколу quote-copy-button (тосты + sfx). Тексты только из
+канона. BACKLOG п. 40 закрыт; в §5Б остаток: 39 (канон-заметки) и
+пункты, ждущие решения/данных автора (34, 35, 42, 44–46).
+
+Проверено: tsc 0, lint 0, build:static OK, smoke 32/32.

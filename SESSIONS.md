@@ -1264,3 +1264,10 @@ verify-nav2/sfx/sounds/mixer/amb-loop/hero-type ALL PASSED; скриншоты
   OfflineAudioContext, RMS в −55…−6 dBFS. `b79d08a`
 - Финальный прогон: tsc 0, lint 0, build:static, smoke 32/32,
   verify-sfx/sounds/amb-loop/mixer/hero-type + audio-rms — ALL PASSED.
+
+## 34. Аудит с33, перепись истории, фиксы
+
+- Аудит с33 воспроизведён независимо: tsc 0, lint 0, build:static, smoke 32/32, все 6 аудио-приёмок ALL PASSED (для них нужен запущенный scripts/serve-acceptance.py на :8901 — без него verify-скрипты падают с ERR_CONNECTION_REFUSED).
+- Баг найден и починен: hover/whoosh/glitch никогда не играли собственные сэмплы — trySample в этих ветках sfx() не вызывался, WAV и гейны с33 лежали мёртвым грузом (b223ff4). Каталог витрины отстал от пака: 44 карточки при 47 файлах — hover/whoosh/glitch добавлены, verify-sounds 44→47 (93c09aa).
+- История переписана под DarkDaro по запросу автора: 294 коммита (22 были «Z User <z@container>»), author+committer → DarkDaro, сообщения и даты сохранены, дерево идентично (force-push f905838); старая локальная линейка с23 — в backup/pre-unify-e6e0f6d.
+- Урок: приёмки покрывают путь «клик → сэмпл» только для click/type — новый kind нужно заводить сразу в три места (sfx.ts проводка, sfx-catalog.ts, verify-ожидания), иначе пак молчит незаметно.

@@ -1322,3 +1322,14 @@ verify-sfx и тул переписи уже закрыты сессией 35):
 
 Проверено: tsc 0, lint 0, build:static OK, smoke 32/32,
 verify-sounds + verify-audio-rms + verify-catalog-pack — ALL PASSED.
+
+## Сессия 38 — 2026-12-08: пин-борд идей (п. 41)
+
+Продолжение по приоритету BACKLOG §5Б (после ядра 36–38 — следующий
+открытый пункт). `src/components/studio/pin-board.tsx` + регистрация
+таба в /studio: заметки в сетке карточек (дата, textarea), экспорт
+в JSON-файл и импорт со слиянием без затирания (дедуп по id).
+Хранилище daro:studio:notes через общий studio-store. BACKLOG п. 41
+закрыт, в §5Б остаток: 39, 40 (и 34/35 — ждут решения/данных автора).
+
+Проверено: tsc 0, lint 0, build:static OK, smoke 32/32.

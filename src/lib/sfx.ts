@@ -169,6 +169,7 @@ export function sfx(kind: SfxKind, opts?: SfxOpts): void {
       const now = performance.now();
       if (now - lastHover < 90) return;
       lastHover = now;
+      if (trySample(ac, "hover")) break;
       tone(ac, { freq: 1250, to: 1650, dur: 0.07, gain: 0.028, type: "sine" });
       break;
     }
@@ -194,10 +195,12 @@ export function sfx(kind: SfxKind, opts?: SfxOpts): void {
       tone(ac, { freq: 1320, dur: 0.14, gain: 0.05, type: "sine", delay: 0.62 });
       break;
     case "whoosh":
+      if (trySample(ac, "whoosh")) break;
       noise(ac, { from: 500, to: 2600, dur: 0.32, gain: 0.06, q: 1.4 });
       break;
     case "glitch": {
       /* A5: рваный битовый шорох — расшифровка досье, засекреченные файлы. */
+      if (trySample(ac, "glitch")) break;
       for (let i = 0; i < 3; i++) {
         noise(ac, {
           from: 800 + Math.random() * 2600,

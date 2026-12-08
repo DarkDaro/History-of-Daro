@@ -7,6 +7,9 @@ import {
   busInput,
   ensureAudioContext,
   getVolume,
+  isMuted,
+  masterAnalyser,
+  setMuted,
   setVolume,
   VOL_DEFAULTS,
   type VolumeKey,
@@ -402,6 +405,21 @@ export function CyberAmbientButton() {
   const [playing, setPlaying] = useState(false);
   const [armed, setArmed] = useState(false); // pref «on», ждём первый жест
   const [supported, setSupported] = useState(true);
+  /* с33: мьют мастера — чтение после гидратации (SSR-совпадение) */
+  const [muted, setMutedState] = useState(false);
+  /* с33: онбординг/подсказка «Эфира» — один раз на посетителя */
+  const [hint, setHint] = useState<string | null>(null);
+  /* с33: EQ-бары ведёт реальный сигнал через masterAnalyser() */
+  const barRefs = useRef<Array<HTMLElement | null>>([]);
+
+  const dismissHint = () => {
+    setHint(null);
+    try {
+      window.localStorage.setItem("daro-ether-hint", "done");
+    } catch {
+      /* приватный режим — покажем в следующий визит */
+    }
+  };
   const pathname = stripBasePath(usePathname());
   const engineRef = useRef<{
     ctx: AudioContext;
@@ -438,6 +456,57 @@ export function CyberAmbientButton() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // с33: мьют — состояние читаем только после гидратации
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMutedState(isMuted()));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // с33: онбординг «Эфира» — один раз (daro-ether-hint), текст зависит
+  // от состояния: pref «on» и ждём жеста → «кликните в любом месте»,
+  // выключен → приглашение включить
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      try {
+        if (window.localStorage.getItem("daro-ether-hint") === "done") return;
+      } catch {
+        return; // приватный режим — без подсказки
+      }
+      setHint(
+        etherEnabled()
+          ? "«Эфир» уже включён — оживёт на первом клике в любом месте страницы"
+          : "Включите «Эфир» — дождь, город и голоса интерфейса; баланс — в микшере"
+      );
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // с33: EQ-бары — реальный сигнал мастер-шины, 4 полосы по 3 бина,
+  // низ гула (до 12% спектра) пропускаем; без игры — CSS-анимация
+  useEffect(() => {
+    const an = playing ? masterAnalyser() : null;
+    const bars = barRefs.current;
+    if (an && bars.length === 4) {
+      const data = new Uint8Array(an.frequencyBinCount);
+      let raf = 0;
+      const tick = () => {
+        an.getByteFrequencyData(data);
+        for (let i = 0; i < 4; i++) {
+          let sum = 0;
+          const start = Math.floor(data.length * 0.12) + i * 3;
+          for (let j = 0; j < 3; j++) sum += data[start + j] ?? 0;
+          bars[i]?.style.setProperty("--eq", (Math.min(1, sum / 3 / 170)).toFixed(2));
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+      return () => {
+        cancelAnimationFrame(raf);
+        bars.forEach((b) => b?.style.setProperty("--eq", "0"));
+      };
+    }
+  }, [playing]);
+
   // Восстановление включённого «Эфира» с прошлого визита: браузеры
   // запрещают автозапуск звука, поэтому стартуем на первом жесте.
   useEffect(() => {
@@ -451,8 +520,7 @@ export function CyberAmbientButton() {
       void ac.resume();
       setPlaying(true);
       setArmed(false);
-      // prefer уже «on» — setEtherEnabled не вызывается; анонсируем
-      // «Эфир стал слышен» (hero-машинка перепечатает строку с тиками)
+      dismissHint(); // подсказка отработала — не показываем снова
       notifyEtherStarted();
     };
     window.addEventListener("pointerdown", startOnGesture, { once: true });
@@ -526,6 +594,7 @@ export function CyberAmbientButton() {
     });
     setTempo(getTypeTempo());
     setMixerOpen(true);
+    if (hint) dismissHint(); // подсказка уступает место микшеру
   };
 
   useEffect(() => {
@@ -587,8 +656,14 @@ export function CyberAmbientButton() {
           {playing || armed ? (
             <>
               <Volume2 className="h-4 w-4" aria-hidden />
-              <span className="eq-bars hidden xl:inline-flex" aria-hidden>
-                <i /><i /><i /><i />
+              <span
+                className={`eq-bars hidden xl:inline-flex ${playing ? "eq-live" : ""}`}
+                aria-hidden
+              >
+                <i ref={(el) => { barRefs.current[0] = el; }} />
+                <i ref={(el) => { barRefs.current[1] = el; }} />
+                <i ref={(el) => { barRefs.current[2] = el; }} />
+                <i ref={(el) => { barRefs.current[3] = el; }} />
               </span>
               {/* подпись — только на xl+: на lg экономим место шапки */}
               <span className="hidden xl:inline">{label}</span>
@@ -599,6 +674,31 @@ export function CyberAmbientButton() {
               <span className="hidden xl:inline">Эфир OFF</span>
             </>
           )}
+        </button>
+        {/* с33: мьют всего звука одним кликом — ползунки сохраняются */}
+        <button
+          type="button"
+          onClick={() => {
+            const next = !muted;
+            setMuted(next);
+            setMutedState(next);
+            sfx("click");
+          }}
+          disabled={!supported}
+          aria-pressed={muted}
+          aria-label={muted ? "Снять мьют — вернуть звук" : "Мьют — заглушить весь звук"}
+          title={
+            muted
+              ? "Звук заглушён (мьют) — вернуть"
+              : "Мьют: заглушить всё, не трогая ползунки"
+          }
+          className={`inline-flex h-9 w-9 items-center justify-center border border-l-0 font-mono-cyber transition-colors ${
+            muted
+              ? "neon-border-cyan border-l-0 text-[var(--neon-cyan)]"
+              : "border-white/15 text-white/50 hover:text-white/80"
+          } disabled:opacity-40`}
+        >
+          {muted ? <VolumeX className="h-3.5 w-3.5" aria-hidden /> : <Volume2 className="h-3.5 w-3.5" aria-hidden />}
         </button>
         <button
           type="button"
@@ -616,6 +716,26 @@ export function CyberAmbientButton() {
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
         </button>
       </div>
+
+      {/* с33: онбординг/подсказка — один раз, до первого включения */}
+      {hint && !mixerOpen && (
+        <div
+          role="status"
+          className="absolute right-0 top-full z-50 mt-2 flex max-w-72 items-start gap-2 border border-[rgba(0,240,255,0.35)] bg-black/95 px-3 py-2 shadow-[0_0_30px_rgba(0,240,255,0.15)] backdrop-blur-sm"
+        >
+          <span className="font-mono-cyber text-[10px] uppercase leading-relaxed tracking-[0.15em] text-white/70">
+            {hint}
+          </span>
+          <button
+            type="button"
+            onClick={dismissHint}
+            aria-label="Скрыть подсказку"
+            className="mt-0.5 text-white/40 transition-colors hover:text-white/80"
+          >
+            <X className="h-3 w-3" aria-hidden />
+          </button>
+        </div>
+      )}
 
       {mixerOpen && (
         <div

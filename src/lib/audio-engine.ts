@@ -52,6 +52,7 @@ export function getVolume(key: VolumeKey): number {
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let analyser: AnalyserNode | null = null;
 const buses: Record<BusName, GainNode | null> = {
   ambience: null,
   music: null,
@@ -62,12 +63,26 @@ function buildBuses(ac: AudioContext) {
   master = ac.createGain();
   master.gain.value = getVolume("master");
   master.connect(ac.destination);
+  // сессия 33: анализатор на мастере — EQ-бары кнопки «Эфир»
+  // рисуют реальный сигнал (fftSize 64 → 32 бинов, хватит на 4 полосы)
+  analyser = ac.createAnalyser();
+  analyser.fftSize = 64;
+  analyser.smoothingTimeConstant = 0.75;
+  master.connect(analyser);
   (Object.keys(buses) as BusName[]).forEach((name) => {
     const g = ac.createGain();
     g.gain.value = getVolume(name);
     g.connect(master as GainNode);
     buses[name] = g;
   });
+}
+
+/**
+ * Анализатор мастер-шины для визуализации (null — звук не создан).
+ * Не создаёт контекст: вызывать при уже играющем «Эфире».
+ */
+export function masterAnalyser(): AnalyserNode | null {
+  return analyser;
 }
 
 /**
@@ -113,7 +128,11 @@ export function busInput(name: BusName, ac: AudioContext): AudioNode {
 function applyToLive(key: VolumeKey, value: number) {
   const node = key === "master" ? master : buses[key as BusName];
   if (!node || !ctx) return;
-  node.gain.setTargetAtTime(value, ctx.currentTime, 0.05);
+  // мьют — выше громкости мастера: ползунки не теряют значения,
+  // но звук глохнет целиком
+  const effective =
+    key === "master" && isMuted() ? 0 : value;
+  node.gain.setTargetAtTime(effective, ctx.currentTime, 0.05);
 }
 
 /** Сохранить громкость и сразу применить к живому звуку. */
@@ -125,4 +144,27 @@ export function setVolume(key: VolumeKey, value: number): void {
     /* приватный режим — просто не запоминаем */
   }
   applyToLive(key, v);
+}
+
+/* ---------- Мьют мастера (сессия 33) ---------- */
+const MUTE_KEY = "daro-mute";
+
+/** Мьют мастера (кнопка в шапке). SSR — false. */
+export function isMuted(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(MUTE_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+/** Вкл/выкл мьют мастера: ползунки громкости сохраняются. */
+export function setMuted(on: boolean): void {
+  try {
+    window.localStorage.setItem(MUTE_KEY, on ? "on" : "off");
+  } catch {
+    /* приватный режим — просто не запоминаем */
+  }
+  applyToLive("master", getVolume("master"));
 }

@@ -743,6 +743,9 @@ body {
 .eq-bars i:nth-child(2) { animation-duration: 1.05s; }
 .eq-bars i:nth-child(3) { animation-duration: 0.62s; }
 .eq-bars i:nth-child(4) { animation-duration: 0.88s; }
+/* сессия 33: когда EQ ведёт реальный сигнал (AnalyserNode), CSS-анимация
+   уходит — высоту баров задаёт rAF-цикл через --eq (0..1) */
+.eq-bars.eq-live i { animation: none; height: calc(30% + var(--eq, 0) * 70%); }
 
 /* --- Дождь по стеклу: медленный стёк течёт --- */
 @keyframes glass-leak {

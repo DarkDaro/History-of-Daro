@@ -663,6 +663,15 @@ export function CyberAmbientButton() {
             <span className="neon-cyan font-mono-cyber text-[10px] uppercase tracking-[0.25em]">
               Микшер эфира
             </span>
+            {/* с37: мьют невидим в ползунках — показываем бейдж явно */}
+            {muted && (
+              <span
+                data-muted="true"
+                className="font-mono-cyber text-[9px] uppercase tracking-[0.2em] text-[var(--neon-cyan)]"
+              >
+                · мьют
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setMixerOpen(false)}

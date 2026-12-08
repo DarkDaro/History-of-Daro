@@ -1265,7 +1265,7 @@ verify-nav2/sfx/sounds/mixer/amb-loop/hero-type ALL PASSED; скриншоты
 - Финальный прогон: tsc 0, lint 0, build:static, smoke 32/32,
   verify-sfx/sounds/amb-loop/mixer/hero-type + audio-rms — ALL PASSED.
 
-## 34. Аудит с33, перепись истории, фиксы
+## Сессия 34 — 2026-12-08: аудит с33, перепись истории, фиксы
 
 - Аудит с33 воспроизведён независимо: tsc 0, lint 0, build:static, smoke 32/32, все 6 аудио-приёмок ALL PASSED (для них нужен запущенный scripts/serve-acceptance.py на :8901 — без него verify-скрипты падают с ERR_CONNECTION_REFUSED).
 - Баг найден и починен: hover/whoosh/glitch никогда не играли собственные сэмплы — trySample в этих ветках sfx() не вызывался, WAV и гейны с33 лежали мёртвым грузом (b223ff4). Каталог витрины отстал от пака: 44 карточки при 47 файлах — hover/whoosh/glitch добавлены, verify-sounds 44→47 (93c09aa).

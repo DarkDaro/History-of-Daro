@@ -1234,3 +1234,33 @@ verify-nav2/sfx/sounds/mixer/amb-loop/hero-type ALL PASSED; скриншоты
 320/375 — h-scroll, вылеты элементов, скролл-карусели по дизайну.
 Найдено и починено: сетки story/glossary/world (min-width: 0),
 чипы Chip/kind (min-w-0 + break-words), hero-typeline (clamp на ≤479px).
+
+## Сессия 33 — 2026-12-08: реализация идей аудита звукового движка
+
+Запрос автора: тул генератора отчёта — в репозиторий, переиспользуемые
+скрипты — тоже; все идеи раздела 4 отчёта с32 — в работу («упор на
+результаты, тесты потом»), атомарно мелкими коммитами; метафайл итогов.
+
+- Тул: tools/docx-report/ (report.js — генератор docx по декларативному
+  конфигу: обложка R1 → оглавление → тело-блоки; example-audio-32.cjs
+  воспроизводит отчёт аудита; README с правилами) + docx как
+  devDependency. `b2b6e0f`
+- Звук: собственные сэмплы hover/whoosh/glitch (tools/sfx-gen/
+  fallbacks.cjs — свой DSP: SVF + огибающие, WAV mono 16-bit;
+  синтез в рантайме остался фолбэком). `745f74c` — фикс взорванного
+  SVF и гейны по замерам RMS пакета. `742a7c6`
+- Звук: петли города /implants (hum-tech) и /map (synth-dark) — свои
+  файлы из существующего пака amb/, без новых загрузок. `ff6d3b4`
+- Звук: слой 7 «радио Спектра» — КВ-помехи с чирпами на маршрутах
+  архива (/chronicles, /excerpts, /characters), синтез без файлов. `8d5ca56`
+- UX «Эфира»: мьют мастера (daro-mute), онбординг-подсказка один раз
+  (daro-ether-hint: armed → «кликните в любом месте»), EQ-бары кнопки
+  ведутся реальным сигналом (AnalyserNode fftSize 64, rAF → CSS var
+  --eq, CSS-анимация отключается классом .eq-live). `5eec358`
+- Техдолг: lib/audio-dsp.ts — общие генераторы (эмбиент и темы больше
+  не дублируют osc/lfo/шумовые буферы); лимит кэша витрины (12 буферов
+  FIFO); лимит полифонии SFX по kind (steal-oldest). `39012c6`
+- Тесты: verify-audio-rms.cjs — 47 файлов пака рендерятся в
+  OfflineAudioContext, RMS в −55…−6 dBFS. `b79d08a`
+- Финальный прогон: tsc 0, lint 0, build:static, smoke 32/32,
+  verify-sfx/sounds/amb-loop/mixer/hero-type + audio-rms — ALL PASSED.

@@ -425,7 +425,7 @@ export function SiteNav() {
           {NAV_MOBILE_GROUPS.map((g) => (
             <div key={g.title} className="px-4 pb-1 pt-4">
               <p className="font-mono-cyber flex items-center gap-3 px-2 text-[9px] uppercase tracking-[0.35em] text-white/55">
-                <span aria-hidden className="hud-tick text-[var(--neon-cyan)]" />
+                <span aria-hidden className="hud-tick text-[var(--neon-purple)]" />
                 {g.title}
                 <span aria-hidden className="h-px flex-1 bg-white/10" />
               </p>
@@ -439,7 +439,7 @@ export function SiteNav() {
                         sfx("click");
                         setMenuOpen(false);
                       }}
-                      className="menu-link flex min-h-[44px] items-center px-2 font-mono-cyber text-[11px] uppercase leading-snug tracking-[0.18em] text-white/75 hover:text-[var(--neon-cyan)] data-[active=true]:bg-white/[0.05] data-[active=true]:text-[var(--neon-cyan)]"
+                      className="menu-link flex min-h-[44px] items-center px-2 font-mono-cyber text-[11px] uppercase leading-snug tracking-[0.18em] text-white/75 hover:text-[var(--neon-purple)] data-[active=true]:bg-[var(--neon-purple)]/10 data-[active=true]:text-[var(--neon-purple)]"
                       data-active={isActive(pathname, l.href) ? "true" : undefined}
                     >
                       {"//"} {l.label}

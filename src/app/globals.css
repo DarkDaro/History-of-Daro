@@ -1389,6 +1389,35 @@ html[data-effects="full"] .group:hover .glitch-title {
   animation: glitch-shift 0.44s steps(2, jump-none) infinite reverse;
 }
 
+/* --- с41: на ПК (lg+) глитч лого заметно жёстче: больше сдвиг,
+   второй слой вылезает за рамки «разрезанных половин», дрожание
+   чаще. Только hover/focus; в lite-режиме эффектов слои скрыты
+   правилом §18.4 ниже — усиление автоматически не срабатывает. --- */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .logo-link:hover .logo-glitch::before,
+  .logo-link:focus-visible .logo-glitch::before {
+    opacity: 1;
+    animation: glitch-shift-hard 0.32s steps(2, jump-none) infinite;
+  }
+  .logo-link:hover .logo-glitch::after,
+  .logo-link:focus-visible .logo-glitch::after {
+    opacity: 1;
+    animation: glitch-shift-hard 0.26s steps(2, jump-none) infinite reverse;
+  }
+}
+@keyframes glitch-shift-hard {
+  0%   { transform: translate(0, 0) skewX(0deg); opacity: 0.9; }
+  8%   { transform: translate(-6px, 2px) skewX(-8deg); opacity: 1; }
+  16%  { transform: translate(5px, -3px) skewX(6deg); opacity: 0.75; }
+  24%  { transform: translate(-3px, 1px) skewX(-4deg); opacity: 1; }
+  32%  { transform: translate(0, 0) skewX(0deg); opacity: 0; }
+  58%  { transform: translate(0, 0) skewX(0deg); opacity: 0; }
+  66%  { transform: translate(7px, 2px) skewX(9deg); opacity: 1; }
+  74%  { transform: translate(-5px, -2px) skewX(-7deg); opacity: 0.8; }
+  82%  { transform: translate(3px, 1px) skewX(4deg); opacity: 1; }
+  100% { transform: translate(0, 0) skewX(0deg); opacity: 0.9; }
+}
+
 /* --- Десктоп-навигация: ускоренный отклик цвета и HUD-скобка
        активного пункта (::after занят линией подчёркивания) --- */
 .nav-link {

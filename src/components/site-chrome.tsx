@@ -306,7 +306,7 @@ export function SiteNav() {
                 onClick={() => sfx("click")}
                 data-active={isMoreActive(pathname) ? "true" : undefined}
                 aria-label="Ещё разделы"
-                className="hud-btn hud-btn-cyan btn-scan hidden h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-3 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-cyan)]/50 hover:text-[var(--neon-cyan)] data-[active=true]:border-[var(--neon-cyan)]/60 data-[active=true]:text-[var(--neon-cyan)] lg:inline-flex"
+                className="hud-btn hud-btn-purple btn-scan hidden h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-3 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-purple)]/50 hover:text-[var(--neon-purple)] data-[active=true]:border-[var(--neon-purple)]/60 data-[active=true]:text-[var(--neon-purple)] lg:inline-flex"
               >
                 Ещё
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden />
@@ -321,7 +321,7 @@ export function SiteNav() {
                 {NAV_MORE.map((g) => (
                   <div key={g.title}>
                     <p className="font-mono-cyber flex items-center gap-2 px-1 text-[9px] uppercase tracking-[0.35em] text-white/35">
-                      <span aria-hidden className="hud-tick text-[var(--neon-magenta)]" />
+                      <span aria-hidden className="hud-tick text-[var(--neon-purple)]" />
                       {g.title}
                     </p>
                     <ul className="mt-1.5">
@@ -359,7 +359,7 @@ export function SiteNav() {
             }}
             aria-label="Поиск по сайту · Ctrl+K"
             title="Поиск · Ctrl+K"
-            className="hud-btn hud-btn-cyan btn-scan group flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-cyan)]/50 hover:text-[var(--neon-cyan)] sm:px-3"
+            className="hud-btn hud-btn-purple btn-scan group flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-purple)]/50 hover:text-[var(--neon-purple)] sm:px-3"
           >
             <Search className="h-4 w-4" aria-hidden />
             <kbd className="hidden border border-white/15 px-1.5 py-0.5 text-[9px] tracking-[0.15em] text-white/40 group-hover:text-white/60 2xl:inline">

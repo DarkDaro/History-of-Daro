@@ -160,7 +160,7 @@ export type SfxOpts = { hard?: boolean };
  * Проиграть звук интерфейса. Тихий, ненавязчивый, с защитой
  * от спама (ховер — не чаще раза в 90 мс).
  */
-export function sfx(kind: SfxKind, opts?: SfxOpts): void {
+function sfxUnsafe(kind: SfxKind, opts?: SfxOpts): void {
   const ac = audio();
   if (!ac) return;
 
@@ -250,5 +250,20 @@ export function sfx(kind: SfxKind, opts?: SfxOpts): void {
       tone(ac, { freq: 440, to: 180, dur: 0.12, gain: 0.05, type: "triangle" });
       noise(ac, { from: 1500, to: 400, dur: 0.1, gain: 0.03, q: 3, delay: 0.02 });
       break;
+  }
+}
+
+/**
+ * Публичная обёртка: ни один сбой аудио (блокировка контекста,
+ * битый сэмпл, переполнение стека синтеза) не может выбросить
+ * исключение из onClick ссылки — иначе цепочка обработчиков
+ * Next-Link рвётся до навигации и переход «проглатывается»
+ * (симптом: клик по иконке сайта «не всегда грузит»).
+ */
+export function sfx(kind: SfxKind, opts?: SfxOpts): void {
+  try {
+    sfxUnsafe(kind, opts);
+  } catch {
+    /* звук — украшение, навигация — обязанность */
   }
 }

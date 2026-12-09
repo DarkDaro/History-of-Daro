@@ -131,6 +131,20 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Страховка навигации (с41): на статике (GitHub Pages) SPA-переход
+ *  изредка обрывается молча — не долетел RSC-фрагмент, чанк устарел
+ *  после деплоя. Если через 1.2 с URL не сменился, форсируем полную
+ *  загрузку через location.assign (с basePath через asset()). При
+ *  обычной работе таймер просто сверяет адрес и умирает — не мешает.
+ *  Симптом, который лечим: «клик по иконке сайта не всегда грузит». */
+function navFallback(href: string): void {
+  if (typeof window === "undefined") return;
+  const before = window.location.href;
+  window.setTimeout(() => {
+    if (window.location.href === before) window.location.assign(asset(href));
+  }, 1200);
+}
+
 export function SiteNav() {
   // stripBasePath: на прямых заходах usePathname() приносит basePath
   // («/History-of-Daro/...») и подсветка активного раздела молча
@@ -231,7 +245,12 @@ export function SiteNav() {
         className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:gap-3 sm:px-6 lg:px-8"
         aria-label="Основная навигация"
       >
-        <Link href="/" className="logo-link flex shrink-0 items-center gap-2" aria-label="ДАРО// — на главную">
+        <Link
+          href="/"
+          className="logo-link flex shrink-0 items-center gap-2"
+          aria-label="ДАРО// — на главную"
+          onClick={() => navFallback("/")}
+        >
           <Radio className="neon-cyan h-5 w-5" aria-hidden />
           {/* RGB-глитч только на hover/focus ссылки; текст «ДАРО» — literal */}
           <span data-text="ДАРО//" className="logo-glitch font-display text-base tracking-widest sm:text-lg">
@@ -249,7 +268,10 @@ export function SiteNav() {
                   className="nav-link"
                   data-active={isActive(pathname, l.href) ? "true" : "false"}
                   onMouseEnter={() => sfx("hover")}
-                  onClick={() => sfx("click")}
+                  onClick={() => {
+                    sfx("click");
+                    navFallback(l.href);
+                  }}
                 >
                   {l.label}
                 </Link>
@@ -267,7 +289,10 @@ export function SiteNav() {
               isActive(pathname, "/gallery") ? "bg-[var(--neon-magenta)]/15" : ""
             }`}
             onMouseEnter={() => sfx("hover")}
-            onClick={() => sfx("click")}
+            onClick={() => {
+              sfx("click");
+              navFallback("/gallery");
+            }}
           >
             <Images className="h-4 w-4" aria-hidden />
             Галерея

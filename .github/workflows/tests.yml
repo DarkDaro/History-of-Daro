@@ -36,6 +36,9 @@ jobs:
       - name: TypeScript (tsc --noEmit)
         run: npx tsc --noEmit
 
+      - name: Unit-тесты (п. 66)
+        run: node scripts/unit-tests.mjs
+
       - name: ESLint
         run: npm run lint
 
@@ -44,3 +47,27 @@ jobs:
 
       - name: Smoke (32 проверки по out/)
         run: npm run smoke
+
+  # Браузерная приёмка аудио: пух рендерится в OfflineAudioContext,
+  # RMS каждого сэмпла/петли проверяется в headless-Chromium.
+  audio-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Static build (сервер приёмки отдаёт out/)
+        run: npm run build:static
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify audio RMS (47 сэмплов + петли)
+        run: node scripts/verify-audio-rms.cjs

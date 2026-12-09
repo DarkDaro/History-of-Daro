@@ -331,7 +331,7 @@ export function SiteNav() {
                             href={l.href}
                             className="group cursor-pointer rounded-none px-1 py-2 outline-none transition-colors data-[highlighted]:bg-white/[0.04]"
                           >
-                            <span className="font-mono-cyber block text-[11px] uppercase tracking-[0.2em] text-white/70 group-data-[highlighted]:text-[var(--neon-cyan)]">
+                            <span className="font-mono-cyber block text-[11px] uppercase tracking-[0.2em] text-white/70 group-data-[highlighted]:text-[var(--neon-purple)]">
                               {l.label}
                             </span>
                             {l.hint && (
@@ -424,7 +424,7 @@ export function SiteNav() {
           </div>
           {NAV_MOBILE_GROUPS.map((g) => (
             <div key={g.title} className="px-4 pb-1 pt-4">
-              <p className="font-mono-cyber flex items-center gap-3 px-2 text-[9px] uppercase tracking-[0.35em] text-white/55">
+              <p className="font-mono-cyber flex items-center gap-3 px-2 text-[9px] font-semibold uppercase tracking-[0.35em] text-[var(--neon-purple)]">
                 <span aria-hidden className="hud-tick text-[var(--neon-purple)]" />
                 {g.title}
                 <span aria-hidden className="h-px flex-1 bg-white/10" />

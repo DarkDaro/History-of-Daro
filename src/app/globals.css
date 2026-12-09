@@ -1238,8 +1238,11 @@ html[data-effects="full"] .group:hover .glitch-title {
 /* мобильное меню: плотный фон, крупный срез */
 .chamfer-menu {
   --chamfer: 16px;
-  --chamfer-frame: rgba(0, 240, 255, 0.35);
+  /* с41: «жирнее фиолетовый» — рамка панели и свечение на
+     электрическом фиолетовом вместо циана */
+  --chamfer-frame: rgba(181, 55, 242, 0.45);
   --chamfer-bg: rgba(5, 5, 10, 0.96);
+  filter: drop-shadow(0 0 14px rgba(181, 55, 242, 0.22));
 }
 /* подсказка «Эфира»: компактный срез; свечение через filter —
    box-shadow с clip-path режется по форме */

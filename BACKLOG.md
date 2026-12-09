@@ -231,7 +231,7 @@ JSON-LD, smoke, линтер в CI); замер прод-страниц — 60�
 | 63 | lib/audio-dsp.ts (генераторы шума/осц/LFO) | ✅ `39012c6` |
 | 64 | Лимит кэша витрины + лимит полифонии SFX | ✅ `39012c6` |
 | 65 | Автотест фактического звучания (OfflineAudioContext) | ✅ `b79d08a` — verify-audio-rms.cjs |
-| 66 | Расширение CI-автотестов (GitHub Actions) | Tests-воркфлоу есть (`tests.yml`: tsc/eslint/build/smoke); добавить: unit-тесты lib (audio-dsp, sfx-catalog), прогон verify-аудио в Actions, навигационные тесты шапки (fallback, активные состояния) | ☐ принято автором 2026-12-10 — следующая сессия |
+| 66 | Расширение CI-автотестов (GitHub Actions) | Tests-воркфлоу есть (`tests.yml`: tsc/eslint/build/smoke); добавить: unit-тесты lib (audio-dsp, sfx-catalog), прогон verify-аудио в Actions, навигационные тесты шапки (fallback, активные состояния) | ✅ `acec0c3` — unit-tests.mjs (19 проверок: stripBasePath, каталог↔пакет, sfx try/catch, navFallback, границы sw.js) + job audio-verify (verify-audio-rms в headless-Chromium) |
 
 ## Сессия 34–37 — 2026-12-08: аудит аудио-движка и укрепление приёмок
 

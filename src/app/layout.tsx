@@ -9,6 +9,7 @@ import { ScrollTopButton } from "@/components/scroll-top";
 import { JsonLd } from "@/components/seo";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import { EFFECTS_BOOT_SCRIPT } from "@/lib/effects";
+import { SwRegister } from "@/components/sw-register";
 
 /* Pages-режим (project-сайт на GitHub Pages): Next не добавляет basePath
    к metadata.icons и теряет файловую favicon-ссылку из src/app/favicon.ico
@@ -113,6 +114,9 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Перейти к содержанию
         </a>
+
+        {/* с41: service worker — кэш против лагов GitHub Pages (только прод) */}
+        <SwRegister />
 
         {/* «Шум и свет» (PROJECT-META §18): режим эффектов ставится до первой
             отрисовки — без вспышки полного режима на мобильных. Логика —

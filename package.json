@@ -8,14 +8,9 @@
     "build:static": "node scripts/build-static.mjs",
     "start": "node .next/standalone/server.js",
     "lint": "eslint .",
-    "db:push": "prisma db push --accept-data-loss",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@prisma/client": "^6.11.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-aspect-ratio": "^1.1.7",
@@ -52,7 +47,6 @@
     "lucide-react": "^0.525.0",
     "next": "^16.1.1",
     "next-themes": "^0.4.6",
-    "prisma": "^6.11.1",
     "react": "^19.0.0",
     "react-day-picker": "^9.8.0",
     "react-dom": "^19.0.0",
@@ -76,9 +70,11 @@
     "typescript": "^5"
   },
   "_daro-disabled": {
-    "_note": "Отключённые зависимости (аудит 2026-12-10, AUDIT-SITE-2026-12-10.md п.Т1): 0 импортов в src/ и scripts/. npm это поле игнорирует. Включить: перенести запись обратно в dependencies/devDependencies и npm install.",
+    "_note": "Отключённые зависимости (аудит 2026-12-10 п.Т1 + п.13-хвост: Prisma — 0 импортов, сайт-статика без БД, db.ts закомментирован, скрипты db:push/db:generate/db:migrate/db:reset удалены вместе с зависимостями — вернуть их при включении): 0 импортов в src/ и scripts/. npm это поле игнорирует. Включить: перенести запись обратно в dependencies/devDependencies, вернуть скрипты db:* (prisma db push / prisma generate / prisma migrate dev / prisma migrate reset) и npm install.",
     "packages": {
       "@dnd-kit/core": "^6.3.1",
+      "@prisma/client": "^6.11.1",
+      "prisma": "^6.11.1",
       "@dnd-kit/sortable": "^10.0.0",
       "@dnd-kit/utilities": "^3.2.2",
       "@hookform/resolvers": "^5.1.1",

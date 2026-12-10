@@ -118,6 +118,11 @@ function tone(
   o.stop(t0 + dur + 0.05);
 }
 
+/** Кэш шумового буфера на контекст (с45): один общий белый шум —
+ *  бандpass-фильтр всё равно маскирует источник, различие слышно в
+ *  огибающей, а не в зёрнах шума. */
+const noiseCache = new WeakMap<AudioContext, AudioBuffer>();
+
 /** Короткий шумовой всплеск через фильтр (для «вжух» и «бут»). */
 function noise(
   ac: AudioContext,
@@ -132,9 +137,15 @@ function noise(
 ) {
   const t0 = ac.currentTime + delay;
   const seconds = Math.max(0.25, dur + 0.1);
-  const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  // с45: буфер шума кэшируется на контекст — раньше пересоздавался
+  // и заполнялся Math.random() на каждый всплеск (до 0.8 с × 44.1 кГц)
+  let buf = noiseCache.get(ac);
+  if (!buf || buf.duration < seconds) {
+    buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noiseCache.set(ac, buf);
+  }
   const src = ac.createBufferSource();
   src.buffer = buf;
   const f = ac.createBiquadFilter();

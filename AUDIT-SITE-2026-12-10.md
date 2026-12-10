@@ -142,7 +142,8 @@
 7. `src/lib/accents.ts` — общий модуль ACCENT_*; переподключить 12 страниц.
 8. `/sounds` в навигацию (панель «Ещё» → «Кодекс») и search-index.
 9. OG-карточки для start/faq/quotes/contact/sounds (make-og.py) + OG в
-   chronicleMeta.
+   chronicleMeta. — ✅ готово: og-*.png для всех разделов сгенерированы и
+   подключены (15 страниц, см. сессии 40–42).
 10. robots.txt: Disallow /studio.
 11. SITE_URL: проставлять в build-static.mjs и workflows.
 12. Дубли текстов (Спектра/Бергинатор/Хи-Мигата/Призрачный клинок) —
@@ -152,6 +153,9 @@
 13. Отключить dead-deps (~25) — секция `_daro-disabled`; prisma-слой
     и db:*-скрипты закомментировать; api/route.ts — комментирующая
     заглушка; playwright в devDeps. Файлы не удалять. Гейт build+smoke.
+    — ✅ готово полностью (с44): prisma/@prisma/client → _daro-disabled,
+    db:*-скрипты убраны (возврат описан в _daro-disabled._note), lockfile
+    без prisma (−~130 МБ в node_modules и CI).
 14. tailwind.config.ts и мёртвые ui/* не удалять: исключить из
     проверок + шапки-комментарии «отключено, как включить — см.
     комментарий».
@@ -160,7 +164,7 @@
 16. CI: composite action, артефакт out/, деплой после зелёного tests,
     wait-loop вместо sleep.
 17. tsconfig: noImplicitAny: true, чистка exclude, target ES2022.
-18. Автоскрытие подсказки «Эфира» через 6–8 с (мобильный UX).
+18. Автоскрытие подсказки «Эфира» через 6–8 с (мобильный UX). — ✅ готово (с42): 7 с, пауза при открытом мобильном меню.
 19. (Опция) миграция framer-motion → `motion`.
 20. (Опция) обложка/досье для «Анны» — когда даст автор.
 

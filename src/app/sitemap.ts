@@ -40,6 +40,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/support", priority: 0.5, freq: "monthly" },
     { path: "/contact", priority: 0.6, freq: "monthly" },
     { path: "/quotes", priority: 0.6, freq: "weekly" },
+    { path: "/quiz", priority: 0.6, freq: "monthly" },
+    { path: "/press-kit", priority: 0.5, freq: "monthly" },
     { path: "/sounds", priority: 0.3, freq: "monthly" },
   ];
 

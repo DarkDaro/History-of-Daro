@@ -264,9 +264,23 @@ export function ChronicleDetail({
 }
 
 export function chronicleMeta(c: Chronicle) {
+  // B-9 (аудит 2026-12-10): OG у детальных хроник не было — теперь
+  // карточка строится из обложки файла (свой og-*.png появится,
+  // когда автор даст задачу на генерацию make-og.py).
+  // cover опционален — фолбэк на OG-картинку раздела /chronicles.
+  const ogImage = c.cover ?? "/covers/og-chronicles.png";
   return {
     title: `${c.code} — «${c.title}»`,
     description: c.lead,
     alternates: { canonical: `/chronicles/${c.slug}` },
+    openGraph: {
+      title: `${c.code} — «${c.title}»`,
+      description: c.lead,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `«${c.title}» — визуальный файл хроники` }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      images: [ogImage],
+    },
   };
 }

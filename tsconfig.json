@@ -40,6 +40,9 @@
     "node_modules",
     "examples",
     "skills",
-    "_archive"
-  ]
+    "_archive",
+      // Аудит 2026-12-10: tailwind.config.ts мёртв (TW v4 CSS-first), файл
+      // оставлен, но из проверки исключён — зависимость tailwindcss-animate
+      // отключена в package.json (_daro-disabled). Вернуть: убрать строку.
+      "tailwind.config.ts"]
 }

@@ -86,14 +86,14 @@
 
 | # | Находка | Действие |
 |---|---------|----------|
-| Т1 | Мёртвые зависимости (~25 пакетов, 0 импортов): next-auth, @tanstack/react-query+table, @dnd-kit/*, zustand, react-markdown, react-syntax-highlighter, uuid, next-intl, date-fns, zod, react-hook-form+resolvers, input-otp, cmdk, react-day-picker, react-resizable-panels, sonner, next-themes, tailwindcss-animate, z-ai-web-dev-sdk, bun-types и 25 из 27 Radix | удалить из package.json (−60% установки, CI быстрее) |
-| Т2 | `prisma`+`@prisma/client` ^6.11.1 и весь слой БД (`src/lib/db.ts` 0 импортеров, `prisma/schema.prisma` — шаблон, db:* скрипты) — scaffolding, для static export не нужен | удалить |
+| Т1 | Мёртвые зависимости (~25 пакетов, 0 импортов): next-auth, @tanstack/react-query+table, @dnd-kit/*, zustand, react-markdown, react-syntax-highlighter, uuid, next-intl, date-fns, zod, react-hook-form+resolvers, input-otp, cmdk, react-day-picker, react-resizable-panels, sonner, next-themes, tailwindcss-animate, z-ai-web-dev-sdk, bun-types и 25 из 27 Radix | зависимости отключаем в package.json — секция `_daro-disabled` + комментарии (включить обратно легко) |
+| Т2 | `prisma`+`@prisma/client` ^6.11.1 и весь слой БД (`src/lib/db.ts` 0 импортеров, `prisma/schema.prisma` — шаблон, db:* скрипты) — отключить: зависимости в `_daro-disabled`, db:*-скрипты закомментировать; файлы db.ts/schema.prisma не удалять |
 | Т3 | `playwright` отсутствует в package.json, но используется 18 скриптами и tests.yml — ставится мимо lock-файла | объявить в devDependencies с пином |
-| Т4 | `tailwind.config.ts` мёртв целиком: TW v4 CSS-first (`@import "tailwindcss"`, `@theme inline`), директивы `@config` нет; content указывает на несуществующие `./pages`, `./components`, `./app` | удалить файл |
-| Т5 | `src/components/ui/*` — из 44 живы 3 (toast, toaster, dropdown-menu) | удалить 41, гейт: build+smoke после |
-| Т6 | `src/app/api/route.ts` — заглушка | удалить |
+| Т4 | `tailwind.config.ts` мёртв целиком: TW v4 CSS-first (`@import "tailwindcss"`, `@theme inline`), директивы `@config` нет; не удалять: исключён из tsc; шапка-комментарий «не подключён, TW v4 CSS-first — см. globals.css @theme»; включить = убрать комментарий |
+| Т5 | `src/components/ui/*` — из 44 живы 3 (toast, toaster, dropdown-menu) | файлы не трогать: импортов нет — на сборку не влияют; при чистке — комментирующая шапка, не удаление |
+| Т6 | `src/app/api/route.ts` — заглушка | не удалять: тело закомментировать + «заглушка, отключена»; включить = раскомментировать |
 | Т7 | Одноразовые скрипты: gen_*.sh, make-og*.py, make-wallpapers.py, inject-og.py (сирота), club_pdf_*, shot-*.cjs, upload-releases*.sh, mobile-shots*.sh, verify-сессионные вне регресс-шестёрки (audit-regress.sh:14), ci-poll.py (привязан к потерянному токену), check-run.py | в archive/ |
-| Т8 | Прочее: examples/websocket (0 импортов, в exclude tsconfig), tests/*.sh (про песочницу, не сайт), tools/docx-report, daro-rules-kit.zip (дубль rules-kit/), components.json, bun-types | archive/ или удалить |
+| Т8 | Прочее: examples/websocket (0 импортов, в exclude tsconfig), tests/*.sh (про песочницу, не сайт), tools/docx-report, daro-rules-kit.zip (дубль rules-kit/), components.json, bun-types | в archive/ (перемещение, не удаление — всегда можно вернуть) |
 | Т9 | `framer-motion` ^12 — живой (9 компонентов), пакет переименован в `motion` | миграция отдельной задачей, не срочно |
 | Т10 | tsconfig: `noImplicitAny: false` (дыра в strict), мёртвые exclude (`skills`, `_archive`), target ES2017 | почистить |
 | Т11 | Мелочи: комментарий next.config «/istoriya-daro» vs реальный `/History-of-Daro`; `start` скрипт ссылается на standalone (не для Pages) | поправить |
@@ -119,7 +119,10 @@
 закомментированы): выполнены пункты 2, 3, 4 (смягчение текста),
 5, 6, 8, 10 и частично 13 (18 пакетов отключены; playwright в devDeps
 — осталась), 14 (tailwind.config исключён из tsc; ui/* пока на месте).
-Соцсети/реквизиты (п. 1) и контакты — по решению автора пока не трогаем.
+Политика автора 2026-12-10: файлы не удаляем; ненужное —
+отключаем/комментируем с возможностью включить обратно. Каждая
+правка — мелкий коммит, легко откатить. Соцсети/реквизиты (К1–К3,
+п. 1) пока оставляем как есть — по решению автора.
 
 Вторая волна (та же сессия): выполнены п. 7 (модуль accents.ts,
 10 страниц), 12 (Спектра/клинок — канон выровнен) и 13 полностью
@@ -146,11 +149,14 @@
     единый источник в content, вторые места ссылаются.
 
 Приоритет C — чистка и CI:
-13. Удалить dead-deps (~25) + prisma-слой + api/route.ts; playwright
-    в devDeps; гейт build+smoke.
-14. Удалить tailwind.config.ts + 41 мёртвый ui/*.
-15. Одноразовые скрипты и 2 аудита-md → archive/ (по аналогии с
-    archive/2026-12-05/).
+13. Отключить dead-deps (~25) — секция `_daro-disabled`; prisma-слой
+    и db:*-скрипты закомментировать; api/route.ts — комментирующая
+    заглушка; playwright в devDeps. Файлы не удалять. Гейт build+smoke.
+14. tailwind.config.ts и мёртвые ui/* не удалять: исключить из
+    проверок + шапки-комментарии «отключено, как включить — см.
+    комментарий».
+15. Одноразовые скрипты и 2 аудита-md → archive/ (перемещение,
+    не удаление; возврат — git mv обратно).
 16. CI: composite action, артефакт out/, деплой после зелёного tests,
     wait-loop вместо sleep.
 17. tsconfig: noImplicitAny: true, чистка exclude, target ES2022.

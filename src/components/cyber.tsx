@@ -397,6 +397,30 @@ export function AtmosphereFX() {
     for (let i = 0; i < COUNT; i++) particles.push(spawn(true));
 
     let t = 0;
+    // с45: спрайты свечения рендерятся один раз на оттенок — раньше
+    // createRadialGradient аллоцировался для каждой частицы каждый
+    // кадр (46×60 ≈ 2700 градиентов/с); drawImage масштабирует спрайт
+    // линейно — картинка идентична, аллокаций в кадре ноль
+    const SPRITE = 128; // диаметр свечения в спрайте (радиус = 64)
+    const sprites = new Map<number, HTMLCanvasElement>();
+    const glowSprite = (hue: number): HTMLCanvasElement => {
+      let sp = sprites.get(hue);
+      if (!sp) {
+        sp = document.createElement("canvas");
+        sp.width = SPRITE;
+        sp.height = SPRITE;
+        const sc = sp.getContext("2d");
+        if (sc) {
+          const g = sc.createRadialGradient(SPRITE / 2, SPRITE / 2, 0, SPRITE / 2, SPRITE / 2, SPRITE / 2);
+          g.addColorStop(0, `hsla(${hue}, 100%, 72%, 1)`);
+          g.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
+          sc.fillStyle = g;
+          sc.fillRect(0, 0, SPRITE, SPRITE);
+        }
+        sprites.set(hue, sp);
+      }
+      return sp;
+    };
     const draw = () => {
       t += 0.016;
       ctx2d.clearRect(0, 0, w, h);
@@ -407,15 +431,12 @@ export function AtmosphereFX() {
         const twinkle = 0.55 + 0.45 * Math.sin(t * 1.4 + p.phase * 3);
         const a = p.alpha * twinkle;
         const s = p.spark ? p.r * 2.2 : p.r;
-        const grad = ctx2d.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 4);
-        grad.addColorStop(0, `hsla(${p.hue}, 100%, 72%, ${a})`);
-        grad.addColorStop(1, `hsla(${p.hue}, 100%, 60%, 0)`);
-        ctx2d.fillStyle = grad;
-        ctx2d.beginPath();
-        ctx2d.arc(p.x, p.y, s * 4, 0, Math.PI * 2);
-        ctx2d.fill();
+        const d = s * 8; // диаметр = 2 × радиус свечения (s*4), как раньше
+        ctx2d.globalAlpha = a;
+        ctx2d.drawImage(glowSprite(p.hue), p.x - d / 2, p.y - d / 2, d, d);
         if (p.spark) {
-          ctx2d.strokeStyle = `hsla(${p.hue}, 100%, 80%, ${a * 0.6})`;
+          ctx2d.globalAlpha = a * 0.6;
+          ctx2d.strokeStyle = `hsl(${p.hue}, 100%, 80%)`;
           ctx2d.lineWidth = 1;
           ctx2d.beginPath();
           ctx2d.moveTo(p.x - s * 5, p.y);
@@ -425,6 +446,7 @@ export function AtmosphereFX() {
           ctx2d.stroke();
         }
       }
+      ctx2d.globalAlpha = 1;
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);

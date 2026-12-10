@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT } from "@/lib/accents";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -22,12 +23,6 @@ export const metadata: Metadata = {
    шагов собраны из формул, уже живущих на сайте, новой канон-
    информации страница не создаёт.
    ============================================================ */
-
-const ACCENT_TEXT: Record<Accent, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-};
 
 /** Три шага входа: формулы с существующих страниц цикла. */
 const STEPS: { num: string; title: string; text: string; href: string; link: string; accent: Accent }[] = [

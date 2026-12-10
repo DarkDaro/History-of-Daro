@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT, ACCENT_BORDER } from "@/lib/accents";
 import Link from "next/link";
 import { CrossLinks, PageHero, SectionHeading } from "@/components/blocks";
 import { QuoteCopyButton } from "@/components/quote-copy-button";
@@ -23,18 +24,6 @@ export const metadata: Metadata = {
    анонса: цитата, подпись, ссылка на источник. Канон не
    расширяется.
    ============================================================ */
-
-const ACCENT_TEXT: Record<Accent, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-};
-
-const ACCENT_BORDER: Record<Accent, string> = {
-  cyan: "border-[var(--neon-cyan)]/40",
-  magenta: "border-[var(--neon-magenta)]/40",
-  amber: "border-[var(--neon-amber)]/40",
-};
 
 /** Терминальные цитаты фрагментов — «перехваты эфира». */
 const wireQuotes = EXCERPTS.map((e) => ({

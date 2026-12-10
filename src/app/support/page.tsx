@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT, ACCENT_BORDER } from "@/lib/accents";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -33,18 +34,6 @@ export const metadata: Metadata = {
   description:
     "«История Даро» — некоммерческий проект: без рекламы, без пейволла, весь контент бесплатен. Донаты идут на иллюстрации, редактуру и время на текст. Boosty, бесплатные способы поддержки и честный FAQ.",
   alternates: { canonical: "/support" },
-};
-
-const ACCENT_TEXT: Record<Accent, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-};
-
-const ACCENT_BORDER: Record<Accent, string> = {
-  cyan: "border-[var(--neon-cyan)]/40",
-  magenta: "border-[var(--neon-magenta)]/40",
-  amber: "border-[var(--neon-amber)]/40",
 };
 
 const GOALS_WITH_ICONS = [

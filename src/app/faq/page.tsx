@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT } from "@/lib/accents";
 import Link from "next/link";
 import { CrossLinks, PageHero } from "@/components/blocks";
 import { Corners, Reveal } from "@/components/cyber";
@@ -21,12 +22,6 @@ export const metadata: Metadata = {
    ============================================================ */
 
 type Accent = "cyan" | "magenta" | "amber";
-
-const ACCENT_TEXT: Record<Accent, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-};
 
 const volumes = BOOKS.map((b) => `«${b.title}»`).join(" → ");
 

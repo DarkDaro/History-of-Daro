@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT, ACCENT_LINE } from "@/lib/accents";
 import { CrossLinks, PageHero, SectionHeading, SceneBanner } from "@/components/blocks";
 import { Reveal } from "@/components/cyber";
 import {
@@ -22,18 +23,6 @@ export const metadata: Metadata = {
   description:
     "Синопсис цикла «История Даро. Проект Восход»: логлайн, полный синопсис и темы. Главные герои — Николас и Даро, Лина, Хьюго, Немезида; ансамблевая структура из шести линий одного мира и принципы повествования.",
   alternates: { canonical: "/story" },
-};
-
-const ACCENT_LINE: Record<string, string> = {
-  cyan: "bg-[var(--neon-cyan)]",
-  magenta: "bg-[var(--neon-magenta)]",
-  amber: "bg-[var(--neon-amber)]",
-};
-
-const ACCENT_TEXT: Record<string, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
 };
 
 /** Акценты карточек тем: цикл cyan → magenta → amber. */

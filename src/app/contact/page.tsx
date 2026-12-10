@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT, ACCENT_BORDER } from "@/lib/accents";
 import Link from "next/link";
 import { CrossLinks, PageHero } from "@/components/blocks";
 import { Corners, Reveal } from "@/components/cyber";
@@ -24,18 +25,6 @@ export const metadata: Metadata = {
    ============================================================ */
 
 type Accent = "cyan" | "magenta" | "amber";
-
-const ACCENT_TEXT: Record<Accent, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-};
-
-const ACCENT_BORDER: Record<Accent, string> = {
-  cyan: "border-[var(--neon-cyan)]/40",
-  magenta: "border-[var(--neon-magenta)]/40",
-  amber: "border-[var(--neon-amber)]/40",
-};
 
 const boostyHref = SUPPORT_WAYS.find((w) => w.id === "boosty")?.href ?? "";
 

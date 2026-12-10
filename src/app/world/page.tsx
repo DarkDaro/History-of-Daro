@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT, ACCENT_BORDER } from "@/lib/accents";
 import {
   AlertTriangle,
   Building2,
@@ -41,18 +42,6 @@ const OVERVIEW_ICONS: Record<string, typeof Building2> = {
   cpu: Cpu,
   users: Users,
   alert: AlertTriangle,
-};
-
-const ACCENT_TEXT: Record<Accent, string> = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-};
-
-const ACCENT_BORDER: Record<Accent, string> = {
-  cyan: "border-[var(--neon-cyan)]/40 text-[var(--neon-cyan)]",
-  magenta: "border-[var(--neon-magenta)]/40 text-[var(--neon-magenta)]",
-  amber: "border-[var(--neon-amber)]/40 text-[var(--neon-amber)]",
 };
 
 export default function WorldPage() {

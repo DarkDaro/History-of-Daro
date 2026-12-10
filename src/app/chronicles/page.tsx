@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT } from "@/lib/accents";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, FileLock2, Radio } from "lucide-react";
@@ -16,12 +17,6 @@ export const metadata: Metadata = {
     "Хроники вселенной «Истории Даро»: восстановленные фрагменты, флешбеки и расшифрованные записи мира Хи-Мигаты. Первый файл — флешбек Резонансного Охотника: побег из лабораторий консорциума.",
   alternates: { canonical: "/chronicles" },
 };
-
-const ACCENT_TEXT = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-} as const;
 
 export default function ChroniclesPage() {
   return (

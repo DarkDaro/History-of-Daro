@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ACCENT_TEXT } from "@/lib/accents";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Radio } from "lucide-react";
@@ -17,12 +18,6 @@ export const metadata: Metadata = {
     "Читалка вселенной «Истории Даро»: эпизоды из трёх томов — пролог «Красного сдвига», сделка на «Авангарде» из «Стеклянных небес» и тизер финального «Пепла и неона». Тексты в сопровождении перехваченных логов Хи-Мигаты.",
   alternates: { canonical: "/excerpts" },
 };
-
-const ACCENT_TEXT = {
-  cyan: "neon-cyan",
-  magenta: "neon-magenta",
-  amber: "text-[var(--neon-amber)]",
-} as const;
 
 export default function ExcerptsPage() {
   return (

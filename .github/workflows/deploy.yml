@@ -8,8 +8,15 @@ name: Deploy to GitHub Pages
 # Lighthouse CI (warn-only). Слитая версия: шаги аудита + прежние
 # комментарии; кандидат «deploy new.yml» — в archive/2026-12-05/.
 
+# П. 16 аудита 2026-12-10 (С2): деплой стартует только после ЗЕЛЁНОГО
+# Tests (workflow_run) — красные тесты больше не пропускают деплой
+# молча. Ручной запуск сохранён (workflow_dispatch). Для workflow_run
+# чекаут фиксируем на SHA коммита, на котором Tests были зелёными.
+
 on:
-  push:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -24,16 +31,20 @@ concurrency:
 
 jobs:
   build:
+    # Гейт (п. 16, С2): ручной запуск — всегда; после Tests — только успех.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      # Версия Node — единственный источник .nvmrc (аудит: не хардкодить).
-      # cache: npm — кэш зависимостей, сборка быстрее.
-      - uses: actions/setup-node@v4
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
+          # workflow_run: собираем именно тот коммит, что прошёл Tests
+          # (без ref чекаут взял бы актуальный main — рассинхрон).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # Composite action (п. 16 аудита): Node + npm ci одним шагом.
+      - uses: ./.github/actions/setup-build
 
       # Линт самих workflow-файлов: только предупреждает (continue-on-error),
       # сборку не ломает (решение по аудиту: подстраховка, не гейт).
@@ -103,8 +114,15 @@ jobs:
           cp -r out/* "lh/${{ github.event.repository.name }}/"
           npx serve lh -p 3000 &
 
-      - name: Wait for server
-        run: sleep 3
+      - name: Wait for server (wait-loop, п. 16 С3 — вместо sleep 3)
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null "http://localhost:3000/${{ github.event.repository.name }}/"; then
+              echo "server up (попытка $i)"; exit 0
+            fi
+            sleep 1
+          done
+          echo "FAIL: сервер не поднялся за 30 с"; exit 1
 
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@v12

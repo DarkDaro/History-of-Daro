@@ -22,16 +22,11 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
+      # Локальной composite action нужен чекаут до вызова.
       - uses: actions/checkout@v4
 
-      # Версия Node — единственный источник .nvmrc (как в deploy.yml).
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
+      # Composite action (п. 16 аудита): Node + npm ci одним шагом.
+      - uses: ./.github/actions/setup-build
 
       - name: TypeScript (tsc --noEmit)
         run: npx tsc --noEmit
@@ -50,29 +45,35 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /History-of-Daro
           NEXT_PUBLIC_SITE_URL: https://darkdaro.github.io/History-of-Daro
 
+      # Артефакт out/ — аудио-джоб берёт его вместо повторной сборки
+      # (п. 16 аудита, С1). Имя — с run_id, чтобы не столкнуться с PR.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ github.run_id }}
+          path: out
+          retention-days: 1
+
       - name: Smoke (32 проверки по out/)
         run: npm run smoke
 
   # Браузерная приёмка аудио: пух рендерится в OfflineAudioContext,
   # RMS каждого сэмпла/петли проверяется в headless-Chromium.
+  # Сборка не повторяется — берём артефакт out/ из checks (п. 16, С1);
+  # сами аудиофайлы verify читает с диска из public/.
   audio-verify:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
+      # Локальной composite action нужен чекаут до вызова.
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      # Composite action (п. 16 аудита): Node + npm ci одним шагом.
+      - uses: ./.github/actions/setup-build
+
+      - uses: actions/download-artifact@v4
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Static build (сервер приёмки отдаёт out/)
-        run: npm run build:static
-        env:
-          NEXT_PUBLIC_BASE_PATH: /History-of-Daro
-          NEXT_PUBLIC_SITE_URL: https://darkdaro.github.io/History-of-Daro
+          name: out-${{ github.run_id }}
+          path: out
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

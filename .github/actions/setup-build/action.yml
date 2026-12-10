@@ -1,0 +1,14 @@
+name: 'Setup build env'
+description: 'Node из .nvmrc + npm ci (кэш npm). Чекаут остаётся в workflow (deploy фиксирует SHA из workflow_run). Единая точка для tests.yml и deploy.yml — п. 16 аудита (С1): setup не дублируется.'
+runs:
+  using: 'composite'
+  steps:
+    # Версия Node — единственный источник .nvmrc (аудит: не хардкодить).
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'npm'
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci # детерминированная установка строго по package-lock.json

@@ -4,6 +4,7 @@ import { PageHero, TerminalQuote } from "@/components/blocks";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { ReadingProgress } from "@/components/reading-progress";
 import { Corners, Reveal, Typewriter } from "@/components/cyber";
+import { ExcerptToc } from "@/components/excerpt-toc";
 import type { Book, Excerpt } from "@/lib/content";
 
 /* ============================================================
@@ -149,10 +150,15 @@ export function ExcerptReader({
                 </p>
               </Reveal>
 
+              <ExcerptToc
+                titles={e.sections.map((sec) => sec.title).filter((t): t is string => Boolean(t))}
+                accent={e.accent}
+              />
+
               {e.sections.map((section, si) => (
                 <Reveal key={si} className="mt-12">
                   {section.title && (
-                    <div className="flex items-center gap-4">
+                    <div id={`sec-${si}`} className="flex items-center gap-4 scroll-mt-28">
                       <span aria-hidden className={`-ml-1 bg-black/50 px-2 font-display text-3xl ${ACCENT_TEXT[e.accent]}`}>
                         {String(si + 1).padStart(2, "0")}
                       </span>

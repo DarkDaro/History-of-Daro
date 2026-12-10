@@ -420,10 +420,16 @@ export function CyberAmbientButton() {
   }, []);
 
   // с33: EQ-бары — реальный сигнал мастер-шины, 4 полосы по 3 бина,
-  // низ гула (до 12% спектра) пропускаем; без игры — CSS-анимация
+  // низ гула (до 12% спектра) пропускаем; без игры — CSS-анимация.
+  // с45: при мьюте сигнал нулевой — цикл не нужен, rAF каждый кадр
+  // читал спектр и писал стили впустую; бары гасим и не тикаем
   useEffect(() => {
-    const an = playing ? masterAnalyser() : null;
     const bars = barRefs.current;
+    if (muted) {
+      bars.forEach((b) => b?.style.setProperty("--eq", "0"));
+      return;
+    }
+    const an = playing ? masterAnalyser() : null;
     if (an && bars.length === 4) {
       const data = new Uint8Array(an.frequencyBinCount);
       let raf = 0;
@@ -443,7 +449,7 @@ export function CyberAmbientButton() {
         bars.forEach((b) => b?.style.setProperty("--eq", "0"));
       };
     }
-  }, [playing]);
+  }, [playing, muted]);
 
   // Восстановление включённого «Эфира» с прошлого визита: браузеры
   // запрещают автозапуск звука, поэтому стартуем на первом жесте.

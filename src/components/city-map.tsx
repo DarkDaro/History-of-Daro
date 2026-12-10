@@ -1,23 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Corners } from "@/components/cyber";
 import { sfx } from "@/lib/sfx";
 import {
   GLOSSARY,
   MAP_CATEGORIES,
+  MAP_DISTRICTS,
   MAP_NOTE,
   MAP_POINTS,
   type Accent,
   type MapCategory,
   type MapPoint,
+  type MapTier,
 } from "@/lib/content";
 
 /* ============================================================
-   Тактическая схема Хи-Мигаты (BACKLOG п.8): SVG-карта с
-   переключаемыми слоями и карточкой объекта. Координаты —
-   в src/content/map.ts, подгоняются под канон без правки кода.
+   Тактическая схема Хи-Мигаты v2 (сессия 43): SVG-карта с
+   районами-полигонами, формами маркеров по категориям,
+   панорамированием и зумом. Координаты и районы —
+   в src/content/map.ts (гайд для автора в шапке файла):
+   правки без кода, draft-точки помечены плашкой «ЧЕРНОВИК».
    ============================================================ */
 
 const ACCENT_COLOR: Record<Accent, string> = {
@@ -38,7 +42,40 @@ const CAT_ACCENT: Record<MapCategory, Accent> = {
   city: "amber",
   market: "magenta",
   resistance: "cyan",
+  transit: "amber",
   hidden: "magenta",
+};
+
+/** Форма маркера категории (стиль тактических схем Deus Ex / CP2077):
+    ромб — корпорации, квадрат — город, круг — рынок, треугольник —
+    сопротивление, двойная стрелка — транспорт, шестиугольник — скрытое. */
+function markerShape(category: MapCategory, r: number): string {
+  switch (category) {
+    case "corps": // ромб
+      return `0,${-r} ${r},0 0,${r} ${-r},0`;
+    case "city": // квадрат
+      return `${-r},${-r} ${r},${-r} ${r},${r} ${-r},${r}`;
+    case "resistance": // треугольник вверх
+      return `0,${-r} ${r},${r * 0.8} ${-r},${r * 0.8}`;
+    case "transit": // двойной шеврон
+      return `0,${-r} ${r * 0.7},0 0,${r} ${-r * 0.7},0 0,${-r * 0.45} ${r * 0.4},0 0,${-r * 0.45}`;
+    case "hidden": // шестиугольник
+      return Array.from({ length: 6 }, (_, i) => {
+        const a = (Math.PI / 3) * i - Math.PI / 2;
+        return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
+      }).join(" ");
+    default: // market — круг рисуется отдельным circle
+      return "";
+  }
+}
+
+/** Тон района по ярусу (низкая плотность, чтобы не спорить с маркерами). */
+const TIER_STYLE: Record<MapTier, { fill: string; stroke: string; label: string }> = {
+  upper: { fill: "rgba(181,55,242,0.07)", stroke: "rgba(181,55,242,0.35)", label: "ВЕРХНИЙ ЯРУС" },
+  mid: { fill: "rgba(34,211,238,0.05)", stroke: "rgba(34,211,238,0.30)", label: "СРЕДНИЙ ЯРУС" },
+  low: { fill: "rgba(249,200,14,0.05)", stroke: "rgba(249,200,14,0.28)", label: "НИЖНИЙ ЯРУС" },
+  outer: { fill: "rgba(255,255,255,0.03)", stroke: "rgba(255,255,255,0.20)", label: "ЗА КУПОЛОМ" },
+  under: { fill: "rgba(34,211,238,0.04)", stroke: "rgba(34,211,238,0.25)", label: "ПОД ГОРОДОМ" },
 };
 
 function labelAnchor(pos: MapPoint["labelPos"]): { dx: number; dy: number; anchor: "start" | "middle" | "end" } {
@@ -63,9 +100,32 @@ function glossaryTerm(id: string) {
   return undefined;
 }
 
+/** Границы вида: w/h зума, панорама в пределах схемы. */
+const VIEW_FULL = { x: 0, y: 0, w: 1000, h: 800 };
+const MIN_ZOOM_W = 320;
+
+interface ViewBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function clampView(v: ViewBox): ViewBox {
+  const x = Math.min(Math.max(v.x, 0), VIEW_FULL.w - v.w);
+  const y = Math.min(Math.max(v.y, 0), VIEW_FULL.h - v.h);
+  return { x, y, w: v.w, h: v.h };
+}
+
 export function CityMap() {
   const [active, setActive] = useState<MapPoint | null>(null);
   const [off, setOff] = useState<Set<MapCategory>>(new Set());
+  /* с43: слой районов-полигонов (MAP_DISTRICTS) */
+  const [districts, setDistricts] = useState(true);
+  /* с43: панорамирование/зум — viewBox, drag только мышью (тач скроллит страницу) */
+  const [view, setView] = useState<ViewBox>(VIEW_FULL);
+  const drag = useRef<{ sx: number; sy: number; vx: number; vy: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   const toggle = (id: MapCategory) => {
     sfx("click");
@@ -75,6 +135,46 @@ export function CityMap() {
       else next.add(id);
       return next;
     });
+  };
+
+  const zoom = (factor: number) => {
+    sfx("click");
+    setView((v) => {
+      const w = Math.min(Math.max(v.w * factor, MIN_ZOOM_W), VIEW_FULL.w);
+      const h = (w * VIEW_FULL.h) / VIEW_FULL.w;
+      // держим центр в той же точке карты
+      const cx = v.x + v.w / 2;
+      const cy = v.y + v.h / 2;
+      return clampView({ x: cx - w / 2, y: cy - h / 2, w, h });
+    });
+  };
+
+  const resetView = () => {
+    sfx("click");
+    setView(VIEW_FULL);
+  };
+
+  const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "touch") return; // тач — прокрутка страницы
+    drag.current = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
+    setDragging(true);
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!drag.current) return;
+    const svg = e.currentTarget.getBoundingClientRect();
+    const scale = view.w / svg.width;
+    setView(
+      clampView({
+        ...view,
+        x: drag.current.vx - (e.clientX - drag.current.sx) * scale,
+        y: drag.current.vy - (e.clientY - drag.current.sy) * scale,
+      }),
+    );
+  };
+  const endDrag = () => {
+    drag.current = null;
+    setDragging(false);
   };
 
   const select = useCallback((p: MapPoint | null) => {
@@ -99,6 +199,24 @@ export function CityMap() {
       <div>
         {/* слои */}
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Слои карты">
+          <button
+            type="button"
+            onClick={() => {
+              sfx("click");
+              setDistricts((d) => !d);
+            }}
+            aria-pressed={districts}
+            className={`font-mono-cyber border px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] transition-colors ${
+              districts ? "border-white/25 bg-white/[0.04] text-white/80" : "border-white/10 text-white/30"
+            }`}
+          >
+            <span
+              aria-hidden
+              className="mr-2 inline-block h-2 w-2 rounded-full align-middle"
+              style={{ background: "var(--neon-purple)", opacity: districts ? 1 : 0.25 }}
+            />
+            Районы
+          </button>
           {MAP_CATEGORIES.map((c) => {
             const on = !off.has(c.id);
             return (
@@ -125,16 +243,51 @@ export function CityMap() {
           })}
         </div>
 
+        {/* зум-панель */}
+        <div className="mb-4 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => zoom(0.75)}
+            aria-label="Приблизить схему"
+            className="font-mono-cyber border border-white/15 px-3 py-1 text-sm text-white/60 transition-colors hover:border-white/40 hover:text-white"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={() => zoom(1.33)}
+            aria-label="Отдалить схему"
+            className="font-mono-cyber border border-white/15 px-3 py-1 text-sm text-white/60 transition-colors hover:border-white/40 hover:text-white"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={resetView}
+            className="font-mono-cyber border border-white/15 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-white/60 transition-colors hover:border-white/40 hover:text-white"
+          >
+            вся схема
+          </button>
+          <span className="font-mono-cyber hidden text-[10px] uppercase tracking-[0.2em] text-white/35 sm:inline">
+            {"//"} мышью можно перетаскивать схему
+          </span>
+        </div>
+
         {/* схема */}
         <div className="beam-border-static relative bg-[#070710]">
           <Corners color={accent ?? "cyan"} />
           <svg
-            viewBox="0 0 1000 800"
-            className="block h-auto w-full select-none"
+            viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
+            className={`block h-auto w-full select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+            style={{ touchAction: "pan-y" }}
             /* role=group, а не img: внутри интерактивные маркеры —
                под role=img скринридеры прячут дочерние элементы (a11y) */
             role="group"
             aria-label="Тактическая схема Хи-Мигаты: интерактивные объекты доступны с клавиатуры (Tab, Enter, Esc)"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerLeave={endDrag}
           >
             <defs>
               <filter id="cm-glow" x="-60%" y="-60%" width="220%" height="220%">
@@ -205,6 +358,35 @@ export function CityMap() {
               </g>
             ))}
 
+            {/* районы: полигоны из MAP_DISTRICTS — слой «Районы» */}
+            {districts &&
+              MAP_DISTRICTS.map((d) => {
+                const st = TIER_STYLE[d.tier];
+                return (
+                  <g key={d.id} className="cursor-help">
+                    <title>{`${d.id} · ${d.name} — ${st.label}. ${d.blurb}`}</title>
+                    <polygon
+                      points={d.shape}
+                      fill={st.fill}
+                      stroke={st.stroke}
+                      strokeWidth="1.5"
+                      strokeDasharray={d.draft ? "6 5" : undefined}
+                    />
+                    <text
+                      x={d.labelX}
+                      y={d.labelY}
+                      className="font-mono-cyber"
+                      fontSize="11"
+                      letterSpacing="2.5"
+                      fill="rgba(255,255,255,0.5)"
+                      textAnchor="middle"
+                    >
+                      {d.name.toUpperCase()}
+                    </text>
+                  </g>
+                );
+              })}
+
             {/* Нейросетка: связи между узлами города (декор) */}
             <g opacity="0.35" stroke="var(--neon-cyan)" strokeWidth="1" strokeDasharray="3 6" fill="none">
               <path d="M 500 330 L 655 405 L 725 545 L 705 695" />
@@ -245,11 +427,12 @@ export function CityMap() {
               className="cursor-default"
             />
 
-            {/* объекты */}
+            {/* объекты: маркер = форма категории + подпись; draft — пунктир */}
             {visible.map((p) => {
               const col = ACCENT_COLOR[CAT_ACCENT[p.category]];
               const isActive = active?.id === p.id;
               const l = labelAnchor(p.labelPos);
+              const shape = markerShape(p.category, p.category === "market" ? 0 : 7);
               return (
                 <g
                   key={p.id}
@@ -257,7 +440,7 @@ export function CityMap() {
                   className="cm-marker cursor-pointer"
                   role="button"
                   tabIndex={0}
-                  aria-label={`${p.id} · ${p.name}`}
+                  aria-label={`${p.id} · ${p.name}${p.draft ? " · черновик автора" : ""}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     select(p);
@@ -273,16 +456,22 @@ export function CityMap() {
                   <circle r="20" fill="transparent" />
                   {/* видимый фокус с клавиатуры (a11y): подсвечивается по .cm-marker:focus-visible */}
                   <circle className="cm-focus" r="17" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" aria-hidden />
+                  {/* внешнее кольцо: у черновика пунктир — «заполнит автор» */}
                   <circle
-                    r={isActive ? 13 : 10}
+                    r={isActive ? 14 : 11}
                     fill="none"
                     stroke={col}
                     strokeWidth="1.5"
-                    strokeDasharray={p.category === "hidden" ? "3 3" : undefined}
+                    strokeDasharray={p.draft ? "3 4" : p.category === "hidden" ? "3 3" : undefined}
                     opacity={isActive ? 0.95 : 0.6}
                     filter="url(#cm-glow)"
                   />
-                  <circle r="4" fill={col} filter="url(#cm-glow)" />
+                  {/* внутренняя форма категории (у рынка — точка) */}
+                  {p.category === "market" ? (
+                    <circle r="5" fill={col} filter="url(#cm-glow)" />
+                  ) : (
+                    <polygon points={shape} fill={col} opacity={isActive ? 1 : 0.85} filter="url(#cm-glow)" />
+                  )}
                   <text
                     x={l.dx}
                     y={l.dy}
@@ -291,6 +480,7 @@ export function CityMap() {
                     fontSize="11"
                     letterSpacing="1.5"
                     fill={isActive ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.62)"}
+                    fontStyle={p.draft ? "italic" : undefined}
                   >
                     {p.name}
                   </text>
@@ -321,6 +511,11 @@ export function CityMap() {
               <h3 className="font-display mt-3 text-xl uppercase leading-snug tracking-wide text-white/95">
                 {active.name}
               </h3>
+              {active.draft && (
+                <p className="font-mono-cyber mt-2 inline-block border border-[var(--neon-amber)]/40 bg-[var(--neon-amber)]/10 px-2 py-1 text-[9px] uppercase tracking-[0.25em] text-[var(--neon-amber)]">
+                  черновик автора · заготовка — заполняется в src/content/map.ts
+                </p>
+              )}
               <p className="font-cyber mt-4 text-sm leading-relaxed text-white/70">{active.text}</p>
               {(active.href || activeGl) && (
                 <div className="mt-6 flex flex-col items-start gap-2.5">
@@ -349,15 +544,19 @@ export function CityMap() {
                 {"//"} реестр объекта пуст
               </p>
               <p className="font-cyber mt-4 text-sm leading-relaxed text-white/55">
-                Выберите точку на схеме — досье объекта откроется здесь. Слои переключаются чипами над картой; «Скрытое» — то, чего нет в официальных сводках.
+                Выберите точку на схеме — досье объекта откроется здесь. Слои и районы переключаются чипами над картой; пунктирные точки и курсивные подписи — черновики, которые автор заполняет сам.
               </p>
             </div>
           )}
         </div>
 
-        {/* легенда ярусов */}
+        {/* легенда */}
         <div className="font-mono-cyber mt-6 space-y-2 border border-white/10 bg-white/[0.02] p-5 text-[10px] uppercase leading-relaxed tracking-[0.2em] text-white/40">
           <p className="text-white/55">Условности схемы:</p>
+          <p>{"//"} ромб — корпорации · квадрат — город · круг — рынок</p>
+          <p>{"//"} треугольник — сопротивление · стрелка — транспорт</p>
+          <p>{"//"} шестиугольник — скрытое · пунктир кольца — черновик</p>
+          <p>{"//"} фиолетовые полигоны — районы (слой «Районы»)</p>
           <p>{"//"} пунктирный купол — силовые поля «Купола»</p>
           <p>{"//"} голубая сетка — связи Нейросетки</p>
           <p>{"//"} амбер-эллипс — маршрут патрулей дронов</p>

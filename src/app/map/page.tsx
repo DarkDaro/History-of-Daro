@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CrossLinks, PageHero, SceneBanner } from "@/components/blocks";
 import { CityMap } from "@/components/city-map";
-import { MAP_POINTS, VISUALS } from "@/lib/content";
+import { MAP_CATEGORIES, MAP_DISTRICTS, MAP_POINTS, VISUALS } from "@/lib/content";
 
 export const metadata: Metadata = {
   openGraph: {
@@ -21,7 +21,7 @@ export default function MapPage() {
         kicker="Реконструкция сопротивления · схема 2147"
         title="Карта Хи-Мигаты"
         glitch
-        lead={`Город-завод под куполами: ярусы, штабы семи корпораций, доки без гражданского кода — и то, чего нет в сводках «Спектра». Схема собрана из опубликованных свидетельств: ${MAP_POINTS.length} объектов, ${5} слоёв, координаты приблизительные.`}
+        lead={`Город-завод под куполами: ярусы, районы и штабы семи корпораций, доки без гражданского кода — и то, чего нет в сводках «Спектра». Схема собрана из опубликованных свидетельств и черновиков сопротивления: ${MAP_POINTS.length} объектов, ${MAP_DISTRICTS.length} районов, ${MAP_CATEGORIES.length + 1} слоёв; координаты приблизительные, часть точек — черновики, которые автор заполняет сам.`}
         accent="cyan"
         breadcrumb={[{ href: "/map", label: "Карта" }]}
       />

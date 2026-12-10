@@ -1510,3 +1510,12 @@ setTimeout (троттлинг скрытых вкладок браузером)
 артефактов нет. BACKLOG план Е соответствует решению автора.
 
 Проверено: tsc 0, lint 0, audit-regress.sh ALL PASSED, скриншот-приёмка.
+
+## Сессия 46 — 2026-12-12: TOC со scroll-spy (п. 50)
+
+Первый пункт плана Д. `src/components/excerpt-toc.tsx` + врезка в
+excerpt-reader: оглавление разделов над текстом фрагмента, scroll-spy
+подсветка активного, smooth-переход по клику. Секций < 2 — не рисуется;
+full/lite одинаково. BACKLOG п. 50 закрыт.
+
+Проверено: tsc 0, lint 0, build:static OK, smoke 32/32.

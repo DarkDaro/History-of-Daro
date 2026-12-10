@@ -1397,3 +1397,17 @@ daro:studio:canon через общий studio-store; vault и src/content —
 Проверено: tsc 0, lint 0, build:static OK, smoke 32/32; пуш origin/main
 d4a792f; коммиты сессии: 7ca129c (шапка v2, push), f70d3b9, d07943c,
 3893d42, 6d28a88, ca21921, d4a792f.
+
+## Сессия 42 — 2026-12-10: аудит сайта (тесты → страницы → техстек → общий вид)
+
+Прогон: unit 19/19, check-content OK (studio вне sitemap — намеренно),
+audit-links 1059 ссылок / 0 битых, build+smoke 32/32, verify-audio ALL
+PASSED; CI: checks + audio-verify на push/PR. Визуально: главная
+desktop/mobile + /books — шапка с41 цельная, мобильный ряд плотный, но
+ок. Отчёт: AUDIT-SITE-2026-12-10.md — находки К1–К9 (реквизиты-заглушки
+support.ts, «Файлы-codeкс», масштаб цикла, обои 27/36, api-заглушка),
+консистентность (дубли текстов, ACCENT-карты в 8+ файлов, OG-хвосты,
+/sounds-офан), техстек (dead-deps ~25, prisma-слой, tailwind.config
+мёртв, ui/* 41 из 44 мёртвы, playwright не запинен, CI-хвосты С1–С4).
+План улучшений: A (фальшь/опечатки) → B (консистентность/навигация) →
+C (чистка/CI), 20 пунктов, гейт на каждый — в файле аудита.

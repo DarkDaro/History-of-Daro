@@ -399,6 +399,15 @@ export function CyberAmbientButton() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // с42 (п. 18 аудита): подсказка не висит вечно — через 7 с сама
+  // уходит и помечается «done» (показывается один раз на посетителя;
+  // клик по кнопке «Эфира» или первый жест закрывают её раньше).
+  useEffect(() => {
+    if (!hint || menuHidden) return;
+    const t = window.setTimeout(dismissHint, 7000);
+    return () => window.clearTimeout(t);
+  }, [hint, menuHidden]);
+
   // с41: шапка сообщает об открытом мобильном меню (daro:nav-menu) —
   // подсказка не висит поверх пунктов меню; слушатель только в
   // эффекте (SSR-правило), без localStorage — состояние локальное

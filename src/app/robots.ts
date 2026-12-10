@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
+        // /studio — личный терминал автора: noindex-метой + здесь.
+        disallow: "/studio",
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -114,7 +114,7 @@ export default function CharactersPage() {
       <section className="relative border-t border-white/10 py-20 sm:py-24">
         <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading kicker="Файлы-codeкс" title="Соперники и соратники" num="01" accent="magenta" />
+          <SectionHeading kicker="Файлы-кодекс" title="Соперники и соратники" num="01" accent="magenta" />
           <Reveal className="mb-10">
             <p className="font-cyber mx-auto max-w-2xl text-sm leading-relaxed text-white/60">
               Каждая карточка — вкладка личного дела. Нажмите, чтобы открыть

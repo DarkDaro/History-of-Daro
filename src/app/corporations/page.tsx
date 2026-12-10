@@ -96,7 +96,7 @@ export default function CorporationsPage() {
         <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            kicker="Файлы-codeкс"
+            kicker="Файлы-кодекс"
             title="Семь корпораций"
             num="01"
             accent="magenta"

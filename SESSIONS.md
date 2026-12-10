@@ -1427,3 +1427,22 @@ eslint 0, unit OK, build OK, smoke 32/32. Коммиты b15593e…8704d21.
 клинок» выровнены с каноном; B-9 (часть) — OG/twitter у chronicleMeta
 (фолбэк og-chronicles.png); Т3 — playwright ^1.65.2 в devDeps. Гейт:
 tsc 0, eslint 0, unit OK, build OK, smoke 32/32. Коммиты 5687351…a1b16d5.
+
+Продолжение сессии 42 (четвёртая волна, план под правило «не удалять»
++ хвост очереди): мета — AUDIT-SITE переведён на политику автора
+(Т1/Т2/Т4/Т5/Т6/Т8 и п. 13–15 — «отключить/закомментировать/в
+archive», п. 1 — оставлен по решению автора; dd6be63). п. 10 — robots
+Disallow с basePath (на Pages project-сайта пути от корня хоста,
+было недействующим /studio; 3103b0f). п. 11 — боевые SITE_URL/
+basePath по умолчанию в build-static.mjs + env в tests.yml (localhost
+в out/ больше не встречается; 7362fae). п. 15 — 34 одноразовых
+скрипта и 2 старых аудита-md перемещены git mv в archive/2026-12-10
+(ничего не удалено, README архива описывает возврат; ce3329a). п. 18
+— подсказка «Эфира» автоскрытие через 7 с (пауза при открытом
+мобильном меню; b5aceb0). п. 16 — composite action setup-build,
+артефакт out/ вместо повторной сборки в audio-verify, deploy через
+workflow_run Tests (гейт зелёных тестов, чекаут по head_sha),
+wait-loop вместо sleep 3 (603a036). Гейт: tsc 0, lint 0, unit OK,
+build OK, smoke 32/32, yaml 3/3. Осталось: п. 9 (свои og-*.png —
+генерация когда даст автор), п. 17 (tsconfig strict — отдельным
+коммитом), п. 19–20 (опции), К1–К3 (реквизиты — автор).

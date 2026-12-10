@@ -11,7 +11,7 @@ import type { NextConfig } from "next";
  *    Включается через STATIC_EXPORT=1 (скрипт scripts/build-static.mjs).
  *
  * NEXT_PUBLIC_BASE_PATH — префикс пути для GitHub Pages project-сайтов
- * (например /istoriya-daro). Для домена пользователя должен быть пустым.
+ * (например /History-of-Daro). Для домена пользователя должен быть пустым.
  */
 
 const isStaticExport =

@@ -96,7 +96,7 @@
 | Т8 | Прочее: examples/websocket (0 импортов, в exclude tsconfig), tests/*.sh (про песочницу, не сайт), tools/docx-report, daro-rules-kit.zip (дубль rules-kit/), components.json, bun-types | в archive/ (перемещение, не удаление — всегда можно вернуть) |
 | Т9 | `framer-motion` ^12 — живой (9 компонентов), пакет переименован в `motion` | миграция отдельной задачей, не срочно |
 | Т10 | tsconfig: `noImplicitAny: false` (дыра в strict), мёртвые exclude (`skills`, `_archive`), target ES2017 | почистить |
-| Т11 | Мелочи: комментарий next.config «/istoriya-daro» vs реальный `/History-of-Daro`; `start` скрипт ссылается на standalone (не для Pages) | поправить |
+| Т11 | Мелочи: комментарий next.config «/istoriya-daro» vs реальный `/History-of-Daro`; `start` скрипт ссылается на standalone (не для Pages) | ✅ готово (с44): комментарий исправлен; `start` оставлен — он корректен для режима 1 (standalone/VPS-Vercel, см. шапку next.config.ts), для Pages используется build:static + Pages-деплой |
 | Т12 | Корневые md: CI-CD-AUDIT-REPORT.md и AUDIT-History-of-Daro.md — одноразовые отчёты, выводы применены | в archive/ |
 | Т13 | НЕ ТРОГАТЬ: fuse.js, vaul, framer-motion, rules-kit/ (гейт AGENTS.md), vault/ + build-vault.py + dump-vault.mjs (связка), public/releases (решение автора) | — |
 

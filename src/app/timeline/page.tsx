@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CrossLinks, PageHero, SectionHeading } from "@/components/blocks";
 import { TimelineView } from "@/components/timeline-view";
 import { CalendarView } from "@/components/calendar-view";
-import { TIMELINE, CALENDAR_EVENTS, CALENDAR_NOTE } from "@/lib/content";
+import { TIMELINE, TIMELINE_YEARS_NOTE, CALENDAR_EVENTS, CALENDAR_NOTE } from "@/lib/content";
 
 export const metadata: Metadata = {
   openGraph: {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
   title: "Таймлайн 2147",
   description:
-    "Хронология и календарь событий цикла «История Даро»: от города-завода и Перелома — через «Красный сдвиг» и «Стеклянные небеса» к засекреченному финалу «Пепла и неона». Собрано из реестров, сводок и перехватов Хи-Мигаты.",
+    "Хронология и календарь событий цикла «История Даро»: предыстория за десять и за три года до старта — через «Красный сдвиг» и «Стеклянные небеса» к засекреченному финалу «Пепла и неона». Шкала трёх книжных лет, даты-заглушки помечены. Собрано из реестров, сводок и перехватов Хи-Мигаты.",
   alternates: { canonical: "/timeline" },
 };
 
@@ -19,10 +19,10 @@ export default function TimelinePage() {
   return (
     <main className="min-h-screen bg-[#05050a] text-white">
       <PageHero
-        kicker="Хронология цикла · 2147 год"
+        kicker="Хронология цикла · шкала трёх книжных лет"
         title="Таймлайн 2147"
         glitch
-        lead="События не ждут героя: пока Даро идёт по коридору, корпорации перекраивают патрули, Немезида ищет правду о себе, а город меняет вывески. Хронология собрана из того, что сопротивлению удалось перехватить: от Перелома — до файла, который ещё засекречен."
+        lead="События не ждут героя: пока Даро идёт по коридору, корпорации перекраивают патрули, Немезида ищет правду о себе, а город меняет вывески. Шкала охватывает три книжных года — плюс предысторию за десять и за три года до старта. Годы-заглушки помечены «≈» — их заменит автор по мере работы над томами."
         accent="cyan"
         breadcrumb={[{ href: "/timeline", label: "Таймлайн" }]}
         rainGlass
@@ -40,6 +40,10 @@ export default function TimelinePage() {
           <div className="mt-10">
             <TimelineView events={TIMELINE} />
           </div>
+          {/* с43: шкала лет — якорь канона + заглушки дат */}
+          <p className="font-mono-cyber mt-10 border border-white/10 bg-white/[0.02] p-5 text-[10px] uppercase leading-relaxed tracking-[0.2em] text-white/45">
+            {TIMELINE_YEARS_NOTE}
+          </p>
         </div>
       </section>
 

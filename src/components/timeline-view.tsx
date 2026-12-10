@@ -122,6 +122,15 @@ export function TimelineView({ events }: { events: TimelineEvent[] }) {
                       {ev.when}
                     </span>
                     <span className="font-mono-cyber flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-white/55">
+                      {/* с43: дата-заглушка — плашка «≈» (автор заменит) */}
+                      {ev.approx && (
+                        <span
+                          title="Дата — заглушка: год приблизительный, заменяется в src/content/timeline.ts"
+                          className="border border-[var(--neon-amber)]/40 bg-[var(--neon-amber)]/10 px-1.5 py-0.5 text-[var(--neon-amber)]"
+                        >
+                          ≈ · заглушка
+                        </span>
+                      )}
                       {ev.era === "t3" && <Lock className="h-3 w-3" aria-hidden />}
                       {ev.id}
                     </span>

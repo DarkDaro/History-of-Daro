@@ -102,6 +102,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
       { href: "/implants", label: "Импланты" },
       { href: "/armory", label: "Вооружение" },
       { href: "/glossary", label: "Глоссарий" },
+      { href: "/sounds", label: "Звуки" },
     ],
   },
   {
@@ -517,6 +518,7 @@ export function SiteFooter() {
               <ul className="font-mono-cyber mt-3 space-y-2 text-[11px] uppercase tracking-[0.2em] text-white/60">
                 <li><Link href="/story" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Суть истории</Link></li>
                 <li><Link href="/glossary" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Глоссарий</Link></li>
+                <li><Link href="/sounds" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Звуки</Link></li>
                 <li><Link href="/author" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Автор</Link></li>
                 <li><Link href="/support" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Поддержать автора</Link></li>
                 <li><Link href="/#subscribe" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Подписка</Link></li>

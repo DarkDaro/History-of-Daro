@@ -1421,3 +1421,9 @@ C (чистка/CI), 20 пунктов, гейт на каждый — в фай
 robots Disallow /studio; 18 мёртвых пакетов в _daro-disabled;
 tailwind.config.ts исключён из tsc (файл оставлен). Гейт: tsc 0,
 eslint 0, unit OK, build OK, smoke 32/32. Коммиты b15593e…8704d21.
+
+Продолжение сессии 42 (третья волна, B-очередь): B-7 — src/lib/accents.ts,
+10 страниц на общем модуле ACCENT_*; B-12 — «Спектра» и «Призрачный
+клинок» выровнены с каноном; B-9 (часть) — OG/twitter у chronicleMeta
+(фолбэк og-chronicles.png); Т3 — playwright ^1.65.2 в devDeps. Гейт:
+tsc 0, eslint 0, unit OK, build OK, smoke 32/32. Коммиты 5687351…a1b16d5.

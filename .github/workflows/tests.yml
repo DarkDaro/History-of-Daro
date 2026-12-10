@@ -44,6 +44,11 @@ jobs:
 
       - name: Static build
         run: npm run build:static
+        # Боевые адреса в sitemap/robots даже в проверочной сборке
+        # (п. 11 аудита); build-static.mjs дублирует их как дефолт.
+        env:
+          NEXT_PUBLIC_BASE_PATH: /History-of-Daro
+          NEXT_PUBLIC_SITE_URL: https://darkdaro.github.io/History-of-Daro
 
       - name: Smoke (32 проверки по out/)
         run: npm run smoke
@@ -65,6 +70,9 @@ jobs:
 
       - name: Static build (сервер приёмки отдаёт out/)
         run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: /History-of-Daro
+          NEXT_PUBLIC_SITE_URL: https://darkdaro.github.io/History-of-Daro
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

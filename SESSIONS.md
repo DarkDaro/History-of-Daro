@@ -1595,3 +1595,21 @@ BACKLOG п. 58 → ✅. Правка только md — коммит сразу
 «авто» принято по умолчанию: локальное время 21:00–07:00, ручной режим
 имеет приоритет (изменяемо по решению автора). План записан в BACKLOG
 п. 59. Сессия 1: этап 1 (визуальный слой) + этап 2 (звуковой пресет).
+
+Сессия 50, этапы 1–2 (ночной пресет) — выполнены:
+- Этап 1: globals.css блок «НОЧНОЙ ПРЕСЕТ» ([data-night="1"]:
+  приглушённые неон-переменные, ослабленные свечения, тусклее
+  cyber-grid, медленнее flicker, глитч 0.4); src/lib/night-mode.ts
+  (resolveNightActive auto 21–07/day/night + NIGHT_BOOT_SCRIPT,
+  ключ daro:night-mode, inline до гидрации в layout.tsx).
+- Этап 2: NIGHT_PRESET в audio-engine (0.6/0.7/0.55/0.5), touch-список
+  daro-vol-touched — ручные настройки не затираются; ambient-audio
+  применяет пресет на буте и на лету по daro:night-change; press-kit —
+  сняты 3 неиспользуемых eslint-disable.
+- Аудио-verify: mixer/sfx/amb-loop ALL PASSED (плейлист-шелл 1255
+  доустановлен).
+- Скрины home day/night: ночной неон приглушён, стиль целостен.
+- Гейты обоих коммитов: tsc 0, lint 0, unit OK, build OK, smoke 34/34.
+Этапы 3–4 — сессия 2: переключатель авто/день/ночь в HUD+мобильном
+меню, unit на resolveNightActive, скрины 4 комбинаций, smoke-селекторы,
+bump SW-кэша.

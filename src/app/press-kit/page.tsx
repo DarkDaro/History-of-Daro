@@ -83,7 +83,6 @@ export default function PressKitPage() {
                   className="block overflow-hidden border border-white/10"
                   aria-label={`Скачать обложку тома «${b.title}»`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={asset(`/covers/book${i + 1}.png`)}
                     alt={`Обложка тома «${b.title}»`}
@@ -114,7 +113,6 @@ export default function PressKitPage() {
               className="flex items-center justify-center border border-white/10 bg-black/40 p-8 transition-colors hover:border-[var(--neon-cyan)]/50"
               aria-label="Скачать логотип SVG"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset("/logo.svg")} alt="Логотип «Истории Даро»" className="h-24" loading="lazy" />
             </a>
             <a
@@ -123,7 +121,6 @@ export default function PressKitPage() {
               className="flex items-center justify-center overflow-hidden border border-white/10 bg-black/40 transition-colors hover:border-[var(--neon-cyan)]/50"
               aria-label="Скачать арт города"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={asset("/covers/hero-city.png")}
                 alt="Арт: Хи-Мигата"

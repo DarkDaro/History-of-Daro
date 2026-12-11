@@ -1613,3 +1613,31 @@ BACKLOG п. 58 → ✅. Правка только md — коммит сразу
 Этапы 3–4 — сессия 2: переключатель авто/день/ночь в HUD+мобильном
 меню, unit на resolveNightActive, скрины 4 комбинаций, smoke-селекторы,
 bump SW-кэша.
+
+## Сессия 51 — 2026-12-12: п. 59 финал — переключатель и регресс
+
+Сессия 2 ночного пресета: этапы 3–4 выполнены, п. 59 закрыт.
+
+- Этап 3 (7dcfb4b): src/components/night-toggle.tsx — три режима по
+  кругу авто→ночь→день→авто; compact-вариант (иконка) в шапке рядом с
+  поиском, полный — в мобильном меню (над «Шум и свет») и в футере
+  (рядом с «Шум и свет»). night-mode.ts дополнен: NIGHT_CHANGE_EVENT
+  (daro:night-change), readNightSnapshotKey — примитивный снимок для
+  useSyncExternalStore (объектный снимок ломал Object.is → React #185,
+  гидрация падала, кнопки мертвы — найдено клик-тестом в браузере),
+  subscribeNight (событие + storage соседних вкладок),
+  commitNightPreference (атрибут ДО события — Эфир читает html).
+  Смена без перезагрузки; работает в lite-режиме (только CSS-переменные).
+- Этап 4 (5b3d12f): unit-секция 6 — границы авто (21/23/0/6/20/7),
+  приоритет ручного, boot-скрипт синхронен resolveNightActive,
+  ambient-audio слушает daro:night-change, NightToggle ×3 в шапке;
+  smoke: data-toggle="night" на каждой странице (34/34);
+  SW bump daro-v1→daro-v2 (activate чистит старые кэши).
+- Браузерная проверка: клик-цикл авто→ночь→день→авто, localStorage
+  daro:night-mode, скрины desktop день/ночь (неон приглушён, луна в
+  шапке светится) и мобильное меню («Ночь: night» подсвечена).
+- Гейты: tsc 0, lint 0, unit OK, build OK, smoke 34/34.
+- Примечание: песочная сборка требует env вручную
+  (STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/History-of-Daro
+  NEXT_PUBLIC_SITE_URL=...) — без basePath HTML ссылается на /_next
+  и гидрация умирает на 404 чанках; build-static.mjs на CI правилен.

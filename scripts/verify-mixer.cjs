@@ -2,6 +2,7 @@
 // Проверяет: включение «Эфира», ползунки → localStorage → подпись %,
 // сохранение между перезагрузками, тики ползунка без JS-ошибок,
 // темп машинки, закрытие по Esc и клику мимо.
+// с53 (+аудио-план п.6): AudioContext не создаётся до opt-in.
 const { chromium } = require("playwright");
 const BASE = "http://localhost:8901/History-of-Daro";
 require("./lib/acceptance.cjs").ensureServerSync();
@@ -11,11 +12,30 @@ const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fail
 
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  // Счётчик AudioContext до гидрации: любой конструктор аудио учитываем
+  await ctx.addInitScript(() => {
+    window.__audioCtxCount = 0;
+    for (const name of ["AudioContext", "OfflineAudioContext", "webkitAudioContext"]) {
+      const Orig = window[name];
+      if (!Orig) continue;
+      window[name] = function (...args) {
+        window.__audioCtxCount++;
+        return new Orig(...args);
+      };
+      window[name].prototype = Orig.prototype;
+    }
+  });
+  const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
 
   await p.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(2000);
+
+  // 0. с53: до opt-in (жеста пользователя) ни одного AudioContext
+  const before = await p.evaluate(() => window.__audioCtxCount);
+  ok(before === 0, `до включения «Эфира» AudioContext не создаётся (${before})`);
 
   // 1. Эфир выключен по умолчанию: включаем кнопкой (жест)
   const etherBtn = p.locator('button[aria-label*="Эфир OFF"]');
@@ -23,6 +43,9 @@ const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fail
   await etherBtn.click();
   await p.waitForTimeout(600);
   ok(await p.evaluate(() => localStorage.getItem("daro-ether") === "on"), "клик включил Эфир (daro-ether=on)");
+  // 1б. с53: после жеста контекст появляется (ленивая инициализация)
+  const after = await p.evaluate(() => window.__audioCtxCount);
+  ok(after >= 1, `после opt-in AudioContext создан (${after})`);
 
   // 2. Микшер открывается, ползунков 4
   await p.locator('button[aria-label="Открыть микшер громкости «Эфира»"]').click();

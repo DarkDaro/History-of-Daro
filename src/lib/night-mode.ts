@@ -79,13 +79,32 @@ export function readNightSnapshotKey(): string {
 /** Серверный снимок (статика): авто, день — совпадает с boot-скриптом. */
 export const NIGHT_SERVER_SNAPSHOT_KEY = "auto:0";
 
-/** Подписка на смену пресета: событие той же вкладки + storage соседних. */
+/**
+ * Подписка на смену пресета: событие той же вкладки + storage соседних.
+ *
+ * ВАЖНО: перед колбэком перекладываем атрибут на <html> — событие
+ * storage приходит в СОСЕДНИЕ вкладки, где атрибут ещё старый (ставит
+ * его только commitNightPreference в той вкладке, где кликнули).
+ * Без этого кнопка во второй вкладке показывает «ночь», а CSS-пресет
+ * не применён. Идемпотентно: та же вкладка просто перезапишет то же
+ * значение. Эфир (ambient-audio) слушает daro:night-change и читает
+ * атрибут после колбэка — порядок сохранён.
+ */
 export function subscribeNight(onChange: () => void): () => void {
-  window.addEventListener(NIGHT_CHANGE_EVENT, onChange);
-  window.addEventListener("storage", onChange);
+  const handler = () => {
+    const { nightOn } = readNightSnapshot();
+    if (nightOn) {
+      document.documentElement.setAttribute("data-night", "1");
+    } else {
+      document.documentElement.removeAttribute("data-night");
+    }
+    onChange();
+  };
+  window.addEventListener(NIGHT_CHANGE_EVENT, handler);
+  window.addEventListener("storage", handler);
   return () => {
-    window.removeEventListener(NIGHT_CHANGE_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener(NIGHT_CHANGE_EVENT, handler);
+    window.removeEventListener("storage", handler);
   };
 }
 

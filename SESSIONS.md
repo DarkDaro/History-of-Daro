@@ -1660,3 +1660,23 @@ bump SW-кэша.
   boot до первой отрисовки, слушатель daro:night-change у Эфира,
   клик-цикл, синхронизация вкладок в обе стороны; 8 PASS.
   Запуск: node scripts/verify-night-sync.cjs (после build:static).
+
+## Сессия 53 — 2026-12-12: добиты хвосты (команда автора «добивай хвосты»)
+
+1. **п.56 / Т10 tsconfig — закрыт (9b363ef)**: перед включением
+   noImplicitAny проверка tsc --noImplicitAny → 0 ошибок (код уже
+   чист), флаг включён; target ES2017→ES2022; из exclude удалён
+   мёртвый «_archive» (каталога нет); skills/ остался в exclude —
+   там живые *.ts песочницы (поправка к аудиту, где он назван
+   мёртвым). Многосессионный план не понадобился.
+2. **Т7/Т8 — архив хвостов (6ded3ae)**: в archive/2026-12-12/
+   перемещены (не удалены) decompose-home.py, meta-cleanup-c48.py,
+   split-content.mjs, tests/*.sh, daro-rules-kit.zip, components.json,
+   tools/docx-report; README с картой возврата; shot-*/verify-* не
+   тронуты (живая регрессия, п.53); eslint ignores + archive/**.
+3. **Аудио-план п.6, часть 1 (8efcb86)**: verify-mixer — AudioContext
+   не создаётся до opt-in (addInitScript-счётчик: 0 до жеста, ≥1
+   после); 13/13 PASSED. Осталась часть 2: профилирование
+   AudioBufferSourceNode на странице-часе.
+- Гейты всех трёх коммитов: tsc 0, lint 0, unit OK, build OK,
+  smoke 34/34.

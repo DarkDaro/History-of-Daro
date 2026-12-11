@@ -55,6 +55,56 @@ export function writeNightPreference(preference: NightPreference): void {
   }
 }
 
+/** Событие «ночной пресет сменился» — слушают Эфир (ambient-audio, с50). */
+export const NIGHT_CHANGE_EVENT = "daro:night-change";
+
+/** Снимок состояния для useSyncExternalStore: режим + активна ли ночь. */
+export type NightSnapshot = { mode: NightPreference; nightOn: boolean };
+
+export function readNightSnapshot(): NightSnapshot {
+  const mode = readNightPreference();
+  return { mode, nightOn: resolveNightActive(mode, new Date().getHours()) };
+}
+
+/**
+ * Ключ-снимок для useSyncExternalStore. Обязательно ПРИМИТИВ (строка):
+ * объект, созданный на каждый вызов getSnapshot, ломает сравнение
+ * Object.is → бесконечный ререндер (React #185).
+ */
+export function readNightSnapshotKey(): string {
+  const s = readNightSnapshot();
+  return `${s.mode}:${s.nightOn ? "1" : "0"}`;
+}
+
+/** Серверный снимок (статика): авто, день — совпадает с boot-скриптом. */
+export const NIGHT_SERVER_SNAPSHOT_KEY = "auto:0";
+
+/** Подписка на смену пресета: событие той же вкладки + storage соседних. */
+export function subscribeNight(onChange: () => void): () => void {
+  window.addEventListener(NIGHT_CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(NIGHT_CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/**
+ * Записать предпочтение, применить атрибут и разослать событие.
+ * Порядок важен: атрибут ставится ДО события — слушатели (Эфир) читают
+ * document.documentElement, а не аргумент.
+ */
+export function commitNightPreference(preference: NightPreference): NightSnapshot {
+  writeNightPreference(preference);
+  const snap = readNightSnapshot();
+  try {
+    window.dispatchEvent(new CustomEvent(NIGHT_CHANGE_EVENT));
+  } catch {
+    /* noop */
+  }
+  return snap;
+}
+
 /**
  * Inline-скрипт в layout.tsx (рядом с EFFECTS_BOOT_SCRIPT): ставит
  * data-night до первой отрисовки — без вспышки дневного неона.

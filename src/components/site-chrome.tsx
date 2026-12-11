@@ -7,6 +7,7 @@ import { ChevronDown, Images, Menu, Radio, Search, X } from "lucide-react";
 import { CyberAmbientButton } from "@/components/ambient-audio";
 import { SearchPalette } from "@/components/search-palette";
 import { EffectsToggle } from "@/components/effects-toggle";
+import { NightToggle } from "@/components/night-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { sfx } from "@/lib/sfx";
 import { stripBasePath } from "@/lib/utils";
@@ -367,6 +368,8 @@ export function SiteNav() {
               Ctrl K
             </kbd>
           </button>
+          {/* п.59 этап 3: ночной пресет — рядом с поиском (иконка) */}
+          <NightToggle compact />
           <CyberAmbientButton />
           <Link
             href="/#subscribe"
@@ -450,9 +453,10 @@ export function SiteNav() {
               </ul>
             </div>
           ))}
-          {/* «Шум и свет»: тяжёлые эффекты отключаются в один тап (§18) */}
+          {/* «Шум и свет» + ночной пресет: оба в один тап (§18, п.59 этап 3) */}
           <div className="px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
-            <EffectsToggle className="w-full justify-center" />
+            <NightToggle className="w-full justify-center" />
+            <EffectsToggle className="mt-2 w-full justify-center" />
           </div>
           </div>
         </div>
@@ -527,9 +531,10 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        {/* «Шум и свет»: режим эффектов — под колонками ссылок (§18) */}
-        <div className="mt-10 flex justify-center">
+        {/* «Шум и свет» + ночной пресет — под колонками ссылок (§18, п.59) */}
+        <div className="mt-10 flex flex-wrap justify-center gap-2">
           <EffectsToggle />
+          <NightToggle />
         </div>
         <p className="font-mono-cyber mt-10 border-t border-white/5 pt-6 text-center text-[10px] uppercase tracking-[0.3em] text-white/55">
           © 2026 DarkDaro · Вселенная «Истории Даро» — личный авторский проект

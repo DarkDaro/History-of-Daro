@@ -100,17 +100,13 @@
 | Т12 | Корневые md: CI-CD-AUDIT-REPORT.md и AUDIT-History-of-Daro.md — одноразовые отчёты, выводы применены | в archive/ |
 | Т13 | НЕ ТРОГАТЬ: fuse.js, vaul, framer-motion, rules-kit/ (гейт AGENTS.md), vault/ + build-vault.py + dump-vault.mjs (связка), public/releases (решение автора) | — |
 
-## 6. CI-хвосты
+## 6. CI-хвосты — ✅ ЗАКРЫТЫ (проверено в коде, сессия 48, 2026-12-12)
 
-- С1: setup (checkout+setup-node+npm ci) повторён 3 раза, build+smoke
-  — 2 раза → composite action `.github/actions/setup-build`, артефакт
-  `out/` вместо повторной сборки.
-- С2: deploy.yml не ждёт зелёный tests.yml (параллельные триггеры на
-  push) → `workflow_run` или объединение; красные тесты не должны
-  останавливать деплой молча — нужен явный гейт.
-- С3: `npx serve` + `sleep 3` в deploy.yml:104-107 — хрупкий expect →
-  wait-loop по URL.
-- С4: SESSIONS.md раздувается (1399 строк) — ок, но держать в уме.
+- С1 ✅: composite action `.github/actions/setup-build` в tests.yml.
+- С2 ✅: deploy.yml на `workflow_run` + гейт `conclusion == 'success'`,
+  ref на head_sha — красные тесты останавливают деплой явно.
+- С3 ✅: wait-loop по URL вместо sleep 3 (deploy.yml).
+- С4 — SESSIONS.md растёт, ок.
 
 ## 7. План улучшений (очередь, по 1 коммиту)
 

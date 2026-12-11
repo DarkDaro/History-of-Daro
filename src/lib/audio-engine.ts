@@ -146,6 +146,76 @@ export function setVolume(key: VolumeKey, value: number): void {
   applyToLive(key, v);
 }
 
+/* ---------- Ночной пресет «Эфира» (п.59 BACKLOG, с50) ---------- */
+
+/**
+ * Пресет «Ночь в Хи-Мигате»: мягче и тише — «город после полуночи».
+ * Применяется только к ручкам, которые пользователь НЕ двигал вручную
+ * (список touched в localStorage): персональные настройки не затираются.
+ */
+export const NIGHT_PRESET: Record<VolumeKey, number> = {
+  master: 0.6,
+  ambience: 0.7,
+  music: 0.55,
+  ui: 0.5,
+};
+
+const TOUCHED_KEY = "daro-vol-touched";
+const VOL_KEYS: VolumeKey[] = ["master", "ambience", "music", "ui"];
+
+/** Ключи, которые пользователь двигал вручную (клиент). */
+function touchedVolumes(): Set<VolumeKey> {
+  try {
+    const raw = window.localStorage.getItem(TOUCHED_KEY);
+    const arr: unknown = raw === null ? [] : JSON.parse(raw);
+    return new Set(
+      Array.isArray(arr) ? arr.filter((k): k is VolumeKey => VOL_KEYS.includes(k as VolumeKey)) : [],
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function markTouched(key: VolumeKey) {
+  try {
+    const set = touchedVolumes();
+    set.add(key);
+    window.localStorage.setItem(TOUCHED_KEY, JSON.stringify([...set]));
+  } catch {
+    /* приватный режим — не запоминаем */
+  }
+}
+
+/**
+ * Применить ночной пресет: не трогает ручки из touched.
+ * Возвращает итоговые громкости — для синхронизации UI-состояния.
+ */
+export function applyNightPreset(): Record<VolumeKey, number> {
+  const touched = touchedVolumes();
+  const result = {} as Record<VolumeKey, number>;
+  for (const key of VOL_KEYS) {
+    if (!touched.has(key)) setVolume(key, NIGHT_PRESET[key]);
+    result[key] = getVolume(key);
+  }
+  return result;
+}
+
+/** Вернуть дефолты для ручек, не тронутых пользователем (день). */
+export function applyDayPreset(): Record<VolumeKey, number> {
+  const touched = touchedVolumes();
+  const result = {} as Record<VolumeKey, number>;
+  for (const key of VOL_KEYS) {
+    if (!touched.has(key)) setVolume(key, VOL_DEFAULTS[key]);
+    result[key] = getVolume(key);
+  }
+  return result;
+}
+
+/** Отметить ручку как тронутую вручную — вызывать из UI-слайдера. */
+export function markVolumeTouched(key: VolumeKey): void {
+  markTouched(key);
+}
+
 /* ---------- Мьют мастера (сессия 33) ---------- */
 const MUTE_KEY = "daro-mute";
 

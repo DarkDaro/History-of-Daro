@@ -4,10 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import {
+  applyDayPreset,
+  applyNightPreset,
   busInput,
   ensureAudioContext,
   getVolume,
   isMuted,
+  markVolumeTouched,
   masterAnalyser,
   setMuted,
   setVolume,
@@ -559,9 +562,29 @@ export function CyberAmbientButton() {
     };
   }, [mixerOpen]);
 
+  // --- Ночной пресет «Эфира» (п.59, с50): тише и мягче «после полуночи».
+  // На монтировании — если data-night уже стоит (boot-скрипт), пресет
+  // применяется к не тронутым вручную ручкам. Этап 3 добавит переключатель,
+  // который будет дергать событие daro:night-change — пресет применяется
+  // на лету, без перезагрузки.
+  useEffect(() => {
+    const isNight = () =>
+      document.documentElement.getAttribute("data-night") === "1";
+    // Бут-применение без setState: пресет пишется в storage/движок,
+    // openMixer перечитывает значения из storage при каждом открытии.
+    if (isNight()) applyNightPreset();
+    // setState в колбэке события — допустимо (внешняя система -> состояние)
+    const onNightChange = () => {
+      setVols(isNight() ? applyNightPreset() : applyDayPreset());
+    };
+    window.addEventListener("daro:night-change", onNightChange);
+    return () => window.removeEventListener("daro:night-change", onNightChange);
+  }, []);
+
   const changeVol = (key: VolumeKey, raw: string) => {
     const v = Number(raw) / 100;
     setVolume(key, v);
+    markVolumeTouched(key); // п.59: ручка тронута вручную — ночной пресет её не тронет
     setVols((prev) => ({ ...prev, [key]: v }));
     // тик отклика на движение ползунка: type-soft c троттлингом 45 мс —
     // драг не превращается в треск; молчит при выключенном «Эфире»

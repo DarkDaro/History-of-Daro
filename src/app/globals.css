@@ -131,6 +131,47 @@
   --neon-amber: #f9c80e;
 }
 
+/* ============================================================
+   НОЧНОЙ ПРЕСЕТ «Ночь в Хи-Мигате» (п.59 BACKLOG, с50)
+   Включается атрибутом data-night="1" на <html> (inline-скрипт
+   в layout.tsx до гидрации — без мигания). Не вторая тема:
+   тот же HUD-неон, приглушённый — «город после полуночи».
+   Слои Tailwind v4 не тронуты: правки только переменные и
+   точечные переопределения свечений. Выключить — снять атрибут.
+   ============================================================ */
+[data-night="1"] {
+  --neon-cyan: #35c4d4;
+  --neon-magenta: #d13e78;
+  --neon-purple: #9a4fd0;
+  --neon-amber: #d9ad3c;
+}
+[data-night="1"] .neon-cyan {
+  text-shadow: 0 0 4px rgba(53, 196, 212, 0.5), 0 0 16px rgba(53, 196, 212, 0.25);
+}
+[data-night="1"] .neon-magenta {
+  text-shadow: 0 0 4px rgba(209, 62, 120, 0.5), 0 0 16px rgba(209, 62, 120, 0.25);
+}
+[data-night="1"] .neon-border-cyan {
+  border-color: rgba(53, 196, 212, 0.35);
+  box-shadow: 0 0 8px rgba(53, 196, 212, 0.15), inset 0 0 8px rgba(53, 196, 212, 0.05);
+}
+[data-night="1"] .neon-border-magenta {
+  border-color: rgba(209, 62, 120, 0.35);
+  box-shadow: 0 0 8px rgba(209, 62, 120, 0.15), inset 0 0 8px rgba(209, 62, 120, 0.05);
+}
+[data-night="1"] .cyber-grid {
+  background-image:
+    linear-gradient(rgba(53, 196, 212, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53, 196, 212, 0.08) 1px, transparent 1px);
+}
+[data-night="1"] .flicker {
+  animation-duration: 6.5s;
+}
+[data-night="1"] .glitch::before,
+[data-night="1"] .glitch::after {
+  opacity: 0.4;
+}
+
 .font-display {
   font-family: var(--font-display), sans-serif;
 }

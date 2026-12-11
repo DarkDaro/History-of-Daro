@@ -9,6 +9,7 @@ import { ScrollTopButton } from "@/components/scroll-top";
 import { JsonLd } from "@/components/seo";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import { EFFECTS_BOOT_SCRIPT } from "@/lib/effects";
+import { NIGHT_BOOT_SCRIPT } from "@/lib/night-mode";
 import { SwRegister } from "@/components/sw-register";
 
 /* Pages-режим (project-сайт на GitHub Pages): Next не добавляет basePath
@@ -122,6 +123,11 @@ export default function RootLayout({
             отрисовки — без вспышки полного режима на мобильных. Логика —
             src/lib/effects.ts (EFFECTS_BOOT_SCRIPT), ключ daro:effects. */}
         <script dangerouslySetInnerHTML={{ __html: EFFECTS_BOOT_SCRIPT }} />
+
+        {/* Ночной пресет (BACKLOG п. 59): data-night на <html> до первой
+            отрисовки — без вспышки дневного неона. Логика —
+            src/lib/night-mode.ts (NIGHT_BOOT_SCRIPT), ключ daro:night-mode. */}
+        <script dangerouslySetInnerHTML={{ __html: NIGHT_BOOT_SCRIPT }} />
 
         {/* глобальные атмосферные эффекты — на всех страницах */}
         <div className="noise-overlay" aria-hidden />

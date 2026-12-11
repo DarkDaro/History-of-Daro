@@ -60,6 +60,8 @@ for (const route of routesFromSitemap()) {
   const problems = [];
   if (!html.includes(NAV_MARKER)) problems.push("нет шапки");
   if (!html.includes(FOOTER_MARKER)) problems.push("нет футера");
+  // п.59 этап 3: ночной переключатель — в шапке и футере каждой страницы
+  if (!html.includes('data-toggle="night"')) problems.push("нет ночного переключателя");
   const text = visibleText(html);
   if (/\bundefined\b/.test(text)) problems.push("«undefined» в тексте");
   if (/\bNaN\b/.test(text)) problems.push("«NaN» в тексте");

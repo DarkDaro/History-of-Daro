@@ -12,7 +12,7 @@
    • версии кэша по имени; activate чистит чужие кэши;
    • NEVER не перехватываем запросы не-GET (форма подписки и т.п.);
    • при ошибке сети и пустом кэше — отдаём ошибку как обычно. */
-const VERSION = "daro-v1";
+const VERSION = "daro-v2"; // п.59 этап 4: bump — ночной пресет в HTML/JS
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

@@ -91,5 +91,32 @@ const ok = (c, m) => {
   ok(/caches\.delete/.test(sw), "sw чистит кэши прошлых версий");
 }
 
+/* ---------- 6. night-mode: границы авто, boot-скрипт, переключатель (п.59) ---------- */
+{
+  const { resolveNightActive, NIGHT_BOOT_SCRIPT, NIGHT_STORAGE_KEY, NIGHT_CHANGE_EVENT } =
+    await import("../src/lib/night-mode.ts");
+  // авто: ночь 21:00–07:00 (границы включительно/исключительно)
+  ok(resolveNightActive("auto", 21) === true, "auto 21 → ночь");
+  ok(resolveNightActive("auto", 23) === true, "auto 23 → ночь");
+  ok(resolveNightActive("auto", 0) === true, "auto 0 → ночь");
+  ok(resolveNightActive("auto", 6) === true, "auto 6 → ночь");
+  ok(resolveNightActive("auto", 7) === false, "auto 7 → день");
+  ok(resolveNightActive("auto", 20) === false, "auto 20 → день");
+  // ручной выбор сильнее auto
+  ok(resolveNightActive("night", 12) === true, "night 12 → ночь (ручной)");
+  ok(resolveNightActive("day", 23) === false, "day 23 → день (ручной)");
+
+  // boot-скрипт синхронен с resolveNightActive (ключ + границы 21/7)
+  ok(NIGHT_BOOT_SCRIPT.includes(NIGHT_STORAGE_KEY), "boot-скрипт использует ключ daro:night-mode");
+  ok(/h>=21\|\|h<7/.test(NIGHT_BOOT_SCRIPT), "boot-скрипт: границы ночи 21 и 7");
+  // событие для «Эфира» — ambient-audio слушает то же имя
+  const amb = readFileSync(join(ROOT, "src/components/ambient-audio.tsx"), "utf8");
+  ok(amb.includes(NIGHT_CHANGE_EVENT), `ambient-audio слушает ${NIGHT_CHANGE_EVENT}`);
+  ok(amb.includes("applyNightPreset") && amb.includes("applyDayPreset"), "Эфир применяет ночной/дневной пресет");
+  // переключатель подключён в шапке и футере
+  const chrome = readFileSync(join(ROOT, "src/components/site-chrome.tsx"), "utf8");
+  ok((chrome.match(/<NightToggle/g) || []).length >= 3, "NightToggle: шапка + мобильное меню + футер");
+}
+
 console.log(fails === 0 ? "\nUNIT OK" : `\nUNIT FAIL — провалено: ${fails}`);
 process.exit(fails === 0 ? 0 : 1);

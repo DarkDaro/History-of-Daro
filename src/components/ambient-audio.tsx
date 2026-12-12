@@ -638,7 +638,7 @@ export function CyberAmbientButton() {
                 ? "«Эфир» включён — оживёт при первом клике на странице"
                 : "Атмосферный звук: ВЫКЛ — включить дарк-эмбиент и звуки интерфейса"
           }
-          className={`group hud-btn hud-btn-cyan inline-flex h-10 items-center gap-2 px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] sm:px-3 ${
+          className={`group hud-btn hud-btn-cyan touch-44 inline-flex h-10 items-center gap-2 px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] sm:px-3 ${
             playing
               ? "neon-border-cyan text-[var(--neon-cyan)]"
               : "border border-white/15 text-white/50 hover:text-white/80"
@@ -683,7 +683,7 @@ export function CyberAmbientButton() {
               ? "Звук заглушён (мьют) — вернуть"
               : "Мьют: заглушить всё, не трогая ползунки"
           }
-          className={`hud-btn hud-btn-cyan inline-flex h-10 w-9 items-center justify-center border border-l-0 font-mono-cyber sm:w-10 ${
+          className={`hud-btn hud-btn-cyan touch-44 inline-flex h-10 w-9 items-center justify-center border border-l-0 font-mono-cyber sm:w-10 ${
             muted
               ? "neon-border-cyan border-l-0 text-[var(--neon-cyan)]"
               : "border-white/15 text-white/50 hover:text-white/80"
@@ -698,7 +698,7 @@ export function CyberAmbientButton() {
           aria-expanded={mixerOpen}
           aria-label="Открыть микшер громкости «Эфира»"
           title="Микшер: общая громкость и баланс слоёв"
-          className={`hud-btn hud-btn-cyan inline-flex h-10 w-9 items-center justify-center border border-l-0 font-mono-cyber sm:w-10 ${
+          className={`hud-btn hud-btn-cyan touch-44 inline-flex h-10 w-9 items-center justify-center border border-l-0 font-mono-cyber sm:w-10 ${
             mixerOpen
               ? "neon-border-cyan border-l-0 text-[var(--neon-cyan)]"
               : "border-white/15 text-white/50 hover:text-white/80"
@@ -724,7 +724,7 @@ export function CyberAmbientButton() {
             type="button"
             onClick={dismissHint}
             aria-label="Скрыть подсказку"
-            className="mt-0.5 text-white/40 transition-colors hover:text-white/80"
+            className="touch-44-xl relative mt-0.5 shrink-0 text-white/40 transition-colors hover:text-white/80"
           >
             <X className="h-3 w-3" aria-hidden />
           </button>

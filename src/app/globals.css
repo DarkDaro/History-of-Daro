@@ -1338,6 +1338,23 @@ html[data-effects="full"] .group:hover .glitch-title {
 .hud-btn:active {
   transform: translateY(1px);
 }
+
+/* --- Аудит 2026-12-12, P2: тач-цели иконок шапки ≥ 44px (WCAG 2.5.5)
+       без сдвига макета — прозрачный хитбокс-псевдоэлемент за габаритами
+       кнопки (у 34×40 кнопок поиска/ночи зона клика 34+12 × 40+8).
+       НЕ вешать на кнопки с hud-bracket: их ::after уже занят скобками. --- */
+.touch-44::after {
+  content: "";
+  position: absolute;
+  inset: -4px -6px;
+}
+
+/* Для мини-кнопок (крестик подсказки 12×12): хитбокс до 44×44. */
+.touch-44-xl::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+}
 .hud-btn-cyan:active {
   background-color: rgba(0, 240, 255, 0.14);
   border-color: rgba(0, 240, 255, 0.6);

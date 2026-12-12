@@ -150,6 +150,12 @@ const ok = (c, m) => {
     /key !== null && !key\.startsWith\("daro:studio"\)/.test(studio),
     "studio-store: storage-фильтр по префиксу daro:studio",
   );
+  // серверный снимок эффектов — консервативный lite (аудит P2)
+  const effSrc = readFileSync(join(ROOT, "src/lib/use-effects-mode.ts"), "utf8");
+  ok(
+    /\(\) => "lite" as EffectsMode/.test(effSrc),
+    "use-effects-mode: серверный снапшот lite (без JS-вспышки на мобиле)",
+  );
 }
 
 console.log(fails === 0 ? "\nUNIT OK" : `\nUNIT FAIL — провалено: ${fails}`);

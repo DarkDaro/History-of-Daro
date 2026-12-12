@@ -366,7 +366,7 @@ export function SiteNav() {
             }}
             aria-label="Поиск по сайту · Ctrl+K"
             title="Поиск · Ctrl+K"
-            className="hud-btn hud-btn-purple btn-scan group flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-purple)]/50 hover:text-[var(--neon-purple)] sm:px-3"
+            className="hud-btn hud-btn-purple btn-scan touch-44 group flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 font-mono-cyber text-[10px] uppercase tracking-[0.2em] text-white/60 hover:border-[var(--neon-purple)]/50 hover:text-[var(--neon-purple)] sm:px-3"
           >
             <Search className="h-4 w-4" aria-hidden />
             <kbd className="hidden border border-white/15 px-1.5 py-0.5 text-[9px] tracking-[0.15em] text-white/40 group-hover:text-white/60 2xl:inline">
@@ -391,7 +391,7 @@ export function SiteNav() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
-            className="hud-btn hud-btn-magenta hud-bracket btn-scan neon-border-magenta inline-flex h-10 w-10 items-center justify-center text-[var(--neon-magenta)] [--hud-color:var(--neon-magenta)] sm:h-11 sm:w-11 lg:hidden"
+            className="hud-btn hud-btn-magenta hud-bracket btn-scan neon-border-magenta inline-flex h-[46px] w-[46px] m-[-3px] items-center justify-center text-[var(--neon-magenta)] [--hud-color:var(--neon-magenta)] sm:h-11 sm:w-11 sm:m-0 lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>

@@ -156,6 +156,18 @@ const ok = (c, m) => {
     /\(\) => "lite" as EffectsMode/.test(effSrc),
     "use-effects-mode: серверный снапшот lite (без JS-вспышки на мобиле)",
   );
+  // тач-цели шапки ≥ 44px без сдвига макета (аудит P2)
+  const css = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
+  ok(/\.touch-44::after/.test(css) && /inset: -4px -6px/.test(css), "globals.css: утилита touch-44 (хитбокс-псевдоэлемент)");
+  const amb = readFileSync(join(ROOT, "src/components/ambient-audio.tsx"), "utf8");
+  ok((amb.match(/touch-44/g) || []).length >= 3, "шапка: Эфир/мьют/микшер с touch-44");
+  const toggleSrc = readFileSync(join(ROOT, "src/components/night-toggle.tsx"), "utf8");
+  ok(/touch-44/.test(toggleSrc), "night-toggle: touch-44");
+  const chrome = readFileSync(join(ROOT, "src/components/site-chrome.tsx"), "utf8");
+  ok(
+    /h-\[46px\] w-\[46px\] m-\[-3px\]/.test(chrome) && /touch-44/.test(chrome),
+    "шапка: меню 46px с компенсацией отступа, поиск с touch-44",
+  );
 }
 
 console.log(fails === 0 ? "\nUNIT OK" : `\nUNIT FAIL — провалено: ${fails}`);

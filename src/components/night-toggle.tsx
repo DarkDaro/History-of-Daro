@@ -82,7 +82,7 @@ export function NightToggle({
         onClick={cycle}
         aria-label={`Ночной пресет: ${stateText}. Переключить на «${LABEL[NEXT_MODE[mode]]}»`}
         title="Ночной пресет · авто (21:00–07:00) / ночь / день"
-        className={`night-toggle hud-btn hud-btn-purple btn-scan group inline-flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 text-white/60 hover:border-[var(--neon-cyan)]/50 sm:px-3 ${className}`}
+        className={`night-toggle hud-btn hud-btn-purple btn-scan touch-44 group inline-flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2 text-white/60 hover:border-[var(--neon-cyan)]/50 sm:px-3 ${className}`}
       >
         <MoonStar
           aria-hidden

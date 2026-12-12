@@ -93,7 +93,7 @@ const ok = (c, m) => {
 
 /* ---------- 6. night-mode: границы авто, boot-скрипт, переключатель (п.59) ---------- */
 {
-  const { resolveNightActive, NIGHT_BOOT_SCRIPT, NIGHT_STORAGE_KEY, NIGHT_CHANGE_EVENT } =
+  const { resolveNightActive, msToNextNightBoundary, NIGHT_BOOT_SCRIPT, NIGHT_STORAGE_KEY, NIGHT_CHANGE_EVENT } =
     await import("../src/lib/night-mode.ts");
   // авто: ночь 21:00–07:00 (границы включительно/исключительно)
   ok(resolveNightActive("auto", 21) === true, "auto 21 → ночь");
@@ -116,6 +116,19 @@ const ok = (c, m) => {
   // переключатель подключён в шапке и футере
   const chrome = readFileSync(join(ROOT, "src/components/site-chrome.tsx"), "utf8");
   ok((chrome.match(/<NightToggle/g) || []).length >= 3, "NightToggle: шапка + мобильное меню + футер");
+
+  // авто-ночь у открытой страницы: таймер до границы 07:00/21:00
+  const night = readFileSync(join(ROOT, "src/lib/night-mode.ts"), "utf8");
+  const H = 60 * 60 * 1000;
+  ok(msToNextNightBoundary(new Date(2026, 5, 15, 20, 0, 0)) === H, "граница: 20:00 → 1ч до 21:00");
+  ok(msToNextNightBoundary(new Date(2026, 5, 15, 21, 0, 0)) === 10 * H, "граница: 21:00 → 10ч до 07:00");
+  ok(msToNextNightBoundary(new Date(2026, 5, 15, 7, 0, 0)) === 14 * H, "граница: 07:00 → 14ч до 21:00");
+  ok(msToNextNightBoundary(new Date(2026, 5, 15, 6, 59, 0)) === 60 * 1000, "граница: 06:59 → 1м до 07:00");
+  ok(msToNextNightBoundary(new Date(2026, 5, 15, 23, 30, 0)) === 7.5 * H, "граница: 23:30 → 7.5ч до 07:00");
+  ok(
+    /msToNextNightBoundary\(new Date\(\)\)/.test(night) && /clearTimeout/.test(night),
+    "subscribeNight: таймер границы запланирован и снимается при отписке",
+  );
 }
 
 /* ---------- 7. storage-слушатели фильтруют event.key (аудит 2026-12-12, P2) ---------- */

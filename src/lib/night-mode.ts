@@ -29,6 +29,26 @@ export function resolveNightActive(
   return hour >= NIGHT_START_HOUR || hour < NIGHT_END_HOUR;
 }
 
+/**
+ * Миллисекунды до ближайшей границы авто-ночи (07:00 или 21:00).
+ * Чистая функция (unit-тесты). Вызывающий таймер добавляет небольшой
+ * запас, чтобы после срабатывания getHours() уже показывал новый час.
+ */
+export function msToNextNightBoundary(now: Date): number {
+  const next = new Date(now.getTime());
+  next.setMinutes(0, 0, 0);
+  const h = next.getHours();
+  next.setHours(
+    h < NIGHT_END_HOUR
+      ? NIGHT_END_HOUR
+      : h < NIGHT_START_HOUR
+        ? NIGHT_START_HOUR
+        : NIGHT_END_HOUR,
+  );
+  if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
+  return next.getTime() - now.getTime();
+}
+
 /** Чтение предпочтения из localStorage (клиент). */
 export function readNightPreference(): NightPreference {
   try {
@@ -109,7 +129,29 @@ export function subscribeNight(onChange: () => void): () => void {
   };
   window.addEventListener(NIGHT_CHANGE_EVENT, handler);
   window.addEventListener("storage", handler);
+
+  // Авто-ночь у ОТКРЫТОЙ страницы: таймер до ближайшей границы 07:00/21:00
+  // применяет пресет без перезагрузки и будит «Эфир» событием (аудит
+  // 2026-12-12, P2). Ручные day/night таймер не меняет — handler
+  // пересчитывает снимок, резолютивный режим остаётся выбранным.
+  // Несколько подписчиков (шапка/меню/футер) — несколько таймеров,
+  // обработчики идемпотентны.
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const schedule = () => {
+    timer = setTimeout(() => {
+      handler(new Event(NIGHT_CHANGE_EVENT)); // атрибут + onChange
+      try {
+        window.dispatchEvent(new CustomEvent(NIGHT_CHANGE_EVENT)); // Эфир
+      } catch {
+        /* noop */
+      }
+      schedule(); // страница может жить днями — планируем дальше
+    }, msToNextNightBoundary(new Date()) + 100);
+  };
+  schedule();
+
   return () => {
+    if (timer !== null) clearTimeout(timer);
     window.removeEventListener(NIGHT_CHANGE_EVENT, handler);
     window.removeEventListener("storage", handler);
   };

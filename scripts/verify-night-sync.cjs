@@ -1,10 +1,27 @@
 /* ============================================================
    verify-night-sync.cjs — приёмка ночного пресета (п.59 BACKLOG).
 
-   Рождён как «временный» скрипт сессии 52 по просьбе автора оставлен
-   в репо для изучения и повторных прогонов. Проверяет:
+   Порождён сессией 52, сделан портируемым по аудиту 2026-12-12
+   (P1: хардкод /home/z/... и python3; ложный красный ночью).
+
+   Портативность:
+   • playwright — из зависимостей репо (как в verify-mixer и CI);
+   • out/ — относительно корня репо; serve-корень и скриншоты —
+     через os.tmpdir() и env NIGHT_SYNC_SHOTS;
+   • сервер — python3, при сбое повтор на python (Windows-заглушка);
+   • симлинк при запрёте заменяется копией out/.
+
+   Независимость от времени суток: страница пинает часы на 12:00
+   (page.clock.setFixedTime — фейкается только Date), поэтому auto
+   всегда означает «день». Если clock в браузере нет — ожидание для
+   auto вычисляется из реального часа по тем же границам, что и
+   resolveNightActive (21:00–07:00).
+
+   Проверки:
    1) boot-скрипт: localStorage daro:night-mode="night" → data-night
-      на <html> до первого кадра (без вспышки дневного неона);
+      на <html> до первого кадра (без вспышки дневного неона) и
+      CSS-блок ночи реально перекрашивает неон (computed style
+      --neon-cyan: #00f0ff → #35c4d4; слепое пятно F аудита);
    2) переключатель: клик-цикл авто→ночь→день→авто на одной странице
       (data-night на <html>, data-mode кнопки, localStorage);
    3) синхронизация вкладок: клик в первой вкладке — вторая БЕЗ
@@ -15,15 +32,23 @@
       addEventListener до гидрации).
 
    Запуск: node scripts/verify-night-sync.cjs (после build:static).
-   Сервит out/ на 127.0.0.1:4195, скриншоты — /tmp/render/night-*.png.
+   Сервит out/ на 127.0.0.1:4195, скриншоты — $NIGHT_SYNC_SHOTS/night-*.png.
    Выход: код 0, если все проверки PASS.
    ============================================================ */
-const { chromium } = require("/home/z/.npm-global/lib/node_modules/playwright/index.js");
+const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const http = require("http");
+const os = require("os");
+const path = require("path");
+const fs = require("fs");
 
 const PORT = 4195;
 const BASE = `http://127.0.0.1:${PORT}/History-of-Daro/`;
+const OUT_DIR = path.join(__dirname, "..", "out");
+const SHOTS_DIR = process.env.NIGHT_SYNC_SHOTS || path.join(os.tmpdir(), "render");
+
+// Границы авто-ночи — синхронно с resolveNightActive (night-mode.ts).
+const isNightHour = (h) => h >= 21 || h < 7;
 
 let fails = 0;
 const ok = (c, m) => {
@@ -45,23 +70,52 @@ function waitForServer(url, tries = 60) {
   });
 }
 
-(async () => {
+function startServer(bin) {
   // out/ сервится с basePath: отдаём родительский каталог, где
-  // /tmp/night-sync-serve/History-of-Daro — симлинк на out/
-  // (как в ручных проверках с51–с52; иначе /History-of-Daro/ = 404).
-  const { mkdirSync, symlinkSync, existsSync } = require("fs");
-  const serveRoot = "/tmp/night-sync-serve";
-  mkdirSync(serveRoot, { recursive: true });
-  if (!existsSync(`${serveRoot}/History-of-Daro`)) {
-    symlinkSync("/home/z/my-project/out", `${serveRoot}/History-of-Daro`);
+  // <serveRoot>/History-of-Daro — симлинк на out/ (иначе /History-of-Daro/ = 404).
+  const serveRoot = path.join(os.tmpdir(), "night-sync-serve");
+  fs.mkdirSync(serveRoot, { recursive: true });
+  const link = path.join(serveRoot, "History-of-Daro");
+  if (!fs.existsSync(link)) {
+    try {
+      fs.symlinkSync(OUT_DIR, link);
+    } catch {
+      fs.cpSync(OUT_DIR, link, { recursive: true }); // Windows без прав на симлинки
+    }
   }
-  const server = spawn("python3", ["-m", "http.server", String(PORT)], {
-    cwd: serveRoot,
-    stdio: "ignore",
-  });
+  return spawn(bin, ["-m", "http.server", String(PORT)], { cwd: serveRoot, stdio: "ignore" });
+}
+
+/** Пин часов страницы на 12:00 (auto = день всегда). */
+async function pinDay(page) {
   try {
-    await waitForServer(`${BASE}sitemap.xml`);
+    if (page.clock && typeof page.clock.setFixedTime === "function") {
+      await page.clock.setFixedTime(new Date(2026, 5, 15, 12, 0, 0));
+      return true;
+    }
+  } catch {
+    /* старый playwright — ожидания считаем от реального часа */
+  }
+  return false;
+}
+
+(async () => {
+  let server = startServer(process.platform === "win32" ? "python" : "python3");
+  try {
+    try {
+      await waitForServer(`${BASE}sitemap.xml`, 40);
+    } catch {
+      server.kill();
+      server = startServer("python"); // WindowsStore-заглушка python3
+      await waitForServer(`${BASE}sitemap.xml`, 40);
+    }
+    fs.mkdirSync(SHOTS_DIR, { recursive: true });
     const browser = await chromium.launch();
+
+    // Ожидание для auto: пин часов даёт «день»; без пина — реальный час.
+    let pinnedAnywhere = false;
+    let autoNightFallback = isNightHour(new Date().getHours());
+    const autoExpectsNight = () => (pinnedAnywhere ? false : autoNightFallback);
 
     /* --- 1. boot: предустановленная ночь применяется до гидрации --- */
     {
@@ -70,11 +124,17 @@ function waitForServer(url, tries = 60) {
         try { window.localStorage.setItem("daro:night-mode", "night"); } catch {}
       });
       const page = await ctx.newPage();
+      await pinDay(page);
       await page.goto(`${BASE}?verify=boot`);
       ok(
         await page.evaluate(() => document.documentElement.getAttribute("data-night") === "1"),
         "boot: data-night=1 стоит до первой отрисовки (localStorage=night)",
       );
+      // Слепое пятно F аудита: CSS-блок ночи реально применён (computed style).
+      const cyan = await page.evaluate(
+        () => getComputedStyle(document.documentElement).getPropertyValue("--neon-cyan").trim(),
+      );
+      ok(cyan.toLowerCase() === "#35c4d4", `boot: CSS ночи перекрасил --neon-cyan (${cyan} вместо #00f0ff)`);
       await ctx.close();
     }
 
@@ -91,12 +151,18 @@ function waitForServer(url, tries = 60) {
         };
       });
       const p1 = await ctx.newPage();
+      pinnedAnywhere = await pinDay(p1);
       await p1.goto(`${BASE}?verify=a`);
       await p1.waitForFunction(() => !!document.querySelector('[data-toggle="night"]'));
       const p2 = await ctx.newPage();
+      await pinDay(p2);
       await p2.goto(`${BASE}?verify=b`);
       await p2.waitForFunction(() => !!document.querySelector('[data-toggle="night"]'));
       await p2.waitForTimeout(700); // гидрация эффектов (слушатель Эфира)
+
+      // старт в auto: атрибут соответствует ожиданию времени (пин → день)
+      const startHtml = await p1.evaluate(() => document.documentElement.hasAttribute("data-night"));
+      ok(startHtml === autoExpectsNight(), `старт auto: html=${startHtml} соответствует времени (день=${!autoExpectsNight()})`);
 
       // слушатель Эфира подключился на обеих страницах
       ok(await p1.evaluate(() => window.__nightListeners >= 1), "вкладка 1: ambient-audio слушает daro:night-change");
@@ -124,7 +190,8 @@ function waitForServer(url, tries = 60) {
       s = await cycle();
       ok(s.ls === "day" && !s.html && s.mode === "day", `цикл 2/3: ночь→день (html=${s.html}, mode=${s.mode})`);
       s = await cycle();
-      ok(s.ls === "auto" && !s.html && s.mode === "auto", `цикл 3/3: день→авто (html=${s.html}, mode=${s.mode})`);
+      ok(s.ls === "auto" && s.html === autoExpectsNight() && s.mode === "auto",
+        `цикл 3/3: день→авто (html=${s.html}, ожидалось ${autoExpectsNight()} — по времени суток)`);
 
       // 3. синхронизация: ночь из вкладки 1 → вкладка 2 без перезагрузки
       await cycle(); // снова ночь
@@ -147,7 +214,7 @@ function waitForServer(url, tries = 60) {
       ok(!t1.html && t1.mode === "day",
         `синхронизация →день (обратная): вкладка 1 html=${t1.html}, mode=${t1.mode}`);
 
-      // скриншоты пары «день/ночь» для изучения
+      // скриншоты пары «день/ночь» для изучения; имена — по факту
       await p1.evaluate(() => {
         window.localStorage.setItem("daro:night-mode", "auto");
         window.dispatchEvent(new CustomEvent("daro:night-change"));
@@ -157,8 +224,9 @@ function waitForServer(url, tries = 60) {
         window.dispatchEvent(new CustomEvent("daro:night-change"));
       });
       await p1.waitForTimeout(500);
-      await p1.screenshot({ path: "/tmp/render/night-sync-day.png" });
-      await p2.screenshot({ path: "/tmp/render/night-sync-night.png" });
+      const p1Night = await p1.evaluate(() => document.documentElement.hasAttribute("data-night"));
+      await p1.screenshot({ path: path.join(SHOTS_DIR, `night-sync-${p1Night ? "night" : "day"}.png`) });
+      await p2.screenshot({ path: path.join(SHOTS_DIR, "night-sync-night.png") });
 
       await ctx.close();
     }

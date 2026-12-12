@@ -4,7 +4,7 @@
    2) первый клик — синт-фолбэк + фоновая загрузка сэмпла;
    3) сэмплы клика и машинки реально скачиваются и декодируются;
    4) собственные сэмплы с33 (hover/whoosh/glitch) реально запросились;
-   5) страницы без JS-ошибок. */
+   5) страницы без JS-ошибок; 6) утечек источников нет (Е-6 ч.2). */
 const { chromium } = require("playwright");
 
 const BASE = "http://localhost:8901/History-of-Daro";
@@ -14,9 +14,14 @@ let fails = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fails++; };
 
 const INIT = `
-  window.__sfx = { sources: 0, osc: 0, decodes: 0 };
+  window.__sfx = { sources: 0, osc: 0, decodes: 0, active: 0 };
   const s0 = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function (...a) { window.__sfx.sources++; return s0.apply(this, a); };
+  AudioBufferSourceNode.prototype.start = function (...a) {
+    window.__sfx.sources++;
+    window.__sfx.active++; // Е-6 ч.2: учёт незавершённых источников
+    this.addEventListener("ended", () => { window.__sfx.active--; });
+    return s0.apply(this, a);
+  };
   const o0 = OscillatorNode.prototype.start;
   OscillatorNode.prototype.start = function (...a) { window.__sfx.osc++; return o0.apply(this, a); };
   const d0 = AudioContext.prototype.decodeAudioData;
@@ -99,7 +104,27 @@ const sfxFetches = (page) => page.evaluate(() =>
   const f4 = await sfxFetches(p);
   ok(f4.some((u) => u.includes("/sfx/ui/whoosh.wav")), "whoosh-сэмпл запросился (кнопка «наверх»)");
 
-  /* --- 7. Чистота страниц --- */
+  /* --- 7. Профилирование утечек (Е-6 ч.2, с54+): источники не копятся ---
+     Считаем активные (не завершённые) AudioBufferSourceNode: у корректного
+     движка одноразовые сэмплы завершаются сами (ended), а база — только
+     амбиент-лупы. Два «взрыва» по 12 кликов переключателя ночи (каждый
+     клик = click-сэмпл): если источники утекут, active не вернётся к базе
+     и будет расти от взрыва к взрыву. */
+  const base8 = await p.evaluate(() => window.__sfx.active);
+  ok(base8 >= 0 && base8 <= 8, `база активных источников на читалке стабильна и мала (${base8}: амбиент-лупы)`);
+  const night8 = p.locator('[data-toggle="night"]').first();
+  for (let i = 0; i < 12; i++) { await night8.click(); await p.waitForTimeout(120); }
+  await p.waitForTimeout(3000);
+  const a1 = await p.evaluate(() => window.__sfx.active);
+  ok(a1 <= base8, `взрыв 1: после 12 кликов active вернулся к базе (${base8}→${a1})`);
+  for (let i = 0; i < 12; i++) { await night8.click(); await p.waitForTimeout(120); }
+  await p.waitForTimeout(3000);
+  const a2 = await p.evaluate(() => window.__sfx.active);
+  ok(a2 <= base8, `взрыв 2: рост от взрыва к взрыву отсутствует (${a1}→${a2})`);
+  const st8 = await p.evaluate(() => window.__sfx);
+  ok(st8.sources >= 24, `за приёмку стартовало достаточно источников для статистики (${st8.sources})`);
+
+  /* --- 8. Чистота страниц --- */
   ok(errors.length === 0, `страницы без JS-ошибок (${errors.length})`);
   await p.screenshot({ path: "/tmp/render/sfx-excerpts.png" });
 

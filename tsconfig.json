@@ -43,9 +43,9 @@
     "examples",
     // skills/ — скрипты песочницы (не сайт), содержат *.ts — исключение живое;
     // «_archive» из списка удалено (с53): каталога нет, архив — в archive/
-    "skills",
-      // Аудит 2026-12-10: tailwind.config.ts мёртв (TW v4 CSS-first), файл
-      // оставлен, но из проверки исключён — зависимость tailwindcss-animate
-      // отключена в package.json (_daro-disabled). Вернуть: убрать строку.
-      "tailwind.config.ts"]
+    "skills"
+    // «tailwind.config.ts» из exclude удалён (с54+): файл мёртв (TW v4
+    // CSS-first) и перемещён в archive/2026-12-13/tailwind.config.ts.txt —
+    // исключать больше нечего; вернуть см. архивный README
+    ]
 }

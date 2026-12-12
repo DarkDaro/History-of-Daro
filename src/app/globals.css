@@ -171,6 +171,39 @@
 [data-night="1"] .glitch::after {
   opacity: 0.4;
 }
+/* с54+: «город после полуночи» — аврора-пятна приглушаются вдвое,
+   чтобы ночь ощущалась глубже дневного света */
+[data-night="1"] .aurora-blob {
+  opacity: 0.4;
+}
+
+/* с54+: плавный переход день↔ночь без рывка свечений.
+   Transition объявлен вне блока [data-night] — правило одно на оба
+   состояния; при prefers-reduced-motion переход отключается. */
+.neon-cyan,
+.neon-magenta,
+.neon-border-cyan,
+.neon-border-magenta,
+.aurora-blob,
+.glitch::before,
+.glitch::after {
+  transition:
+    text-shadow 0.7s ease,
+    border-color 0.7s ease,
+    box-shadow 0.7s ease,
+    opacity 0.7s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon-cyan,
+  .neon-magenta,
+  .neon-border-cyan,
+  .neon-border-magenta,
+  .aurora-blob,
+  .glitch::before,
+  .glitch::after {
+    transition: none;
+  }
+}
 
 .font-display {
   font-family: var(--font-display), sans-serif;

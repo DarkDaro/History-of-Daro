@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
+import { Radio, SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import {
   applyDayPreset,
   applyNightPreset,
@@ -461,6 +461,9 @@ export function CyberAmbientButton() {
       const data = new Uint8Array(an.frequencyBinCount);
       let raf = 0;
       const tick = () => {
+        // с54+: вкладка скрыта — цикл замирает (батарея телефона),
+        // возврат на вкладку перезапускает по visibilitychange
+        if (document.hidden) { raf = 0; return; }
         an.getByteFrequencyData(data);
         for (let i = 0; i < 4; i++) {
           let sum = 0;
@@ -470,8 +473,13 @@ export function CyberAmbientButton() {
         }
         raf = requestAnimationFrame(tick);
       };
+      const onVisibility = () => {
+        if (!document.hidden && !raf) raf = requestAnimationFrame(tick);
+      };
+      document.addEventListener("visibilitychange", onVisibility);
       tick();
       return () => {
+        document.removeEventListener("visibilitychange", onVisibility);
         cancelAnimationFrame(raf);
         bars.forEach((b) => b?.style.setProperty("--eq", "0"));
       };
@@ -646,7 +654,9 @@ export function CyberAmbientButton() {
         >
           {playing || armed ? (
             <>
-              <Volume2 className="h-4 w-4" aria-hidden />
+              {/* с54+: иконка вещания — отличает «Эфир» от мьюта (VolumeX),
+                  на мобильном обе раньше выглядели одинаково */}
+              <Radio className={`h-4 w-4 ${playing ? "text-[var(--neon-cyan)]" : ""}`} aria-hidden />
               <span
                 className={`eq-bars hidden xl:inline-flex ${playing ? "eq-live" : ""}`}
                 aria-hidden
@@ -661,7 +671,7 @@ export function CyberAmbientButton() {
             </>
           ) : (
             <>
-              <VolumeX className="h-4 w-4" aria-hidden />
+              <Radio className="h-4 w-4" aria-hidden />
               <span className="hidden xl:inline">Эфир OFF</span>
             </>
           )}

@@ -118,5 +118,26 @@ const ok = (c, m) => {
   ok((chrome.match(/<NightToggle/g) || []).length >= 3, "NightToggle: шапка + мобильное меню + футер");
 }
 
+/* ---------- 7. storage-слушатели фильтруют event.key (аудит 2026-12-12, P2) ---------- */
+{
+  const night = readFileSync(join(ROOT, "src/lib/night-mode.ts"), "utf8");
+  ok(
+    /event\.type === "storage"/.test(night) &&
+      /key !== NIGHT_STORAGE_KEY && key !== null/.test(night),
+    "night-mode: storage-фильтр по ключу daro:night-mode (null — очистка)",
+  );
+  const eff = readFileSync(join(ROOT, "src/lib/use-effects-mode.ts"), "utf8");
+  ok(
+    /event\.type === "storage"/.test(eff) &&
+      /key !== EFFECTS_STORAGE_KEY && key !== null/.test(eff),
+    "use-effects-mode: storage-фильтр по ключу daro:effects",
+  );
+  const studio = readFileSync(join(ROOT, "src/lib/studio-store.ts"), "utf8");
+  ok(
+    /key !== null && !key\.startsWith\("daro:studio"\)/.test(studio),
+    "studio-store: storage-фильтр по префиксу daro:studio",
+  );
+}
+
 console.log(fails === 0 ? "\nUNIT OK" : `\nUNIT FAIL — провалено: ${fails}`);
 process.exit(fails === 0 ? 0 : 1);

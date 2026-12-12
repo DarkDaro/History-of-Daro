@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import {
   EFFECTS_EVENT,
+  EFFECTS_STORAGE_KEY,
   readEffectsMode,
   setEffectsMode,
   type EffectsMode,
@@ -16,11 +17,20 @@ import {
  * рассинхрона DOM-структуры (Rain и партнёры размонтируются до первого кадра).
  */
 function subscribe(onChange: () => void) {
-  window.addEventListener(EFFECTS_EVENT, onChange);
-  window.addEventListener("storage", onChange);
+  const handler = (event: Event) => {
+    // storage соседних вкладок: только свой ключ (null — очистка);
+    // чужие записи не гоняют перерасчёт режима (аудит 2026-12-12, P2).
+    if (event.type === "storage") {
+      const key = (event as StorageEvent).key;
+      if (key !== EFFECTS_STORAGE_KEY && key !== null) return;
+    }
+    onChange();
+  };
+  window.addEventListener(EFFECTS_EVENT, handler);
+  window.addEventListener("storage", handler);
   return () => {
-    window.removeEventListener(EFFECTS_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener(EFFECTS_EVENT, handler);
+    window.removeEventListener("storage", handler);
   };
 }
 

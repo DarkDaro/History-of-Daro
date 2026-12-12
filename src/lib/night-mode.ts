@@ -91,7 +91,14 @@ export const NIGHT_SERVER_SNAPSHOT_KEY = "auto:0";
  * атрибут после колбэка — порядок сохранён.
  */
 export function subscribeNight(onChange: () => void): () => void {
-  const handler = () => {
+  const handler = (event: Event) => {
+    // storage-события соседних вкладок: реагируем только на свой ключ
+    // (null — очистка). Чужие записи localStorage не должны гонять
+    // перерисовку HUD (аудит 2026-12-12, P2).
+    if (event.type === "storage") {
+      const key = (event as StorageEvent).key;
+      if (key !== NIGHT_STORAGE_KEY && key !== null) return;
+    }
     const { nightOn } = readNightSnapshot();
     if (nightOn) {
       document.documentElement.setAttribute("data-night", "1");

@@ -50,11 +50,21 @@ export function saveStore<T>(key: string, value: T): void {
 const STUDIO_EVENT = "daro:studio";
 
 export function studioSubscribe(onChange: () => void): () => void {
-  window.addEventListener(STUDIO_EVENT, onChange);
-  window.addEventListener("storage", onChange);
+  const handler = (event: Event) => {
+    // storage соседних вкладок: только ключи студии (daro:studio*, null —
+    // очистка); чужие записи localStorage не дёргают студию (аудит
+    // 2026-12-12, P2).
+    if (event.type === "storage") {
+      const key = (event as StorageEvent).key;
+      if (key !== null && !key.startsWith("daro:studio")) return;
+    }
+    onChange();
+  };
+  window.addEventListener(STUDIO_EVENT, handler);
+  window.addEventListener("storage", handler);
   return () => {
-    window.removeEventListener(STUDIO_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener(STUDIO_EVENT, handler);
+    window.removeEventListener("storage", handler);
   };
 }
 

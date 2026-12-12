@@ -23,15 +23,10 @@ export interface ChapterEntry {
   deadline: string; // ISO YYYY-MM-DD, пусто — нет срока
 }
 
-/** Загрузка из localStorage с фолбэком (SSR/первый визит). */
-export function loadStore<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+/* loadStore (чтение из localStorage с фолбэком) архивирован 2026-12-13:
+   мёртвый код, 0 использований (аудит 2026-12-12, P2). Тело и путь
+   возврата — archive/2026-12-13/loadStore.ts.txt. Компоненты студии
+   читают localStorage через readRaw + JSON.parse. */
 
 /** Запись в localStorage; ошибка квоты не роняет интерфейс. */
 export function saveStore<T>(key: string, value: T): void {

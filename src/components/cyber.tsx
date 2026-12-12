@@ -422,6 +422,9 @@ export function AtmosphereFX() {
       return sp;
     };
     const draw = () => {
+      // с54+: вкладка скрыта — цикл замирает (батарея телефона),
+      // возврат на вкладку перезапускает по visibilitychange
+      if (document.hidden) { raf = 0; return; }
       t += 0.016;
       ctx2d.clearRect(0, 0, w, h);
       for (const p of particles) {
@@ -451,10 +454,16 @@ export function AtmosphereFX() {
     };
     raf = requestAnimationFrame(draw);
 
+    const onVisibility = () => {
+      if (!document.hidden && !raf) raf = requestAnimationFrame(draw);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const onResize = () => resize();
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
     };
   }, [effects]);

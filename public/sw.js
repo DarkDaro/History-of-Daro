@@ -2,17 +2,22 @@
    соединения» на GitHub Pages — повторные загрузки отдаются из
    кэша мгновенно, сетевые рывки уходят в фон.
 
-   Стратегии:
+   Стратегии (аудит 2026-12-12, P1 — stale HTML после деплоя):
    • /_next/static/… (иммутабельные хэши) — cache-first;
-   • остальное same-origin GET (страницы, шрифты, sfx, img) —
+   • навигация (HTML) и RSC-запросы (?_rsc) — network-first с
+     таймаутом: свежий документ важнее мгновенности, при медленной
+     сети/оффлайне — фолбэк на кэш;
+   • остальное same-origin GET (шрифты, sfx, img) —
      stale-while-revalidate: мгновенно из кэша, фоном обновляем;
    • не-GET и cross-origin — мимо св (не трогаем вовсе).
 
    Границы безопасности:
-   • версии кэша по имени; activate чистит чужие кэши;
+   • версии кэша по имени; activate чистит ВСЕ чужие кэши (точное
+     сравнение имён, а не префикс: daro-v20 при daro-v2 пережил бы
+     префиксную чистку);
    • NEVER не перехватываем запросы не-GET (форма подписки и т.п.);
    • при ошибке сети и пустом кэше — отдаём ошибку как обычно. */
-const VERSION = "daro-v2"; // п.59 этап 4: bump — ночной пресет в HTML/JS
+const VERSION = "daro-v3"; // bump: network-first для навигации/RSC
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
@@ -25,7 +30,9 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const names = await caches.keys();
       await Promise.all(
-        names.filter((n) => !n.startsWith(VERSION)).map((n) => caches.delete(n))
+        names
+          .filter((n) => n !== STATIC_CACHE && n !== PAGE_CACHE)
+          .map((n) => caches.delete(n))
       );
       await self.clients.claim();
     })()
@@ -47,6 +54,32 @@ self.addEventListener("fetch", (event) => {
         const res = await fetch(req);
         if (res.ok) cache.put(req, res.clone());
         return res;
+      })
+    );
+    return;
+  }
+
+  // Навигация (HTML) и RSC-запросы — network-first с таймаутом
+  // (аудит 2026-12-12, P1: stale-страницы между деплоями). Свежий
+  // документ важнее мгновенности; при медленной сети — кэш, при
+  // оффлайне — кэш, при пустом кэше — дожидаемся сеть как обычно.
+  if (req.mode === "navigate" || url.searchParams.has("_rsc")) {
+    event.respondWith(
+      caches.open(PAGE_CACHE).then(async (cache) => {
+        const network = fetch(req)
+          .then((res) => {
+            if (res.ok) cache.put(req, res.clone());
+            return res;
+          })
+          .catch(() => null);
+        const fast = await Promise.race([
+          network,
+          new Promise((res) => setTimeout(() => res(null), 3000)),
+        ]);
+        if (fast) return fast;
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        return network.then((res) => res || Response.error());
       })
     );
     return;

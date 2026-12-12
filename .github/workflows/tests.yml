@@ -80,3 +80,24 @@ jobs:
 
       - name: Verify audio RMS (47 сэмплов + петли)
         run: node scripts/verify-audio-rms.cjs
+
+      # Браузерные приёмки (аудит 2026-12-12, P1): раньше в CI запускалась
+      # только одна из семи verify-*, остальные гейтнули только локальную
+      # «полную регрессию». Все семь на одном Chromium и артефакте out/.
+      - name: Verify SFX (каталог и витрина)
+        run: node scripts/verify-sfx.cjs
+
+      - name: Verify sounds (витрина /sounds)
+        run: node scripts/verify-sounds.cjs
+
+      - name: Verify amb-loop (петли «Эфира»)
+        run: node scripts/verify-amb-loop.cjs
+
+      - name: Verify mixer (микшер)
+        run: node scripts/verify-mixer.cjs
+
+      - name: Verify hero-type (печатная машинка)
+        run: node scripts/verify-hero-type.cjs
+
+      - name: Verify night-sync (ночной пресет)
+        run: node scripts/verify-night-sync.cjs

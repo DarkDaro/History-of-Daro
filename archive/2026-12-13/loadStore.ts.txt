@@ -1,0 +1,14 @@
+// Мёртвый код, архив 2026-12-13 (аудит 2026-12-12, P2).
+// Было: src/lib/studio-store.ts — экспорт loadStore, 0 использований
+// по всему репо (grep loadStore вне studio-store — пусто).
+// Возврат: перенести тело обратно в src/lib/studio-store.ts как экспорт.
+
+/** Загрузка из localStorage с фолбэком (SSR/первый визит). */
+export function loadStore<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}

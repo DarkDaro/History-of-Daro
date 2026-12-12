@@ -62,6 +62,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string; hi
       { href: "/implants", label: "Импланты", hint: "каталог «Синтеза» и чёрного рынка" },
       { href: "/armory", label: "Вооружение", hint: "арсенал обеих сторон и владельцы" },
       { href: "/glossary", label: "Глоссарий", hint: "словарь мира Хи-Мигаты" },
+      { href: "/sounds", label: "Звуки", hint: "витрина звуковых сцен города" },
     ],
   },
   {

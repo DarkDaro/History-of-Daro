@@ -45,6 +45,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string; hi
       { href: "/excerpts", label: "Фрагменты", hint: "читалка: эпизоды трёх томов" },
       { href: "/chronicles", label: "Хроники", hint: "восстановленные записи города" },
       { href: "/quotes", label: "Цитаты", hint: "перехваченный эфир: материал для постов" },
+      { href: "/quiz", label: "Квиз", hint: "кто ты в мире Даро: пять вопросов" },
     ],
   },
   {
@@ -69,6 +70,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string; hi
       { href: "/author", label: "Об авторе", hint: "кто передаёт сигнал" },
       { href: "/support", label: "Поддержать", hint: "энергия для передатчика" },
       { href: "/contact", label: "Выход на связь", hint: "узел связи: каналы и анонсы" },
+      { href: "/press-kit", label: "Пресс-кит", hint: "материалы для обзоров и прессы" },
     ],
   },
 ];
@@ -85,6 +87,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
       { href: "/story", label: "Суть" },
       { href: "/chronicles", label: "Хроники" },
       { href: "/quotes", label: "Цитаты" },
+      { href: "/quiz", label: "Квиз" },
     ],
   },
   {
@@ -112,6 +115,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
       { href: "/author", label: "Об авторе" },
       { href: "/support", label: "Поддержать автора" },
       { href: "/contact", label: "Выход на связь" },
+      { href: "/press-kit", label: "Пресс-кит" },
     ],
   },
 ];
@@ -522,7 +526,9 @@ export function SiteFooter() {
               <ul className="font-mono-cyber mt-3 space-y-2 text-[11px] uppercase tracking-[0.2em] text-white/60">
                 <li><Link href="/story" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Суть истории</Link></li>
                 <li><Link href="/glossary" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Глоссарий</Link></li>
+                <li><Link href="/quiz" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Квиз</Link></li>
                 <li><Link href="/sounds" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Звуки</Link></li>
+                <li><Link href="/press-kit" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Пресс-кит</Link></li>
                 <li><Link href="/author" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Автор</Link></li>
                 <li><Link href="/support" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Поддержать автора</Link></li>
                 <li><Link href="/#subscribe" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Подписка</Link></li>

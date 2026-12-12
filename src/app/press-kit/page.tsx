@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   title: "Пресс-кит",
   description:
     "«История Даро» — материалы для обзорщиков и прессы: обложки, логотип, описания томов, факты о проекте.",
+  // Свой canonical: без него страница канонизировалась на главную
+  // (аудит 2026-12-12, P1 — риск исключения из индекса).
+  alternates: {
+    canonical: "/press-kit",
+  },
 };
 
 const BOOSTY = SUPPORT_WAYS.find((w) => w.id === "boosty")?.href ?? "https://boosty.to/darkdaro";

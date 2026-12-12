@@ -1680,3 +1680,50 @@ bump SW-кэша.
    AudioBufferSourceNode на странице-часе.
 - Гейты всех трёх коммитов: tsc 0, lint 0, unit OK, build OK,
   smoke 34/34.
+
+## Сессия 54 — 2026-12-13: внешний аудит 2026-12-12 обработан (13 чанков)
+
+Автор прислал внешний аудит (opencode, Windows-копия, HEAD a5b2624):
+прод здоров, «пайтесты гоняются впустую» — частично (6/7 verify-* вне
+CI, audit-regress глотает падения, night-sync непортируем и time-
+dependent). По AGENTS п. 6 — фактчекинг каждого утверждения по коду:
+P1-1…P1-4 и все P2 подтверждены. Серия под снапшотом
+`backup/audit-fixes-a5b2624` + `snap-audit-fixes-2026-12-13` (п. 16.3).
+
+Чанки (1 коммит = 1 причина; на каждом tsc 0, lint 0, unit, build, smoke):
+1. `7e25f99` — verify-night-sync портируемый (playwright из deps,
+   os.tmpdir/env) и с пином времени page.clock → 10/10 проверок,
+   включая CSS-блок ночи (--neon-cyan) — слепое пятно F.
+2. `cefbe83` — все 7 verify-* в tests.yml; audit-regress.sh с
+   set -euo pipefail (проверено: старый пайп rc=0, новый rc=1).
+3. `2e9ba8c` — /quiz и /press-kit: ссылки + canonical (canonical
+   в out резолвится с basePath: /History-of-Daro/quiz/).
+4. `7fec64d` — sw.js: network-first (3с таймаут) для HTML/?_rsc,
+   точная чистка кэшей, bump daro-v3.
+5. `694c970` — /sounds в NAV_ROUTES («Ещё» → «Кодекс»).
+6. `ac238fd` — storage-фильтры event.key (night-mode, effects,
+   studio: префикс daro:studio) + unit §7 (unit 35).
+7. `a393601` — авто-ночь на границе 21:00/07:00 таймером
+   (msToNextNightBoundary — чистая функция, unit 41).
+8. `dca9314` — серверный снапшот эффектов lite (unit 42).
+9. `e399459` — таймеры Эфира: Set с автоудалением (radioTimers,
+   oneShots); аудио-гейты: rms 48, amb-loop 6, mixer 13, sfx 14,
+   sounds 17.
+10. `8a3c164` — SITE_URL host.toLowerCase (sitemap/robots/canonical
+    в одном регистре).
+11. `9206dc1` — тач-цели шапки: touch-44/touch-44-xl хитбоксы +
+    меню 46px с -3px компенсацией; живой замер 390/360 — все ≥44,
+    overflowX нет (замер scripts/measure-touch.local.cjs — песочница,
+    не в репо).
+12. `4276be7` — /api → archive/2026-12-13 (прод после деплоя: 404).
+13. `1cb2355` — loadStore → archive/2026-12-13.
+
+Инцидент чанка 12: tsc споткнулся на устаревшем .next/types
+(валидатор прошлой сборки ссылался на удалённый роут) и &&-цепочка
+ушла раньше гейтов — коммит 4276be7 валидирован постфактум полной
+пересборкой (tsc 0, out/api отсутствует). Урок: после перемещений
+роутов сначала build, потом tsc.
+
+Отложено — см. BACKLOG «Ж» (pubDate ждёт даты контента; слепое пятно
+E ждёт решения по debug-хуку; npm audit — 10 уязвимостей, апгрейд
+Next только по security-адвайзори).

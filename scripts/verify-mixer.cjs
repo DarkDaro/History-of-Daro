@@ -14,8 +14,12 @@ const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fail
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   // Счётчик AudioContext до гидрации: любой конструктор аудио учитываем
+  // + счётчик rAF (пауза EQ-цикла при скрытой вкладке, с54+)
   await ctx.addInitScript(() => {
     window.__audioCtxCount = 0;
+    window.__rafCount = 0;
+    const r0 = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => { window.__rafCount++; return r0(cb); };
     for (const name of ["AudioContext", "OfflineAudioContext", "webkitAudioContext"]) {
       const Orig = window[name];
       if (!Orig) continue;
@@ -78,6 +82,28 @@ const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}: ${m}`); if (!c) fail
   await sliders.nth(1).fill("0");
   await p.waitForTimeout(200);
   ok(await p.evaluate(() => Number(localStorage.getItem("daro-vol-ambience")) === 0), "«Дождь и город» 0 → daro-vol-ambience=0");
+
+  // 7б. с54+: скрытая вкладка замораживает EQ-цикл (батарея телефона):
+  // фейкаем visibilityState → rAF замирает; возврат — цикл возобновляется
+  const rafSample = async (ms) => {
+    await p.evaluate(() => { window.__rafCount = 0; });
+    await p.waitForTimeout(ms);
+    return p.evaluate(() => window.__rafCount);
+  };
+  await p.evaluate(() => {
+    Object.defineProperty(document, "hidden", { get: () => true, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.waitForTimeout(400);
+  const rafHidden = await rafSample(700);
+  ok(rafHidden === 0, `скрытая вкладка: EQ-цикл замер (rAF/700мс=${rafHidden})`);
+  await p.evaluate(() => {
+    Object.defineProperty(document, "hidden", { get: () => false, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.waitForTimeout(400);
+  const rafVisible = await rafSample(700);
+  ok(rafVisible > 0, `возврат на вкладку: EQ-цикл возобновился (rAF/700мс=${rafVisible})`);
 
   // 7. Esc закрывает микшер
   await p.keyboard.press("Escape");

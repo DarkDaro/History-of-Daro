@@ -106,6 +106,18 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     timers[slot] = setTimeout(fn, ms);
   };
 
+  /* Одноразовые таймеры кроссфейдов: Set с автоудалением по
+     срабатыванию — размер не растёт за длинную сессию
+     (аудит 2026-12-12, P2). */
+  const oneShots = new Set<ReturnType<typeof setTimeout>>();
+  const fadeAfter = (ms: number, fn: () => void) => {
+    const id = setTimeout(() => {
+      oneShots.delete(id);
+      fn();
+    }, ms);
+    oneShots.add(id);
+  };
+
   const droplet = () => {
     if (dead) return;
     const t = ctx.currentTime;
@@ -251,13 +263,13 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     cityGain.gain.linearRampToValueAtTime(0, t + 1.2);
     cityGain.gain.setValueAtTime(0, t + 1.2);
     cityGain.gain.linearRampToValueAtTime(0.42, t + 3.0);
-    setTimeout(() => {
+    fadeAfter(1300, () => {
       try {
         old?.stop();
       } catch {
         /* already stopped */
       }
-    }, 1300);
+    });
   };
   void setCityLoop(loopForPath(initialPath));
 
@@ -276,8 +288,19 @@ function createEngine(ctx: AudioContext, initialPath: string) {
   radioFilter.Q.value = 9;
   radioNoise.connect(radioFilter).connect(radioGain);
   dspLfo(ctx, stops, 0.13, 0.012, 0.05, radioGain.gain); // флаттер приёма
-  const radioTimers: Array<ReturnType<typeof setTimeout>> = [];
+  const radioTimers = new Set<ReturnType<typeof setTimeout>>();
   let radioWanted = false;
+
+  // Отложенные чирпы: Set с автоудалением по срабатыванию — раньше
+  // отработавшие id копились в массиве до выключения радио (утечка
+  // за длинную сессию с радио, аудит 2026-12-12, P2).
+  const radioAfter = (ms: number, fn: () => void) => {
+    const id = setTimeout(() => {
+      radioTimers.delete(id);
+      fn();
+    }, ms);
+    radioTimers.add(id);
+  };
 
   const radioChirp = () => {
     if (dead || !radioWanted) return;
@@ -286,7 +309,7 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     radioFilter.frequency.cancelScheduledValues(t);
     radioFilter.frequency.setValueAtTime(radioFilter.frequency.value, t);
     radioFilter.frequency.exponentialRampToValueAtTime(to, t + 0.5 + Math.random() * 1.2);
-    radioTimers.push(setTimeout(radioChirp, 2600 + Math.random() * 5200));
+    radioAfter(2600 + Math.random() * 5200, radioChirp);
   };
 
   const setRadio = (on: boolean) => {
@@ -297,10 +320,10 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     radioGain.gain.setValueAtTime(radioGain.gain.value, t);
     radioGain.gain.linearRampToValueAtTime(on ? 0.5 : 0, t + 1.5);
     if (on) {
-      radioTimers.push(setTimeout(radioChirp, 800 + Math.random() * 1500));
+      radioAfter(800 + Math.random() * 1500, radioChirp);
     } else {
       radioTimers.forEach(clearTimeout);
-      radioTimers.length = 0;
+      radioTimers.clear();
     }
   };
   setRadio(RADIO_PATHS.some((p) => initialPath.startsWith(p)));
@@ -313,6 +336,7 @@ function createEngine(ctx: AudioContext, initialPath: string) {
     cleanup() {
       dead = true;
       timers.forEach(clearTimeout);
+      oneShots.forEach(clearTimeout);
       radioTimers.forEach(clearTimeout);
       stops.forEach((s) => s());
       music.cleanup();

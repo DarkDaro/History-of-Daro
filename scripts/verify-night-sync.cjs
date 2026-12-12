@@ -135,6 +135,19 @@ async function pinDay(page) {
         () => getComputedStyle(document.documentElement).getPropertyValue("--neon-cyan").trim(),
       );
       ok(cyan.toLowerCase() === "#35c4d4", `boot: CSS ночи перекрасил --neon-cyan (${cyan} вместо #00f0ff)`);
+      // с54+ доработка ночи: аврора-пятна приглушаются (город после полуночи)
+      const aurora = await page.evaluate(() => {
+        const el = document.querySelector(".aurora-blob");
+        if (!el) return null;
+        return getComputedStyle(el).opacity;
+      });
+      ok(aurora !== null && Number(aurora) <= 0.45, `ночь: аврора приглушена (opacity=${aurora}, дневная 0.5–0.6)`);
+      // с54+: плавный переход день↔ночь (transition на свечениях)
+      const trans = await page.evaluate(() => {
+        const el = document.querySelector(".aurora-blob");
+        return el ? getComputedStyle(el).transitionProperty : "";
+      });
+      ok(trans.includes("opacity"), `ночь: плавный переход включён (transition: ${trans.slice(0, 60)}…)`);
       await ctx.close();
     }
 
@@ -163,6 +176,17 @@ async function pinDay(page) {
       // старт в auto: атрибут соответствует ожиданию времени (пин → день)
       const startHtml = await p1.evaluate(() => document.documentElement.hasAttribute("data-night"));
       ok(startHtml === autoExpectsNight(), `старт auto: html=${startHtml} соответствует времени (день=${!autoExpectsNight()})`);
+
+      // с54+: кнопки звука в шапке различимы — «Эфир» иконка Radio,
+      // мьют остался VolumeX (были почти идентичны на мобильном)
+      const icons = await p1.evaluate(() => {
+        const ether = document.querySelector('button[aria-label*="Эфир"] svg');
+        const mute = document.querySelector('button[aria-label*="Мьют"] svg');
+        const cls = (el) => el ? [...el.classList].find((c) => c.startsWith("lucide-")) || "" : "none";
+        return { ether: cls(ether), mute: cls(mute) };
+      });
+      ok(icons.ether === "lucide-radio" && icons.mute.startsWith("lucide-volume"),
+        `кнопки звука различимы: Эфир=${icons.ether}, мьют=${icons.mute}`);
 
       // слушатель Эфира подключился на обеих страницах
       ok(await p1.evaluate(() => window.__nightListeners >= 1), "вкладка 1: ambient-audio слушает daro:night-change");

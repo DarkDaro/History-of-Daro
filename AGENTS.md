@@ -32,10 +32,13 @@
 6. **Тексты — без ИИ-слопа** (см. `rules-kit/anti-slop.md`): конкретика
    вместо штампов, деталь вместо объяснения, стоп-лист живёт в
    `rules-kit/scripts/check-slop.py` (список `SLOP`).
-7. **Проверяй, а не предполагай** (см. `rules-kit/ci-gates.md`): после
-   каждой правки — `node scripts/check-content.mjs`,
-   `python3 rules-kit/scripts/check-slop.py --ignore archive`,
-   `npm run build:static`, `npm run smoke`. Красный CI = чанк не закрыт.
+7. **Проверяй, а не предполагай** (см. `rules-kit/ci-gates.md`):
+   наборы проверок по типу правки (с59) — md/README: check-slop
+   (`--ignore archive`) + check-content; код/контент: то же плюс
+   tsc, lint, `npm run test`, `npm run build:static`,
+   `npm run smoke`; аудио: плюс `bash scripts/audit-regress.sh`.
+   Красный CI = чанк не закрыт; ожидание CI в чате — по мобильному
+   режиму ci-gates §5 (решение автора 2026-12-13).
 
 ## Политики проекта (решения автора 2026-12-05, SESSIONS 18)
 

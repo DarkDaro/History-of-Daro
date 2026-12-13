@@ -54,6 +54,10 @@ GitHub Pages, статическая сборка, обновляется при
 - Аудио — генеративный Web Audio, без файлов: эмбиент «Эфир» (дождь, дрон,
   гром), микшер громкости, темы по разделам (`src/lib/audio-engine.ts`,
   `audio-themes.ts`, `sfx.ts`)
+- **Ночное освещение** — переключатель в шапке: приглушённый режим интерфейса
+  (`src/lib/night-mode.ts`, `night-toggle.tsx`), выбор сохраняется в localStorage
+- **Арт-пак** — портреты персонажей в тёмном реализме и сцены города
+  (`public/img/gallery/`), подключены к досье и `/gallery`
 - Шрифты с кириллицей: Russo One (дисплейный), Play (основной), JetBrains Mono (моно)
 
 ## Как устроено
@@ -65,7 +69,8 @@ GitHub Pages, статическая сборка, обновляется при
   входа с ре-экспортами. Новая запись в модуле = карточка, страница,
   строка в поиске и sitemap появляются сами.
 - `src/app/` — маршруты и обвязка: layout (шапка/футер, эффекты, SEO),
-  robots.ts, sitemap.ts, feed.xml (RSS), manifest.ts, not-found.tsx.
+  robots.ts, sitemap.ts, feed.xml (RSS, поддержка pubDate/enclosure),
+  manifest.ts, not-found.tsx.
 - `src/components/` — блоки: site-chrome (шапка/футер), cyber (эффекты:
   glitch, scanlines, дождь, HUD), dossier-панели, excerpt-reader (читалка),
   calendar-view, gallery-grid, search-palette, subscribe-form, seo (JSON-LD).

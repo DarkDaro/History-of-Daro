@@ -84,6 +84,9 @@ jobs:
       # Браузерные приёмки (аудит 2026-12-12, P1): раньше в CI запускалась
       # только одна из семи verify-*, остальные гейтнули только локальную
       # «полную регрессию». Все семь на одном Chromium и артефакте out/.
+      - name: Verify runtime (console/404-гейт)
+        run: node scripts/verify-runtime.cjs
+
       - name: Verify SFX (каталог и витрина)
         run: node scripts/verify-sfx.cjs
 

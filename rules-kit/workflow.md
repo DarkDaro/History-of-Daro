@@ -28,6 +28,7 @@
 
 ```bash
 git fetch origin && git status -sb && git log --oneline -5
+git config user.name; git config user.email   # должен быть DarkDaro (с59: песочница иногда подставляет Z User — UUID-чекпоинт 63cb978 пришлось вырезать force-push'ем; если identity чужой — коммитить только с -c user.name/-c user.email)
 ```
 
 - Рабочая копия = зеркало GitHub, дерево чистое; расхождения

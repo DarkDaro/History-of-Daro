@@ -1852,3 +1852,10 @@ Next только по security-адвайзори).
    перезапуска песочницы.
 5. Осталось (ждут автора/внешних условий): pubDate+enclosure RSS —
    нет дат в контенте; WebKit-прогон — EGL в песочнице.
+6. **Продолжение с56 (этот же день)**: RSS-код готов (28fd0e1) —
+   опциональные published/audioUrl/audioBytes в Book/Excerpt/Chronicle,
+   фид выводит pubDate/enclosure только при наличии данных; фид-чек
+   out/feed.xml: 8 items, 0 pubDate (данных пока нет), lastBuildDate
+   на месте. Скриншот-приёмка (2a8e424, scripts/shoot-pages.cjs +
+   shoot-banners.cjs): верх страниц /world /armory /map /corporations
+   /story /characters и все 10 новых баннеров/портретов отрендерились.

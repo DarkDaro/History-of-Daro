@@ -94,7 +94,21 @@ export default function ArmoryPage() {
       <section className="relative border-t border-white/10 py-20 sm:py-24">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading kicker="«Бергинатор» · армия Скорпиона" title="Машины противника" num="02" accent="amber" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <SceneBanner
+              src={VISUALS.karatel}
+              alt="Осадная машина «Каратель» шагает через разрушенный промышленный район"
+              caption="ПРОТОТИП «КАРАТЕЛЬ» · ОСАДНАЯ ЕДИНИЦА · ПРИМЕНЕНИЕ ЗАПРОШЕНО"
+              accent="magenta"
+            />
+            <SceneBanner
+              src={VISUALS.strazh}
+              alt="Тяжёлый четырёхногий страж ведёт рой дронов сквозь туман"
+              caption="«ТЯЖЁЛЫЙ СТРАЖ» · ПЛАТФОРМА ОХРАНЫ ПЕРИМЕТРА"
+              accent="amber"
+            />
+          </div>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {corporate.map((w, i) => (
               <Reveal key={w.id} delay={(i % 3) * 0.08}>
                 <WeaponCard w={w} />

@@ -47,6 +47,24 @@ export default function CorporationsPage() {
         </div>
       </section>
 
+      {/* синтетики и кибернеты корпораций */}
+      <section className="relative pb-6">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <SceneBanner
+            src={VISUALS.synthetics}
+            alt="Синтетики корпорации в сборочном зале: одинаковые спокойные лица и швы на коже"
+            caption="СЕРИЯ «СИНТЕТИК» · СБОРОЧНЫЙ ЗАЛ · УЧЁТ ПО СЕРИЙНЫМ НОМЕРАМ"
+            accent="magenta"
+          />
+          <SceneBanner
+            src={VISUALS.cybernet}
+            alt="Колонна кибернетов-киркеров в тёмной броне идёт через затопленный переход"
+            caption="КИБЕРНЕТЫ · КОЛОННА ЗАЧИСТКИ ЯРУСА 7"
+            accent="cyan"
+          />
+        </div>
+      </section>
+
       {/* как устроена власть */}
       <section className="relative py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

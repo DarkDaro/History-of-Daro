@@ -69,6 +69,24 @@ export default function WorldPage() {
         </div>
       </section>
 
+      {/* транспорт и патрули купола */}
+      <section className="relative pb-6">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <SceneBanner
+            src={VISUALS.hovercar}
+            alt="Бронированный ховеркар в потоке ночного трафика между мегаблоками"
+            caption="ХОВЕРКАР К-9 · ТРАНСПОРТНЫЙ ПОТОК ЯРУСА 12"
+            accent="cyan"
+          />
+          <SceneBanner
+            src={VISUALS.drones}
+            alt="Рой охранных дронов с циановыми сенсорами в промышленном каньоне"
+            caption="ПАТРУЛЬ С-44 · ОХРАННЫЕ ДРОНЫ КОРПОРАЦИЙ"
+            accent="magenta"
+          />
+        </div>
+      </section>
+
       {/* счётчики */}
       <section className="relative py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

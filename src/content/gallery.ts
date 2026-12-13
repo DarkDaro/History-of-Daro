@@ -473,6 +473,15 @@ export const GALLERY: GalleryItem[] = [
     accent: "magenta",
   },
   {
+    id: "art-dark-lina",
+    src: asset("/img/gallery/lina-portrait.webp"),
+    title: "Лина · тёмный портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Командование взялось не по желанию — по остаточному принципу. «Кто-то должен вести. Лучше я, чем очередь из корпорации».",
+    accent: "magenta",
+  },
+  {
     id: "art-dark-nemezida",
     src: asset("/img/gallery/nemezida-portrait.webp"),
     title: "Немезида · тёмный портрет",

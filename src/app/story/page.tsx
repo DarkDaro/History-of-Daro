@@ -53,6 +53,18 @@ export default function StoryPage() {
         </div>
       </section>
 
+      {/* фрагмент искина — артефакт сюжета */}
+      <section className="relative pb-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SceneBanner
+            src={VISUALS.iskin}
+            alt="Треснувший фрагмент ядра Искина на чёрной ткани, тлеющие контуры внутри"
+            caption="ФРАГМЕНТ ИСКИНА · ИЗЪЯТ ПРИ ОБЫСКЕ «КОТЛА» · СВОЙСТВА НЕИЗВЕСТНЫ"
+            accent="amber"
+          />
+        </div>
+      </section>
+
       {/* синопсис · проект восход */}
       <section className="relative py-20 sm:py-24">
         <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />

@@ -39,6 +39,18 @@ export default function MapPage() {
         </div>
       </section>
 
+      {/* район «Котёл» — врезка к карте */}
+      <section className="relative pb-6">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SceneBanner
+            src={VISUALS.kotel}
+            alt="Доки «Котёл»: ржавые контейнеры, чёрный рынок, пар из решёток в тумане"
+            caption="ДОКИ «КОТЁЛ» · ВНЕЗОННЫЙ РЫНОК · ЗОНА БЕЗ ПАТРУЛЕЙ"
+            accent="amber"
+          />
+        </div>
+      </section>
+
       <section className="relative py-16 sm:py-20">
         <div className="cyber-grid absolute inset-0 opacity-[0.04]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

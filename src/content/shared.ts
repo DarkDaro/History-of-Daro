@@ -30,6 +30,15 @@ export const VISUALS = {
   characters: asset("/img/scenes/scene-dossier.webp"),
   corporations: asset("/img/gallery/higama-towers.webp"),
   map: asset("/img/scenes/scene-grid.webp"),
+  // арт-пак «тёмный реализм» с55: подключение остатка пакета к страницам
+  kotel: asset("/img/gallery/location-kotel.webp"),
+  hovercar: asset("/img/gallery/hovercar.webp"),
+  drones: asset("/img/gallery/drones.webp"),
+  karatel: asset("/img/gallery/karatel-machine.webp"),
+  strazh: asset("/img/gallery/mech-strazh.webp"),
+  iskin: asset("/img/gallery/artefact-iskin.webp"),
+  synthetics: asset("/img/gallery/synthetics.webp"),
+  cybernet: asset("/img/gallery/cybernet-enforcers.webp"),
 } as const;
 
 /* ------------------------- КНИГИ ------------------------- */

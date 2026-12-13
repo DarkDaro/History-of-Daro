@@ -335,4 +335,150 @@ export const GALLERY: GalleryItem[] = [
       "Финальный том — о том, сколько человеческого остаётся в человеке, когда всё остальное отнято.",
     accent: "amber",
   },
+
+  /* — арт-пак «тёмный реализм» (запрос автора 2026-12-13, с55) — */
+  {
+    id: "art-dark-megapolis",
+    src: asset("/img/gallery/megapolis-dark.webp"),
+    title: "Хи-Мигата под куполами",
+    kind: "СЦЕНА",
+    caption:
+      "Город-завод ночью: ярусы за ярусами, дым в оранжереях фильтров и прожекты патрулей вместо звёзд.",
+    accent: "cyan",
+  },
+  {
+    id: "art-dark-higama",
+    src: asset("/img/gallery/higama-towers.webp"),
+    title: "Башни «Хи-Гамы»",
+    kind: "СЦЕНА",
+    caption:
+      "Реакторы в основании, кабели между шпилями, маджента тревожных маяков. Город носит её имя — это подпись владельца.",
+    accent: "magenta",
+  },
+  {
+    id: "art-dark-kotel",
+    src: asset("/img/gallery/location-kotel.webp"),
+    title: "Доки «Котёл»",
+    kind: "СЦЕНА",
+    caption:
+      "Контейнеры, пар из решёток и торговцы, у которых сертификат есть, а история донора — нет.",
+    accent: "amber",
+  },
+  {
+    id: "art-dark-hovercar",
+    src: asset("/img/gallery/hovercar.webp"),
+    title: "Ховеркар верхних ярусов",
+    kind: "СЦЕНА",
+    caption:
+      "Транспорт идёт по расписанию даже в дождь — для тех, чей тариф включает небо.",
+    accent: "cyan",
+  },
+  {
+    id: "art-dark-drones",
+    src: asset("/img/gallery/drones.webp"),
+    title: "Патруль дронов",
+    kind: "СЦЕНА",
+    caption:
+      "Порядок в куполах держат не договоры, а патрули дронов и армия машин.",
+    accent: "magenta",
+  },
+  {
+    id: "art-dark-karatel",
+    src: asset("/img/gallery/karatel-machine.webp"),
+    title: "«Каратель»",
+    kind: "СЦЕНА",
+    caption:
+      "Машина высотой с дом, рассчитанная на осаду базы. Все три прототипа вышли из второй ночи в виде металлолома.",
+    accent: "amber",
+  },
+  {
+    id: "art-dark-strazh",
+    src: asset("/img/gallery/mech-strazh.webp"),
+    title: "«Тяжёлый страж»",
+    kind: "СЦЕНА",
+    caption:
+      "Шагающая платформа идёт следом за дронами, чтобы добить то, что уцелело. Если импульс успели — она превращается в груду.",
+    accent: "amber",
+  },
+  {
+    id: "art-dark-synthetics",
+    src: asset("/img/gallery/synthetics.webp"),
+    title: "Синтетики «Синтеза»",
+    kind: "СЦЕНА",
+    caption:
+      "Одинаковые спокойные лица и швы на коже: каталог, в котором то, что дышит, ещё числится товаром.",
+    accent: "magenta",
+  },
+  {
+    id: "art-dark-cybernet",
+    src: asset("/img/gallery/cybernet-enforcers.webp"),
+    title: "Кибернеты корпораций",
+    kind: "СЦЕНА",
+    caption:
+      "Безликие шлемы, оптические щели, щиты: порядок внутри куполов — это они. Сотрудники, а не жители.",
+    accent: "cyan",
+  },
+  {
+    id: "art-dark-implants",
+    src: asset("/img/gallery/implants.webp"),
+    title: "Импланты вне реестра",
+    kind: "СЦЕНА",
+    caption:
+      "Мнемокассета, «третий глаз», каркас позвоночника — хром и углеволокно в холодном свете операционной.",
+    accent: "cyan",
+  },
+  {
+    id: "art-dark-weapons",
+    src: asset("/img/gallery/weapons.webp"),
+    title: "Стена арсенала",
+    kind: "СЦЕНА",
+    caption:
+      "Катана с едва заметной кромкой, излучатель «Глушь», «Стропа» — поцарапанный металл и промасленная ткань.",
+    accent: "amber",
+  },
+  {
+    id: "art-dark-iskin",
+    src: asset("/img/gallery/artefact-iskin.webp"),
+    title: "Фрагмент Искина",
+    kind: "СЦЕНА",
+    caption:
+      "Треснувшее ядро на чёрной ткани: цепи внутри ещё светят и медленно гаснут. Артефакт, за которым охотятся все.",
+    accent: "magenta",
+  },
+  {
+    id: "art-dark-daro",
+    src: asset("/img/gallery/daro-portrait.webp"),
+    title: "Даро · тёмный портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Катана, дождь и тень, которая двигается сама. Граница между ними тоньше с каждым боем.",
+    accent: "cyan",
+  },
+  {
+    id: "art-dark-ohotnik",
+    src: asset("/img/gallery/ohotnik-portrait.webp"),
+    title: "Резонансный Охотник · тёмный портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Янтарные линии имплантов на шее и виске. Из всего прошлого — два осколка: имя Алексей и чужое «Даро» в голове.",
+    accent: "amber",
+  },
+  {
+    id: "art-dark-skorpion",
+    src: asset("/img/gallery/skorpion-portrait.webp"),
+    title: "Лорд Скорпион",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Хром на челюсти и холодный взгляд из индустриального тронного зала: давление открытой силой — его половина власти.",
+    accent: "magenta",
+  },
+  {
+    id: "art-dark-nemezida",
+    src: asset("/img/gallery/nemezida-portrait.webp"),
+    title: "Немезида · тёмный портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Машина, из которой сделали охотницу на её бывших союзников. Память отнята — но не стёрта до конца.",
+    accent: "magenta",
+  },
 ];

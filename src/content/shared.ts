@@ -22,13 +22,13 @@ export function asset(path: string): string {
 /* Широкие кадры-сцены для страниц разделов. */
 export const VISUALS = {
   city: asset("/covers/hero-city.png"),
-  world: asset("/img/scenes/world.webp"),
-  implants: asset("/img/scenes/implants.webp"),
-  armory: asset("/img/scenes/armory.webp"),
+  world: asset("/img/gallery/megapolis-dark.webp"),
+  implants: asset("/img/gallery/implants.webp"),
+  armory: asset("/img/gallery/weapons.webp"),
   story: asset("/img/scenes/story.webp"),
   excerpts: asset("/img/scenes/scene-terminal.webp"),
   characters: asset("/img/scenes/scene-dossier.webp"),
-  corporations: asset("/img/scenes/scene-council.webp"),
+  corporations: asset("/img/gallery/higama-towers.webp"),
   map: asset("/img/scenes/scene-grid.webp"),
 } as const;
 

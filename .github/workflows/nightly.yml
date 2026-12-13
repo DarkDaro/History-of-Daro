@@ -1,0 +1,89 @@
+name: Nightly regression
+
+# Ночной полный регресс (с59, решение автора): браузерные приёмки
+# на свежесобранном сайте по расписанию. Компенсирует то, что в
+# Tests-воркфлоу браузерные приёмки теперь пропускаются для
+# md-пушей: раз в сутки полный прогон независимо от пушей.
+# При красном — открывается/обновляется issue «nightly: регресс красный»
+# (закрытие отложенного BACKLOG п. 52 — уведомление при красном CI).
+# Успех — без действий: зеленый прогон виден в Actions.
+
+on:
+  schedule:
+    - cron: '30 3 * * *' # 03:30 UTC = 06:30 МСК
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-regression
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: ./.github/actions/setup-build
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Static build
+        run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: /History-of-Daro
+          NEXT_PUBLIC_SITE_URL: https://darkdaro.github.io/History-of-Daro
+
+      # Полный регресс: smoke + все браузерные приёмки + RMS.
+      # Серверы приёмки скрипт поднимает сам (ensureServerSync).
+      - id: regress
+        name: Full audio/UX regression
+        run: |
+          set -o pipefail
+          bash scripts/audit-regress.sh 2>&1 | tee /tmp/regress.log
+        # pipefail: exit-код audit-regress.sh гейтит шаг, tee — только лог.
+
+      - name: Open or update issue on failure
+        if: failure()
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const title = 'nightly: полный регресс красный';
+            const sha = context.sha.slice(0, 7);
+            const runUrl = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+            const tail = require('fs').readFileSync('/tmp/regress.log', 'utf8')
+              .split('\n').filter((l) => /FAIL|failed|Error/i.test(l)).slice(-15).join('\n');
+            const body = [
+              `Ночной полный регресс упал на \`${sha}\` (${new Date().toISOString()}).`,
+              ``,
+              `[Лог прогона](${runUrl})`,
+              ``,
+              '```',
+              tail || '(FAIL-строки не найдены в хвосте лога — смотри лог целиком)',
+              '```',
+              ``,
+              'Закрыть issue после зелёного перегона (вручную или следующим зелёным nightly).',
+            ].join('\n');
+            const issues = await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', per_page: 100,
+            });
+            const existing = issues.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.number, body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner, repo, title, body, labels: ['nightly', 'ci'],
+              });
+            }

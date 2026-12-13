@@ -2,6 +2,9 @@ name: Deploy to GitHub Pages
 
 # Автодеплой статической версии сайта на GitHub Pages.
 # Pages включается автоматически (enablement: true в configure-pages).
+# Все actions запинены по SHA коммитов (с59, supply-chain): теги
+# @v4/@v12 двигаются, SHA неизменяем. Обновление — новая пара
+# «SHA # версия» с коммитом.
 #
 # Апгрейд 2026-12-05 по внешнему CI/CD-аудиту (файл CI-CD-AUDIT-REPORT.md):
 # npm ci + кэш npm, .nvmrc, actionlint (warn), очистка перед сборкой,
@@ -37,7 +40,7 @@ jobs:
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # workflow_run: собираем именно тот коммит, что прошёл Tests
           # (без ref чекаут взял бы актуальный main — рассинхрон).
@@ -49,7 +52,7 @@ jobs:
       # Линт самих workflow-файлов: только предупреждает (continue-on-error),
       # сборку не ломает (решение по аудиту: подстраховка, не гейт).
       - name: Lint GitHub Actions workflows
-        uses: reviewdog/action-actionlint@v1
+        uses: reviewdog/action-actionlint@63472f129a96809089d4399247e62e489ab2d3ec # v1
         with:
           reporter: github-check
         continue-on-error: true
@@ -125,7 +128,7 @@ jobs:
           echo "FAIL: сервер не поднялся за 30 с"; exit 1
 
       - name: Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12
         with:
           urls: |
             http://localhost:3000/${{ github.event.repository.name }}/
@@ -137,11 +140,11 @@ jobs:
       - name: Add .nojekyll
         run: touch out/.nojekyll
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         with:
           enablement: true
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: out
 
@@ -153,4 +156,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

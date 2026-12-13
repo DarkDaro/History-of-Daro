@@ -3,6 +3,16 @@ name: Tests
 # Проверочный CI: типы, линт, статическая сборка и smoke-тесты
 # на каждый push в main и на PR. Деплой (deploy.yml) остаётся
 # отдельным пайплайном; здесь — только зелёная/красная планка.
+#
+# Апгрейд 2026-12-13 (с59, решение автора по 6 идеям):
+# 1. actions запинены по SHA (supply-chain: тег @v4 двигается, SHA нет);
+#    версия в комментарии у каждого uses.
+# 2. Браузерные приёмки разбиты на 2 параллельных джоба
+#    (audio-verify / ui-verify) — меньше суммарное ожидание.
+# 3. Кэш .next/cache — сборка заметно быстрее прогонов подряд.
+# 4. paths-фильтр: правки только *.md не гоняют браузерные приёмки.
+#    checks идут всегда: деплой гейтится на «Tests success», пропуск
+#    всего воркфлоу для md-пушей блокировал бы workflow_run-гейт.
 
 on:
   push:
@@ -19,11 +29,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Есть ли в пуше правки кроме *.md — гейт для браузерных джобов.
+  # Без сторонних экшенов: compareCommits по before..head (push) или
+  # base..head (PR). Новая ветка/ручной запуск = считаем код (консервативно).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - id: filter
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            let files = ['x'];
+            try {
+              if (context.payload.pull_request) {
+                const res = await github.rest.pulls.listFiles({
+                  owner, repo,
+                  pull_number: context.payload.pull_request.number,
+                  per_page: 100,
+                });
+                files = res.data.map((f) => f.filename);
+              } else if (context.payload.before && context.payload.before !== '0000000000000000000000000000000000000000') {
+                const res = await github.rest.repos.compareCommitsWithBasehead({
+                  owner, repo,
+                  basehead: `${context.payload.before}...${context.sha}`,
+                  per_page: 100,
+                });
+                files = res.data.files.map((f) => f.filename);
+              }
+            } catch (e) {
+              core.warning(`paths-фильтр не смог получить diff: ${e.message}; гоняем приёмки`);
+            }
+            const code = files.some((f) => !f.endsWith('.md'));
+            core.setOutput('code', String(code));
+            core.info(`code=${code} (файлов: ${files.length})`);
+
   checks:
     runs-on: ubuntu-latest
     steps:
       # Локальной composite action нужен чекаут до вызова.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Composite action (п. 16 аудита): Node + npm ci одним шагом.
       - uses: ./.github/actions/setup-build
@@ -31,11 +78,20 @@ jobs:
       - name: TypeScript (tsc --noEmit)
         run: npx tsc --noEmit
 
-      - name: Unit-тесты (п. 66)
-        run: node scripts/unit-tests.mjs
+      - name: Unit-тесты
+        run: npm run test
 
       - name: ESLint
         run: npm run lint
+
+      # Кэш сборки Next: сборка переиспользует компиляцию модулей
+      # между прогонами (заметно быстрее при частых пушах).
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-
 
       - name: Static build
         run: npm run build:static
@@ -45,39 +101,38 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /History-of-Daro
           NEXT_PUBLIC_SITE_URL: https://darkdaro.github.io/History-of-Daro
 
-      # Артефакт out/ — аудио-джоб берёт его вместо повторной сборки
-      # (п. 16 аудита, С1). Имя — с run_id, чтобы не столкнуться с PR.
-      - uses: actions/upload-artifact@v4
+      # Артефакт out/ — браузерные джобы берут его вместо повторной
+      # сборки (п. 16 аудита, С1). Имя — с run_id, чтобы не столкнуться с PR.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: out-${{ github.run_id }}
           path: out
           retention-days: 1
 
-      - name: Smoke (32 проверки по out/)
+      - name: Smoke (приёмка по out/)
         run: npm run smoke
 
   # Браузерная приёмка аудио: пух рендерится в OfflineAudioContext,
   # RMS каждого сэмпла/петли проверяется в headless-Chromium.
-  # Сборка не повторяется — берём артефакт out/ из checks (п. 16, С1);
-  # сами аудиофайлы verify читает с диска из public/.
+  # Сборка не повторяется — артефакт out/ из checks (п. 16, С1).
+  # Пропускается, если в пуше только *.md (paths-фильтр).
   audio-verify:
-    needs: checks
+    needs: [checks, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      # Локальной composite action нужен чекаут до вызова.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      # Composite action (п. 16 аудита): Node + npm ci одним шагом.
       - uses: ./.github/actions/setup-build
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: out-${{ github.run_id }}
           path: out
 
       # Кэш браузера Playwright: скачивание ~125 МБ на каждый прогон —
       # самый дорогой шаг джоба (с59). Ключ — версия пакета в lock.
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('**/package-lock.json') }}
@@ -87,12 +142,6 @@ jobs:
 
       - name: Verify audio RMS (47 сэмплов + петли)
         run: node scripts/verify-audio-rms.cjs
-
-      # Браузерные приёмки (аудит 2026-12-12, P1): раньше в CI запускалась
-      # только одна из семи verify-*, остальные гейтнули только локальную
-      # «полную регрессию». Все семь на одном Chromium и артефакте out/.
-      - name: Verify runtime (console/404-гейт)
-        run: node scripts/verify-runtime.cjs
 
       - name: Verify SFX (каталог и витрина)
         run: node scripts/verify-sfx.cjs
@@ -105,6 +154,32 @@ jobs:
 
       - name: Verify mixer (микшер)
         run: node scripts/verify-mixer.cjs
+
+  # Интерфейсные браузерные приёмки (не аудио): параллельно audio-verify.
+  ui-verify:
+    needs: [checks, changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: ./.github/actions/setup-build
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: out-${{ github.run_id }}
+          path: out
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify runtime (console/404-гейт)
+        run: node scripts/verify-runtime.cjs
 
       - name: Verify hero-type (печатная машинка)
         run: node scripts/verify-hero-type.cjs

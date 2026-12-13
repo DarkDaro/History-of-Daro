@@ -28,6 +28,11 @@ export interface Excerpt {
   sections: ExcerptSection[];
   terminalQuote: { text: string; source: string };
   note?: string;
+  /* RSS (с56): канон-дата публикации «YYYY-MM-DD» и аудиоверсия —
+     заполняются автором; пусто = поля в фиде не выводятся. */
+  published?: string;
+  audioUrl?: string;
+  audioBytes?: number;
 }
 
 export const EXCERPTS: Excerpt[] = [

@@ -25,6 +25,11 @@ export interface Book {
   acts?: BookAct[];
   facts: { label: string; value: string }[];
   terminalQuote: { text: string; source: string };
+  /* RSS (с56): канон-дата выхода «YYYY-MM-DD» и аудиоверсия —
+     заполняются автором; пусто = поля в фиде не выводятся. */
+  published?: string;
+  audioUrl?: string;
+  audioBytes?: number;
 }
 
 export const BOOKS: Book[] = [

@@ -33,6 +33,11 @@ export interface Chronicle {
   terminalQuote: { text: string; source: string };
   /** Реконструкция сцены (широкий кадр) — если визуал восстановлен. */
   cover?: string;
+  /* RSS (с56): канон-дата публикации «YYYY-MM-DD» и аудиоверсия —
+     заполняются автором; пусто = поля в фиде не выводятся. */
+  published?: string;
+  audioUrl?: string;
+  audioBytes?: number;
 }
 
 export const CHRONICLES: Chronicle[] = [

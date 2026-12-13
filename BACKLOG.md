@@ -208,7 +208,7 @@ JSON-LD, smoke, линтер в CI); замер прод-страниц — 60�
 | 49 | Звук печатной машинки (hero) | Аудит сайта; sfx kind «type» в системе есть | ✅ `b9f73b9` — JS-драйвер hero-строки: тики type-hard/soft по символу (заглавные/цифры/знаки — акцентный hard), вердикт по темпу: три вкуса в микшере «Эфира» (slow/mid/fast, daro-type-tempo, пробный залп при выборе, смена на лету); без JS/lite/reduced-motion — прежняя CSS-ветка без звука |
 | 50 | Оглавление (TOC со scroll-spy) для длинных фрагментов | Аудит сайта; у читалки длинных эпизодов нет навигации по секциям | ✅ `4c4b54f` — ExcerptToc: нумерованные ссылки, scroll-spy подсветка, клик — smooth-переход |
 | 51 | Бейдж статуса деплоя в README.md | CI/CD-аудит; дешёвое, видно гостям репо | ✅ `951752d` — бейдж workflow «Deploy to GitHub Pages» под заголовком README |
-| 52 | Issue-on-failure при красном CI | CI/CD-аудит | ☐ отложено: сторонний экшен — пин по SHA; статус и так виден в Actions |
+| 52 | Issue-on-failure при красном CI | CI/CD-аудит | ◑ с59: ночная приёмка `nightly.yml` (полный регресс, 06:30 МСК) открывает/комментирует issue при красном — закрывает суть пункта; issue-on-failure для Tests остаётся отложенным (статус виден в Actions) |
 | 53 | Visual regression в CI (Playwright) | CI/CD-аудит | ☐ отложено: минуты раннеров; локальные shot-*.cjs покрывают приёмку чанков |
 | 54 | Декомпозиция page.tsx (34.5 KB → components/home/) и разрезка globals.css (34 KB) | Аудит сайта; читаемость | ◑ page.tsx ✅ `412a719` (components/home/, с48); globals.css — отложено автором 2026-12-12 (риск слоёв Tailwind v4) |
 | 55 | next-auth v4 → v5 | Аудит сайта | ☐ отложено: Фаза 2 (BACKEND-PLAN), сейчас не активен — обновлять нечего |
@@ -237,6 +237,7 @@ JSON-LD, smoke, линтер в CI); замер прод-страниц — 60�
 | 64 | Лимит кэша витрины + лимит полифонии SFX | ✅ `39012c6` |
 | 65 | Автотест фактического звучания (OfflineAudioContext) | ✅ `b79d08a` — verify-audio-rms.cjs |
 | 66 | Расширение CI-автотестов (GitHub Actions) | Tests-воркфлоу есть (`tests.yml`: tsc/eslint/build/smoke); добавить: unit-тесты lib (audio-dsp, sfx-catalog), прогон verify-аудио в Actions, навигационные тесты шапки (fallback, активные состояния) | ✅ `acec0c3` — unit-tests.mjs (19 проверок: stripBasePath, каталог↔пакет, sfx try/catch, navFallback, границы sw.js) + job audio-verify (verify-audio-rms в headless-Chromium) |
+| 67 | Ревизия правил на свежесть раз в 10 сессий | Урок с59: ci-gates.md протух на год (несуществующие скрипты/воркфлоу, конфликт с AGENTS). Раз в 10 сессий — сверка rules-kit с фактическими командами и путями | ☐ аларм в SESSIONS: счётчик сессий с 59 |
 
 ## Сессия 34–37 — 2026-12-08: аудит аудио-движка и укрепление приёмок
 

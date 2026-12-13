@@ -1948,3 +1948,18 @@ UUID-чекпоинт песочницы 63cb978 с автором Z User <z@con
 откат — reflog ~90 дней). Проверка: Z User — 0 во всех ссылках.
 Превентивно: workflow.md §2 — проверка git identity в чек-листе
 старта сессии.
+
+Реализация шести идей (с59, решение автора «погнали все»):
+1) audio-verify разбит на параллельные audio-verify/ui-verify
+   (общая сборка из артефакта, кэш Playwright в каждом);
+2) кэш .next/cache в checks; 3) paths-фильтр job'ом `changes`
+   (github-script, compareCommitsWithBasehead/pulls.listFiles;
+   только *.md → браузерные приёмки пропускаются, checks всегда —
+   workflow_run-гейт деплоя цел); 4) все actions в tests.yml,
+   deploy.yml и composite setup-build запинены по SHA коммитов
+   (теги двигаются — supply-chain; версии в комментариях, SHA взяты
+   через API из тегов); 5) nightly.yml — полный регресс 06:30 МСК,
+   при красном issue «nightly: полный регресс красный» с хвостом
+   лога (закрытие сути п. 52); 6) BACKLOG п. 67 — ревизия правил
+   раз в 10 сессий. Снапшот: backup/ci-speed-sha-3414699 +
+   snap-ci-speed-2026-12-13.

@@ -47,6 +47,7 @@ export const CHRONICLES: Chronicle[] = [
     title: "Побег и охота за ответами",
     subtitle: "Флешбек: Резонансный Охотник",
     status: "Файл восстановлен",
+    published: "2026-11-24", // дата записи в ленте (с56)
     accent: "amber",
     sourceLabel: "личный журнал объекта «РХ» · расшифровка 87%",
     cover: asset("/img/scenes/pobeg.webp"),

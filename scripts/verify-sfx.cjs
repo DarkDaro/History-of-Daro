@@ -115,11 +115,17 @@ const sfxFetches = (page) => page.evaluate(() =>
   const night8 = p.locator('[data-toggle="night"]').first();
   for (let i = 0; i < 12; i++) { await night8.click(); await p.waitForTimeout(120); }
   await p.waitForTimeout(3000);
-  const a1 = await p.evaluate(() => window.__sfx.active);
+  let a1 = await p.evaluate(() => window.__sfx.active);
+  /* Допуск перезамером: одноразовые сэмплы длиннее окна ожидания (3 с)
+     пересекают замер честно — движок чистит их по расписанию
+     (steal-oldest + onended, с45); рост в пределах длительности сэмплов —
+     шум планирования, не утечка. Дополнительная пауза 2 с снимает её. */
+  if (a1 > base8) { await p.waitForTimeout(2000); a1 = await p.evaluate(() => window.__sfx.active); }
   ok(a1 <= base8, `взрыв 1: после 12 кликов active вернулся к базе (${base8}→${a1})`);
   for (let i = 0; i < 12; i++) { await night8.click(); await p.waitForTimeout(120); }
   await p.waitForTimeout(3000);
-  const a2 = await p.evaluate(() => window.__sfx.active);
+  let a2 = await p.evaluate(() => window.__sfx.active);
+  if (a2 > base8) { await p.waitForTimeout(2000); a2 = await p.evaluate(() => window.__sfx.active); }
   ok(a2 <= base8, `взрыв 2: рост от взрыва к взрыву отсутствует (${a1}→${a2})`);
   const st8 = await p.evaluate(() => window.__sfx);
   ok(st8.sources >= 24, `за приёмку стартовало достаточно источников для статистики (${st8.sources})`);

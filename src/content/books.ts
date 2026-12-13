@@ -39,6 +39,7 @@ export const BOOKS: Book[] = [
     volume: "ТОМ I",
     title: "Красный сдвиг",
     status: "Готов к публикации",
+    published: "2026-10-31", // дата записи досье в ленте (с56)
     accent: "cyan",
     cover: asset("/covers/book1.png"),
     pages: "512 стр.",
@@ -67,6 +68,7 @@ export const BOOKS: Book[] = [
     volume: "ТОМ II",
     title: "Стеклянные небеса",
     status: "Завершён · редактура",
+    published: "2026-11-10", // дата записи досье в ленте (с56)
     accent: "magenta",
     cover: asset("/covers/book2.png"),
     pages: "608 стр.",
@@ -129,6 +131,7 @@ export const BOOKS: Book[] = [
     volume: "ТОМ III",
     title: "Пепел и неон",
     status: "В работе",
+    published: "2026-12-01", // дата записи досье в ленте (с56)
     accent: "amber",
     cover: asset("/covers/book3.png"),
     pages: "анонс",

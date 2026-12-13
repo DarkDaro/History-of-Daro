@@ -70,6 +70,19 @@ const ok = (c, m) => {
       pageErrors.push(`goto: ${String(e).slice(0, 160)}`);
     }
 
+    /* с56: отладочный хук аудио-ядра доступен и отвечает валидным снимком */
+    try {
+      const hook = await page.evaluate(() => {
+        const f = window.__daroAudioDebug;
+        if (typeof f !== "function") return null;
+        const info = f();
+        return info && typeof info.volumes.master === "number" ? "ok" : null;
+      });
+      ok(hook === "ok", `${route}: __daroAudioDebug ${hook === "ok" ? "ок" : "недоступен или невалиден"}`);
+    } catch (e) {
+      ok(false, `${route}: __daroAudioDebug — ошибка вызова: ${String(e).slice(0, 120)}`);
+    }
+
     page.off("console", onConsole);
     page.off("pageerror", onPageError);
     page.off("response", onResponse);

@@ -96,6 +96,51 @@ export function audioRunning(): boolean {
 }
 
 /**
+ * с56 (аудит 2026-12-12, слепое пятно E): отладочный доступ к аудио-ядру.
+ * Снимок состояния только для чтения — ничего не создаёт и не будит.
+ * Экспортируется в консоль и приёмочные тесты через
+ * window.__daroAudioDebug() (вешается в CyberAmbient).
+ */
+export type AudioDebugInfo = {
+  hasContext: boolean;
+  contextState: AudioContextState | null;
+  sampleRate: number | null;
+  running: boolean;
+  muted: boolean;
+  volumes: Record<VolumeKey, number>;
+  masterLevel: number;
+};
+
+export function audioDebugInfo(): AudioDebugInfo {
+  const ac: AudioContext | null = ctx;
+  // пик мастер-шины за последнее окно анализатора (0 — тишина/нет звука)
+  let masterLevel = 0;
+  const an = masterAnalyser();
+  if (an) {
+    const buf = new Float32Array(an.fftSize);
+    an.getFloatTimeDomainData(buf);
+    for (let i = 0; i < buf.length; i += 1) {
+      const v = Math.abs(buf[i]);
+      if (v > masterLevel) masterLevel = v;
+    }
+  }
+  return {
+    hasContext: ac !== null,
+    contextState: ac ? ac.state : null,
+    sampleRate: ac ? ac.sampleRate : null,
+    running: audioRunning(),
+    muted: isMuted(),
+    volumes: {
+      master: getVolume("master"),
+      ambience: getVolume("ambience"),
+      music: getVolume("music"),
+      ui: getVolume("ui"),
+    },
+    masterLevel,
+  };
+}
+
+/**
  * Вернуть общий контекст, создав при необходимости.
  * Вне браузера — null. Вызов из обработчика жеста гарантирует
  * resume; из прочих событий контекст может остаться suspended —

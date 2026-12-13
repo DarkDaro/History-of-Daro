@@ -6,6 +6,7 @@ import { Radio, SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import {
   applyDayPreset,
   applyNightPreset,
+  audioDebugInfo,
   busInput,
   ensureAudioContext,
   getVolume,
@@ -15,6 +16,7 @@ import {
   setMuted,
   setVolume,
   VOL_DEFAULTS,
+  type AudioDebugInfo,
   type VolumeKey,
 } from "@/lib/audio-engine";
 import { createMusicLayer, themeForPathname } from "@/lib/audio-themes";
@@ -399,6 +401,17 @@ export function CyberAmbientButton() {
   useEffect(() => {
     const raf = requestAnimationFrame(() => setSupported(AUDIO_OK));
     return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // с56 (аудит, слепое пятно E): отладочный доступ к аудио-ядру для
+  // приёмочных тестов и консоли — window.__daroAudioDebug().
+  // Только чтение: снимок состояния движка, ничего не создаёт и не будит.
+  useEffect(() => {
+    const w = window as unknown as { __daroAudioDebug?: () => AudioDebugInfo };
+    w.__daroAudioDebug = audioDebugInfo;
+    return () => {
+      delete w.__daroAudioDebug;
+    };
   }, []);
 
   // с33: мьют — состояние читаем только после гидратации

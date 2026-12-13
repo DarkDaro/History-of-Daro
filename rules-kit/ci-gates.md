@@ -12,12 +12,24 @@
 
 ## 1. Обязательный пайплайн перед коммитом
 
+Набор зависит от типа правки (сверка с AGENTS.md Ядро 7, с59):
+
 ```bash
-node scripts/check-links.mjs      # ссылки, якоря, картинки
-python3 scripts/check-slop.py .   # стоп-лист, плейсхолдеры, следы
+# правки md/README (метафайлы, правила):
+python3 rules-kit/scripts/check-slop.py --ignore archive
+node scripts/check-content.mjs
+
+# правки кода/контента — то же плюс полный набор:
+npx tsc --noEmit
+npm run lint
+npm run test            # unit-приёмки (scripts/unit-tests.mjs)
+npm run build:static
+npm run smoke
+
+# правки аудио/движка звука — плюс полный регресс:
+bash scripts/audit-regress.sh
 ```
 
-- Для правок только `*.md` (метафайлы, правила) — пайплайн не нужен.
 - Всё подсветившееся чинится ДО коммита, а не «поправлю потом».
 - Пайплайн фиксирован и не обсуждается на ходу: менять его —
   отдельный чанк `инфра:`.
@@ -48,7 +60,7 @@ python3 scripts/check-slop.py .   # стоп-лист, плейсхолдеры,
 ```bash
 python3 -m http.server 8000 --directory out
 # в другом терминале:
-for p in / /about /gallery; do curl -s -o /dev/null -w "%{http_code} $p\n" http://localhost:8000$p; done
+for p in / /books /gallery; do curl -s -o /dev/null -w "%{http_code} $p\n" http://localhost:8000$p; done
 ```
 
 Все проверенные маршруты — 200; ключевые страницы открываются глазами:
@@ -56,10 +68,10 @@ for p in / /about /gallery; do curl -s -o /dev/null -w "%{http_code} $p\n" http:
 
 ## 4. Гейт в CI
 
-`.github/workflows/deploy-pages.yml` (готовый — в `examples/`):
+`.github/workflows/deploy.yml` (гейт: деплой по `workflow_run` после зелёного Tests):
 
 1. чек-аут репозитория;
-2. гейты: `check-links.mjs` + `check-slop.py` — падение ломает деплой;
+2. гейты: check-content + check-slop в Tests-воркфлоу; деплой стартует только после зелёного Tests;
 3. сборка чистой копии сайта в `out/` (исключения служебных папок
    зашиты явно — это и защита от утечки `rules/`, `scripts/` на прод);
 4. публикация `out/` на GitHub Pages.
@@ -69,6 +81,12 @@ for p in / /about /gallery; do curl -s -o /dev/null -w "%{http_code} $p\n" http:
 1. Проверить CI по SHA (`gh run list` или API check-runs); первый
    ответ часто `pending` → пауза 45–75 секунд, повтор. Красный CI =
    чанк не закрыт, следующий чанк не начинается.
+   **Мобильный режим (решение автора 2026-12-13):** если ожидание
+   CI невозможно (автор с телефона), после зелёных локальных
+   проверок агент пушит и отчитывается сразу; CI-статус добирается
+   в начале следующей сессии. Красный CI не теряется: пометка в
+   хвосте SESSIONS с SHA, чинится первым чанком. Прод защищён
+   независимо от агента: deploy.yml не публикует без зелёного Tests.
 2. **Живая сверка прода.** Открыть опубликованный сайт, проверить
    именно то, что менялось, плюс дым: главная, одна внутренняя,
    картинка, консоль. «Запушил — значит работает» не считается.

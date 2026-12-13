@@ -88,6 +88,7 @@ npm run dev           # живой просмотр → http://localhost:3000
 npm run build:static  # статика для GitHub Pages → out/
 npm run build         # standalone-сервер; запуск: npm run start
 npm run smoke         # приёмка статики: маршруты + sitemap/robots/manifest
+npm run test          # unit-приёмки (шапка, карточки, эффекты) — scripts/unit-tests.mjs
 npm run lint          # ESLint
 node scripts/check-content.mjs   # линтер контента: слаги, ссылки, sitemap
 ```

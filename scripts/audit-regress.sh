@@ -16,7 +16,7 @@ npm run lint >/tmp/lint.log 2>&1 && echo "lint: 0" || { echo "lint FAIL"; tail -
 npm run build:static >/tmp/build.log 2>&1 && echo "build: ok" || { echo "build FAIL"; tail -4 /tmp/build.log; exit 1; }
 npm run smoke >/tmp/smoke.log 2>&1 && tail -1 /tmp/smoke.log || { echo "smoke FAIL"; tail -4 /tmp/smoke.log; exit 1; }
 
-for s in verify-audio-rms verify-sfx verify-sounds verify-amb-loop verify-mixer verify-hero-type verify-night-sync; do
+for s in verify-audio-rms verify-runtime verify-sfx verify-sounds verify-amb-loop verify-mixer verify-hero-type verify-night-sync; do
   echo "== $s"
   node scripts/$s.cjs 2>&1 | tail -2
 done

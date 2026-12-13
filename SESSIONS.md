@@ -1795,3 +1795,31 @@ Next только по security-адвайзори).
    verify-night-sync +3 (итого 14 PASS).
 5. Гейты: tsc 0, lint 0, unit OK, build:static OK, smoke 34/34,
    регрессия 7/7.
+
+## Сессия 55 — 2026-12-13: безопасность npm, OG-карточки, рантайм-гейт, арт-пак
+
+Режим: тяжёлые браузерные приёмки пропущены локально (запрос автора —
+10 минут ждать слишком долго), только быстрые гейты; полный набор на
+пуши прогнал CI.
+
+1. **npm audit закрыт — 0 vulnerabilities** (5534c4e, e9c3efb):
+   cross-spawn critical, цепочка minimatch/typescript-eslint, патч
+   Next 16.4.3→16.5.1 по 7 moderate-адвайзори (тот случай «только по
+   advisori»); sharp 0.34→0.35.6 — последняя high (используется только
+   в optimize-images.mjs; API-смок SVG→webp). Хвост аудита 2026-12-12
+   §9 снят полностью.
+2. **OG-карточки** (b3f7d7d, §10.6): /quiz — og-characters, /press-kit —
+   og-author; в out og:image с basePath подтверждён.
+3. **Рантайм-гейт verify-runtime** (dd0f479, §10.3): статус 200,
+   console.error/pageerror/≥400/упавшие запросы на 4 маршрутах; шаг в
+   tests.yml и в цикл audit-regress.sh; заодно chromium 1255 в кэш.
+4. **Арт-пак «тёмный реализм»** (664f6ae, запрос автора): 16 картинок
+   по канону (портреты Даро/Охотник/Скорпион/Немезида, мегаполис,
+   башни Хи-Гамы, Котёл, ховеркар, дроны, «Каратель», «Тяжёлый страж»,
+   синтетики, кибернеты, импланты, арсенал, фрагмент Искина);
+   public/img/gallery/*.webp, GALLERY +16, VISUALS: world/implants/
+   armory/corporations на новые баннеры (старые арты не удалены);
+   генератор scripts/gen-art.sh (CLI z-ai; генерация шла батчами —
+   первый прогон оборвался отменой контекста, повторный дозаполнил).
+5. Гейты на каждом чанке: tsc 0, lint 0, unit OK, build:static OK,
+   smoke 34/34, verify-runtime 20/20 PASS, check-content OK.

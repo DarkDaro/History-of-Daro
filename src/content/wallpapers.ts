@@ -47,15 +47,26 @@ export const WALLPAPERS: Wallpaper[] = [
   { galleryId: "art-scene-conveyor", desktop: "/wallpapers/wp-desktop-conveyor.webp" },
   { galleryId: "art-scene-skybridge", desktop: "/wallpapers/wp-desktop-skybridge.webp" },
   /* — телефон: портреты — */
-  { galleryId: "art-raiden", phone: "/wallpapers/wp-phone-daro.webp" }, // с60: прежний портрет Даро — теперь Райден
+  { galleryId: "art-raiden", phone: "/wallpapers/wp-phone-raiden.webp" }, // с63: обои перегенерированы под портрет с62
   { galleryId: "art-konrad", phone: "/wallpapers/wp-phone-ohotnik.webp" }, // прежний Охотник — Конрад
   { galleryId: "art-sena", phone: "/wallpapers/wp-phone-lina.webp" }, // прежняя Лина — Сена
-  { galleryId: "art-aya", phone: "/wallpapers/wp-phone-aya.webp" },
-  { galleryId: "art-jack", phone: "/wallpapers/wp-phone-jack.webp" },
-  { galleryId: "art-raiz", phone: "/wallpapers/wp-phone-raiz.webp" },
+  { galleryId: "art-aya", phone: "/wallpapers/wp-phone-aya.webp" }, // с63: тёмный реализм с62
+  { galleryId: "art-jack", phone: "/wallpapers/wp-phone-jack.webp" }, // с63: тёмный реализм с62
+  { galleryId: "art-raiz", phone: "/wallpapers/wp-phone-raiz.webp" }, // с63: тёмный реализм с62
   { galleryId: "art-nazar", phone: "/wallpapers/wp-phone-skorpion.webp" }, // прежний Скорпион — Назар
   { galleryId: "art-berginator", phone: "/wallpapers/wp-phone-berginator.webp" },
   { galleryId: "art-darkdarus", phone: "/wallpapers/wp-phone-darkdarus.webp" },
+  /* — телефон: тёмные портреты с55 и догенерированные с61 (с63) — */
+  { galleryId: "art-dark-daro", phone: "/wallpapers/wp-phone-daro-dark.webp" },
+  { galleryId: "art-dark-lina", phone: "/wallpapers/wp-phone-lina-dark.webp" },
+  { galleryId: "art-dark-ohotnik", phone: "/wallpapers/wp-phone-ohotnik-dark.webp" },
+  { galleryId: "art-dark-skorpion", phone: "/wallpapers/wp-phone-skorpion-dark.webp" },
+  { galleryId: "art-dark-nemezida", phone: "/wallpapers/wp-phone-nemezida.webp" }, // файл был собран с60, запись подключена с63
+  { galleryId: "art-hugo", phone: "/wallpapers/wp-phone-hugo.webp" },
+  { galleryId: "art-robert", phone: "/wallpapers/wp-phone-robert.webp" },
+  { galleryId: "art-vins", phone: "/wallpapers/wp-phone-vins.webp" },
+  { galleryId: "art-maksimus", phone: "/wallpapers/wp-phone-maksimus.webp" },
+  { galleryId: "art-utilizator", phone: "/wallpapers/wp-phone-utilizator.webp" },
   /* — телефон: обложки томов — */
   { galleryId: "art-tom-1", phone: "/wallpapers/wp-phone-tom1.webp" },
   { galleryId: "art-tom-2", phone: "/wallpapers/wp-phone-tom2.webp" },

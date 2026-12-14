@@ -3,7 +3,7 @@ import { ACCENT_TEXT, ACCENT_BORDER, ACCENT_LINE } from "@/lib/accents";
 import Link from "next/link";
 import { CrossLinks, PageHero, SectionHeading } from "@/components/blocks";
 import { Reveal } from "@/components/cyber";
-import { GLOSSARY, GLOSSARY_PLANNED, type Accent } from "@/lib/content";
+import { GLOSSARY, type Accent } from "@/lib/content";
 
 export const metadata: Metadata = {
   openGraph: {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
   title: "Глоссарий",
   description:
-    "Словарь мира «Истории Даро»: общий язык жанра, знакомые слова со сдвигом смысла, собственные термины Хи-Мигаты и имена проектов. Версия 1.0 — редакция автора.",
+    "Словарь мира «Истории Даро»: общий язык жанра, знакомые слова со сдвигом смысла, собственные термины Хи-Мигаты, имена проектов, бытовые реалии и сленг фракций. Версия 1.1 — редакция автора.",
   alternates: { canonical: "/glossary" },
 };
 
@@ -20,10 +20,10 @@ export default function GlossaryPage() {
   return (
     <main className="min-h-screen bg-[#05050a] text-white">
       <PageHero
-        kicker="Словарь мира · версия 1.0 · редакция автора"
+        kicker="Словарь мира · версия 1.1 · редакция автора"
         title="Глоссарий"
         glitch
-        lead="Город говорит на трёх языках сразу: общим языком жанра, знакомыми словами со сдвинутым смыслом — и собственным лексиконом реестров. Этот словарь собирает все три уровня, чтобы читатель, зашедший с середины, не тону в «Периметре Зеро», «Резонансе» и «балансе». Часть терминов публикуется впервые."
+        lead="Город говорит на шести слоях сразу: общим языком жанра, знакомыми словами со сдвинутым смыслом, собственным лексиконом реестров, именами операций, бытовыми реалиями — и сленгом фракций. Этот словарь собирает всё, чтобы читатель, зашедший с середины, не тону в «Периметре Зеро», «Резонансе» и «балансе». Часть терминов публикуется впервые."
         accent="cyan"
         breadcrumb={[{ href: "/glossary", label: "Глоссарий" }]}
       />
@@ -97,23 +97,6 @@ export default function GlossaryPage() {
           </div>
         </section>
       ))}
-
-      {/* готовится */}
-      <section className="relative border-t border-white/10 py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading kicker="Заявлено автором · записи появятся после редакции тома III" title="Готовится" num="05" accent="magenta" />
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {GLOSSARY_PLANNED.map((p) => (
-              <Reveal key={p.title}>
-                <div className="h-full border border-dashed border-white/20 bg-transparent p-6">
-                  <h3 className="font-display text-lg uppercase tracking-wide text-white/60">{p.title}</h3>
-                  <p className="font-cyber mt-3 text-sm leading-relaxed text-white/45">{p.note}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* финальная цитата */}
       <section className="relative border-t border-white/10 py-20 sm:py-24">

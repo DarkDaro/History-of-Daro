@@ -37,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      audio: ${{ steps.filter.outputs.audio }}
     steps:
       - id: filter
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
@@ -65,7 +66,20 @@ jobs:
             }
             const code = files.some((f) => !f.endsWith('.md'));
             core.setOutput('code', String(code));
-            core.info(`code=${code} (файлов: ${files.length})`);
+            // Звуковые приёмки — только когда менялось аудио-хозяйство
+            // (с59: audio-verify — самый дорогой джоб, ~4.5 мин). Пропуски
+            // страхует nightly: полный регресс раз в сутки.
+            const audioRe = [
+              /^public\/sfx\//,
+              /^src\/lib\/(audio-dsp|audio-engine|audio-themes|sfx-catalog|sfx-samples|sfx)\.ts$/,
+              /^src\/app\/sounds\//,
+              /^src\/components\/(ambient-audio|sounds-board)\.tsx$/,
+              /^scripts\/(verify-audio-rms|verify-sfx|verify-sounds|verify-amb-loop|verify-mixer|audit-regress)/,
+              /^(package\.json|package-lock\.json)$/,
+            ];
+            const audio = files.some((f) => audioRe.some((re) => re.test(f)));
+            core.setOutput('audio', String(audio));
+            core.info(`code=${code} audio=${audio} (файлов: ${files.length})`);
 
   checks:
     needs: changes
@@ -118,10 +132,11 @@ jobs:
   # Браузерная приёмка аудио: пух рендерится в OfflineAudioContext,
   # RMS каждого сэмпла/петли проверяется в headless-Chromium.
   # Сборка не повторяется — артефакт out/ из checks (п. 16, С1).
-  # Пропускается, если в пуше только *.md (paths-фильтр).
+  # Гоняется только при изменении аудио-хозяйства (с59) — самый
+  # дорогой джоб (~4.5 мин); пропуски страхует nightly.
   audio-verify:
     needs: [checks, changes]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.audio == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

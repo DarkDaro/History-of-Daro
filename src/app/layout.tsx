@@ -77,10 +77,10 @@ export const metadata: Metadata = {
       {
         // Относительный путь: Next.js соберёт абсолютный URL из metadataBase
         // (SITE_URL), а в CI он уже включает basePath project-сайта.
-        url: "/covers/hero-city.png",
+        url: "/covers/og-daro.jpg",
         width: 1344,
         height: 768,
-        alt: "Хи-Мигата — ночной неоновый мегаполис из цикла «История Даро»",
+        alt: "Даро на фоне неоновых башен Хи-Мигаты — герой цикла «История Даро»",
       },
     ],
   },
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} — цикл романов`,
     description:
       "Хи-Мигата, 2147 год: воздух и память продаются, а человек по имени Даро числится на балансе семи корпораций — и вышел из него.",
-    images: ["/covers/hero-city.png"],
+    images: ["/covers/og-daro.jpg"],
   },
   robots: {
     index: true,

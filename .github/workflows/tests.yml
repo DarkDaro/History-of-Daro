@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  issues: write # issue при красном Tests (BACKLOG п. 52, с59)
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -67,6 +68,8 @@ jobs:
             core.info(`code=${code} (файлов: ${files.length})`);
 
   checks:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' # md-only пуш — проверки не гоняются
     runs-on: ubuntu-latest
     steps:
       # Локальной composite action нужен чекаут до вызова.
@@ -186,3 +189,34 @@ jobs:
 
       - name: Verify night-sync (ночной пресет)
         run: node scripts/verify-night-sync.cjs
+
+  # Уведомление при красном Tests (BACKLOG п. 52, с59): issue с хешем
+  # и ссылкой на лог. Существующая открытая issue комментируется —
+  # не плодим дубли; закрывается вручную после зелёного перегона.
+  notify:
+    needs: [checks, audio-verify, ui-verify]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const title = 'tests: проверочный CI красный';
+            const sha = context.sha.slice(0, 7);
+            const runUrl = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `Tests упали на \`${sha}\` (${new Date().toISOString()}).\n\n[Лог прогона](${runUrl})\n\nКрасный CI = чанк не закрыт (AGENTS Ядро 7). Закрыть после зелёного перегона.`;
+            const jobs = await github.rest.actions.listJobsForWorkflowRun({
+              owner, repo, run_id: context.runId, per_page: 100,
+            });
+            const failed = jobs.data.jobs
+              .filter((j) => j.conclusion === 'failure')
+              .map((j) => `- ${j.name}`);
+            const full = [body, failed.length ? '\nУпавшие джобы:\n' + failed.join('\n') : ''].join('\n');
+            const issues = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+            const existing = issues.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: full });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body: full, labels: ['ci'] });
+            }

@@ -47,14 +47,13 @@ export const WALLPAPERS: Wallpaper[] = [
   { galleryId: "art-scene-conveyor", desktop: "/wallpapers/wp-desktop-conveyor.webp" },
   { galleryId: "art-scene-skybridge", desktop: "/wallpapers/wp-desktop-skybridge.webp" },
   /* — телефон: портреты — */
-  { galleryId: "art-daro", phone: "/wallpapers/wp-phone-daro.webp" },
-  { galleryId: "art-ohotnik", phone: "/wallpapers/wp-phone-ohotnik.webp" },
-  { galleryId: "art-lina", phone: "/wallpapers/wp-phone-lina.webp" },
+  { galleryId: "art-raiden", phone: "/wallpapers/wp-phone-daro.webp" }, // с60: прежний портрет Даро — теперь Райден
+  { galleryId: "art-konrad", phone: "/wallpapers/wp-phone-ohotnik.webp" }, // прежний Охотник — Конрад
+  { galleryId: "art-sena", phone: "/wallpapers/wp-phone-lina.webp" }, // прежняя Лина — Сена
   { galleryId: "art-aya", phone: "/wallpapers/wp-phone-aya.webp" },
-  { galleryId: "art-nemezida", phone: "/wallpapers/wp-phone-nemezida.webp" },
   { galleryId: "art-jack", phone: "/wallpapers/wp-phone-jack.webp" },
   { galleryId: "art-raiz", phone: "/wallpapers/wp-phone-raiz.webp" },
-  { galleryId: "art-skorpion", phone: "/wallpapers/wp-phone-skorpion.webp" },
+  { galleryId: "art-nazar", phone: "/wallpapers/wp-phone-skorpion.webp" }, // прежний Скорпион — Назар
   { galleryId: "art-berginator", phone: "/wallpapers/wp-phone-berginator.webp" },
   { galleryId: "art-darkdarus", phone: "/wallpapers/wp-phone-darkdarus.webp" },
   /* — телефон: обложки томов — */

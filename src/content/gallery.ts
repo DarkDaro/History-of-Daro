@@ -372,6 +372,15 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     accent: "amber",
   },
   {
+    id: "art-hugo",
+    src: asset("/img/chars/hugo.webp"),
+    title: "Хьюго · вне реестров",
+    kind: "ПОРТРЕТ",
+    caption:
+      "То же тело — другая запись. Под именем Хьюго объект «РХ» живёт вне схем: улыбка открытым лицом, которым у Охотника и не пахнет. Появляется там, где его не ждали.",
+    accent: "amber",
+  },
+  {
     id: "art-dark-skorpion",
     src: asset("/img/gallery/skorpion-portrait.webp"),
     title: "Лорд Скорпион",

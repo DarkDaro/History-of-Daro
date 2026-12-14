@@ -74,7 +74,8 @@ jobs:
           # (без ref чекаут взял бы актуальный main — рассинхрон).
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      # Composite action (п. 16 аудита): Node + npm ci одним шагом.
+      # Composite action (п. 16 аудита): Node + npm ci одним шагом
+      # (с59: дублирующий npm ci ниже удалён — установка была дважды).
       - uses: ./.github/actions/setup-build
 
       # Линт самих workflow-файлов: только предупреждает (continue-on-error),
@@ -87,9 +88,6 @@ jobs:
 
       - name: Lint content
         run: node scripts/check-content.mjs
-
-      - name: Install dependencies
-        run: npm ci # детерминированная установка строго по package-lock.json
 
       # Для project-сайта (<owner>.github.io/<repo>) нужен basePath = /<repo>.
       # Для пользовательского домена <owner>.github.io — basePath пустой.

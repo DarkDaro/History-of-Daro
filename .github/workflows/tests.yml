@@ -101,6 +101,12 @@ jobs:
       - name: ESLint
         run: npm run lint
 
+      # Линтер контента в Tests (с59): раньше гейтил только деплой —
+      # битые href/sitemap ловились после красного пуша, на этапе
+      # публикации, а не на этапе коммита.
+      - name: Lint content
+        run: node scripts/check-content.mjs
+
       # Кэш сборки Next: сборка переиспользует компиляцию модулей
       # между прогонами (заметно быстрее при частых пушах).
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4

@@ -17,8 +17,7 @@ export interface GalleryItem {
   accent: Accent;
 }
 
-export const GALLERY: GalleryItem[] = [
-  /* — сцены — */
+export const GALLERY: GalleryItem[] = [  /* — сцены — */
   {
     id: "art-city",
     src: asset("/covers/hero-city.png"),
@@ -226,117 +225,7 @@ export const GALLERY: GalleryItem[] = [
       "Транспортный поток верхних ярусов идёт по расписанию даже в дождь. Пешеходная галерея ниже — для тех, чей тариф не включает небо.",
     accent: "cyan",
   },
-  /* — портреты — */
-  {
-    id: "art-daro",
-    src: asset("/img/chars/daro.webp"),
-    title: "Николас / Даро",
-    kind: "ПОРТРЕТ",
-    caption: "«Я не вторая личность. Я — тот, кто остаётся, когда Николас прячется».",
-    accent: "cyan",
-  },
-  {
-    id: "art-ohotnik",
-    src: asset("/img/chars/ohotnik.webp"),
-    title: "Резонансный Охотник",
-    kind: "ПОРТРЕТ",
-    caption: "«Ты его не дождёшься».",
-    accent: "amber",
-  },
-  {
-    id: "art-lina",
-    src: asset("/img/chars/lina.webp"),
-    title: "Лина",
-    kind: "ПОРТРЕТ",
-    caption: "«Кто-то должен вести. Лучше я, чем очередь из корпорации».",
-    accent: "magenta",
-  },
-  {
-    id: "art-aya",
-    src: asset("/img/chars/aya.webp"),
-    title: "Айя",
-    kind: "ПОРТРЕТ",
-    caption: "«Если меня можно любить просто так — покажите инструкции».",
-    accent: "cyan",
-  },
-  {
-    id: "art-nemezida",
-    src: asset("/img/chars/nemezida.webp"),
-    title: "Немезида",
-    kind: "ПОРТРЕТ",
-    caption: "«Я помню имя Кира. Не помню, чьё оно — моё или то, что мне выдали».",
-    accent: "magenta",
-  },
-  {
-    id: "art-jack",
-    src: asset("/img/chars/jack.webp"),
-    title: "Джек",
-    kind: "ПОРТРЕТ",
-    caption: "«Он нас спас. Вопрос — чего это стоило ему».",
-    accent: "cyan",
-  },
-  {
-    id: "art-raiz",
-    src: asset("/img/chars/raiz.webp"),
-    title: "Сандерс Райз",
-    kind: "ПОРТРЕТ",
-    caption: "«Я не ваш союзник. Я враг моего врага. Пока».",
-    accent: "magenta",
-  },
-  {
-    id: "art-skorpion",
-    src: asset("/img/chars/skorpion.webp"),
-    title: "Лорд Скорпион",
-    kind: "ПОРТРЕТ",
-    caption: "«Люди ломаются. Машины — улучшаются».",
-    accent: "amber",
-  },
-  {
-    id: "art-berginator",
-    src: asset("/img/chars/berginator.webp"),
-    title: "Бергинатор",
-    kind: "ПОРТРЕТ",
-    caption: "«Это не война. Это плановая операция».",
-    accent: "amber",
-  },
-  {
-    id: "art-darkdarus",
-    src: asset("/img/chars/darkdarus.webp"),
-    title: "Даркдарус",
-    kind: "ПОРТРЕТ",
-    caption: "«Ты звал меня всю жизнь. Не останавливайся на середине».",
-    accent: "magenta",
-  },
-  /* — обложки — */
-  {
-    id: "art-tom-1",
-    src: asset("/covers/book1.png"),
-    title: "Том I · Красный сдвиг",
-    kind: "ОБЛОЖКА",
-    caption:
-      "В Хи-Мигате у всякой силы есть владелец. Телекинез Даро не принадлежит никому — и потому он опаснее любого оружия.",
-    accent: "cyan",
-  },
-  {
-    id: "art-tom-2",
-    src: asset("/covers/book2.png"),
-    title: "Том II · Стеклянные небеса",
-    kind: "ОБЛОЖКА",
-    caption:
-      "Плен на «Авангарде» закончился сделкой, о которой Даро молчит. А молчание в Хи-Мигате дороже слов.",
-    accent: "magenta",
-  },
-  {
-    id: "art-tom-3",
-    src: asset("/covers/book3.png"),
-    title: "Том III · Пепел и неон",
-    kind: "ОБЛОЖКА",
-    caption:
-      "Финальный том — о том, сколько человеческого остаётся в человеке, когда всё остальное отнято.",
-    accent: "amber",
-  },
-
-  /* — арт-пак «тёмный реализм» (запрос автора 2026-12-13, с55) — */
+  /* — арт-пак «тёмный реализм» (с55): сцены — */
   {
     id: "art-dark-megapolis",
     src: asset("/img/gallery/megapolis-dark.webp"),
@@ -445,6 +334,7 @@ export const GALLERY: GalleryItem[] = [
       "Треснувшее ядро на чёрной ткани: цепи внутри ещё светят и медленно гаснут. Артефакт, за которым охотятся все.",
     accent: "magenta",
   },
+  /* — портреты — */
   {
     id: "art-dark-daro",
     src: asset("/img/gallery/daro-portrait.webp"),
@@ -453,6 +343,24 @@ export const GALLERY: GalleryItem[] = [
     caption:
       "Катана, дождь и тень, которая двигается сама. Граница между ними тоньше с каждым боем.",
     accent: "cyan",
+  },
+  {
+    id: "art-dark-lina",
+    src: asset("/img/gallery/lina-portrait.webp"),
+    title: "Лина · тёмный портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Командование взялось не по желанию — по остаточному принципу. «Кто-то должен вести. Лучше я, чем очередь из корпорации».",
+    accent: "magenta",
+  },
+  {
+    id: "art-dark-nemezida",
+    src: asset("/img/gallery/nemezida-portrait.webp"),
+    title: "Немезида · тёмный портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Машина, из которой сделали охотницу на её бывших союзников. Память отнята — но не стёрта до конца.",
+    accent: "magenta",
   },
   {
     id: "art-dark-ohotnik",
@@ -473,21 +381,107 @@ export const GALLERY: GalleryItem[] = [
     accent: "magenta",
   },
   {
-    id: "art-dark-lina",
-    src: asset("/img/gallery/lina-portrait.webp"),
-    title: "Лина · тёмный портрет",
+    id: "art-aya",
+    src: asset("/img/chars/aya.webp"),
+    title: "Айя",
     kind: "ПОРТРЕТ",
-    caption:
-      "Командование взялось не по желанию — по остаточному принципу. «Кто-то должен вести. Лучше я, чем очередь из корпорации».",
+    caption: "«Если меня можно любить просто так — покажите инструкции».",
+    accent: "cyan",
+  },
+  {
+    id: "art-jack",
+    src: asset("/img/chars/jack.webp"),
+    title: "Джек",
+    kind: "ПОРТРЕТ",
+    caption: "«Он нас спас. Вопрос — чего это стоило ему».",
+    accent: "cyan",
+  },
+  {
+    id: "art-raiz",
+    src: asset("/img/chars/raiz.webp"),
+    title: "Сандерс Райз",
+    kind: "ПОРТРЕТ",
+    caption: "«Я не ваш союзник. Я враг моего врага. Пока».",
     accent: "magenta",
   },
   {
-    id: "art-dark-nemezida",
-    src: asset("/img/gallery/nemezida-portrait.webp"),
-    title: "Немезида · тёмный портрет",
+    id: "art-berginator",
+    src: asset("/img/chars/berginator.webp"),
+    title: "Бергинатор",
+    kind: "ПОРТРЕТ",
+    caption: "«Это не война. Это плановая операция».",
+    accent: "amber",
+  },
+  {
+    id: "art-darkdarus",
+    src: asset("/img/chars/darkdarus.webp"),
+    title: "Даркдарус",
+    kind: "ПОРТРЕТ",
+    caption: "Безликая тень в фиолетовой бездне: края расплываются, как дым. «Ты звал меня всю жизнь. Не останавливайся на середине».",
+    accent: "magenta",
+  },
+  {
+    id: "art-raiden",
+    src: asset("/img/chars/daro.webp"),
+    title: "Райден · портрет",
     kind: "ПОРТРЕТ",
     caption:
-      "Машина, из которой сделали охотницу на её бывших союзников. Память отнята — но не стёрта до конца.",
+      "Катана «Ветер 9» ручной работы и голоса прошлого: киборг «Генезиса», который сломался об приказ уничтожить мирных — и сбежал.",
+    accent: "cyan",
+  },
+  {
+    id: "art-nazar",
+    src: asset("/img/chars/skorpion.webp"),
+    title: "Назар · портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Молчаливый, тяжёлый на подъём, надёжный в обороне: когда база готовится к штурму Скорпиона, самый опасный сектор держит он.",
+    accent: "cyan",
+  },
+  {
+    id: "art-sena",
+    src: asset("/img/chars/lina.webp"),
+    title: "Сена · портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Склады, журналы и неудобные вопросы: база выжила потому, что кто-то считает. «Я не спорю. Я считаю. Числа не спорят».",
+    accent: "cyan",
+  },
+  {
+    id: "art-konrad",
+    src: asset("/img/chars/ohotnik.webp"),
+    title: "Конрад · портрет",
+    kind: "ПОРТРЕТ",
+    caption:
+      "Оружейник «Периметра Зеро»: рельсотроны, плазменные пушки и генератор щита — всё, что стреляет и защищает, его рук дело.",
+    accent: "amber",
+  },
+  /* — обложки — */
+  {
+    id: "art-tom-1",
+    src: asset("/covers/book1.png"),
+    title: "Том I · Красный сдвиг",
+    kind: "ОБЛОЖКА",
+    caption:
+      "В Хи-Мигате у всякой силы есть владелец. Телекинез Даро не принадлежит никому — и потому он опаснее любого оружия.",
+    accent: "cyan",
+  },
+  {
+    id: "art-tom-2",
+    src: asset("/covers/book2.png"),
+    title: "Том II · Стеклянные небеса",
+    kind: "ОБЛОЖКА",
+    caption:
+      "Плен на «Авангарде» закончился сделкой, о которой Даро молчит. А молчание в Хи-Мигате дороже слов.",
     accent: "magenta",
+  },
+  {
+    id: "art-tom-3",
+    src: asset("/covers/book3.png"),
+    title: "Том III · Пепел и неон",
+    kind: "ОБЛОЖКА",
+    caption:
+      "Финальный том — о том, сколько человеческого остаётся в человеке, когда всё остальное отнято.",
+    accent: "amber",
   },
 ];

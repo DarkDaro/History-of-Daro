@@ -46,6 +46,19 @@ export const WALLPAPERS: Wallpaper[] = [
   { galleryId: "art-scene-lab", desktop: "/wallpapers/wp-desktop-lab.webp" },
   { galleryId: "art-scene-conveyor", desktop: "/wallpapers/wp-desktop-conveyor.webp" },
   { galleryId: "art-scene-skybridge", desktop: "/wallpapers/wp-desktop-skybridge.webp" },
+  /* — рабочий стол: тёмный реализм с55 (с63, батч 5) — */
+  { galleryId: "art-dark-megapolis", desktop: "/wallpapers/wp-desktop-megapolis-dark.webp" },
+  { galleryId: "art-dark-higama", desktop: "/wallpapers/wp-desktop-higama-towers.webp" },
+  { galleryId: "art-dark-kotel", desktop: "/wallpapers/wp-desktop-kotel-dark.webp" },
+  { galleryId: "art-dark-hovercar", desktop: "/wallpapers/wp-desktop-hovercar.webp" },
+  { galleryId: "art-dark-drones", desktop: "/wallpapers/wp-desktop-drones.webp" },
+  { galleryId: "art-dark-karatel", desktop: "/wallpapers/wp-desktop-karatel.webp" },
+  { galleryId: "art-dark-strazh", desktop: "/wallpapers/wp-desktop-strazh.webp" },
+  { galleryId: "art-dark-synthetics", desktop: "/wallpapers/wp-desktop-synthetics.webp" },
+  { galleryId: "art-dark-cybernet", desktop: "/wallpapers/wp-desktop-cybernet.webp" },
+  { galleryId: "art-dark-implants", desktop: "/wallpapers/wp-desktop-implants-dark.webp" },
+  { galleryId: "art-dark-weapons", desktop: "/wallpapers/wp-desktop-weapons.webp" },
+  { galleryId: "art-dark-iskin", desktop: "/wallpapers/wp-desktop-iskin.webp" },
   /* — телефон: портреты — */
   { galleryId: "art-raiden", phone: "/wallpapers/wp-phone-raiden.webp" }, // с63: обои перегенерированы под портрет с62
   { galleryId: "art-konrad", phone: "/wallpapers/wp-phone-ohotnik.webp" }, // прежний Охотник — Конрад

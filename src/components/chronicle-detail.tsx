@@ -60,7 +60,7 @@ export function ChronicleDetail({
             <SceneBanner
               src={c.cover}
               alt={`Реконструкция сцены хроники ${c.code}: ${c.title}`}
-              caption={`${c.code} · РЕКОНСТРУКЦИЯ ПО ЗАПИСИ ОБЪЕКТА · ТОЧНОСТЬ 87%`}
+              caption={`${c.code} · РЕКОНСТРУКЦИЯ ПО ЗАПИСИ ОБЪЕКТА · ТОЧНОСТЬ ПО ИСТОЧНИКУ`}
               accent={c.accent}
               priority
             />

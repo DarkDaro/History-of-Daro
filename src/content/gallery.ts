@@ -422,7 +422,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
   },
   {
     id: "art-raiden",
-    src: asset("/img/chars/daro.webp"),
+    src: asset("/img/chars/raiden.webp"),
     title: "Райден · портрет",
     kind: "ПОРТРЕТ",
     caption:

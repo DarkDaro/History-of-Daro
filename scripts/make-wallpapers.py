@@ -60,7 +60,7 @@ JOBS = [
     ("img/gallery/weapon-glush.webp",      "wp-desktop-glush",             "desktop"),
     # — телефон: портреты (с63: обновлены под тёмный реализм с62) —
     ("img/chars/raiden.webp",     "wp-phone-raiden",     "phone"),
-    ("img/chars/ohotnik.webp",    "wp-phone-ohotnik",    "phone"),
+    ("img/chars/konrad.webp",     "wp-phone-konrad",     "phone"),  # с69: собственный портрет Конрада
     ("img/chars/lina.webp",       "wp-phone-lina",       "phone"),
     ("img/chars/aya.webp",        "wp-phone-aya",        "phone"),
     ("img/chars/nemezida.webp",   "wp-phone-nemezida",   "phone"),

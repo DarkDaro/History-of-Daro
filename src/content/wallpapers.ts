@@ -67,7 +67,7 @@ export const WALLPAPERS: Wallpaper[] = [
   { galleryId: "art-glush", desktop: "/wallpapers/wp-desktop-glush.webp" },
   /* — телефон: портреты — */
   { galleryId: "art-raiden", phone: "/wallpapers/wp-phone-raiden.webp" }, // с63: обои перегенерированы под портрет с62
-  { galleryId: "art-konrad", phone: "/wallpapers/wp-phone-ohotnik.webp" }, // прежний Охотник — Конрад
+  { galleryId: "art-konrad", phone: "/wallpapers/wp-phone-konrad.webp" }, // с69: новый портрет Конрада — обои перегенерированы
   { galleryId: "art-sena", phone: "/wallpapers/wp-phone-lina.webp" }, // прежняя Лина — Сена
   { galleryId: "art-aya", phone: "/wallpapers/wp-phone-aya.webp" }, // с63: тёмный реализм с62
   { galleryId: "art-jack", phone: "/wallpapers/wp-phone-jack.webp" }, // с63: тёмный реализм с62

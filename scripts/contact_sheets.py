@@ -74,7 +74,7 @@ def build(sheet_name):
         groups = [
             (J("img/chars/daro.webp"), "chars/daro (31 окт)"),
             (J("img/chars/lina.webp"), "chars/lina (31 окт, = Сена)"),
-            (J("img/chars/ohotnik.webp"), "chars/ohotnik (31 окт, = Конрад)"),
+            (J("img/chars/konrad.webp"), "chars/konrad (с69, свой портрет)"),
             (J("img/chars/skorpion.webp"), "chars/skorpion (31 окт, = Назар)"),
             (J("img/chars/nemezida.webp"), "chars/nemezida (31 окт)"),
             (J("img/gallery/daro-portrait.webp"), "gallery/daro-portrait (с55)"),
@@ -120,7 +120,7 @@ def build(sheet_name):
             "wp-desktop-story", "wp-desktop-city", "wp-desktop-world",
             "wp-desktop-pobeg", "wp-desktop-implants", "wp-desktop-armory",
             "wp-desktop-megapolis-dark", "wp-desktop-kotel",
-            "wp-phone-daro-dark", "wp-phone-lina", "wp-phone-ohotnik", "wp-phone-nemezida",
+            "wp-phone-daro-dark", "wp-phone-lina", "wp-phone-konrad", "wp-phone-nemezida",
         ]
         groups = [(J("wallpapers", f + ".webp"), f + "") for f in files]
         sheet(groups, f"audit-{sheet_name}.jpg", cols=4, cell_w=330)

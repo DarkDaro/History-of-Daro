@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   title: "Поддержать автора",
   description:
-    "«История Даро» — некоммерческий проект: без рекламы, без пейволла, весь контент бесплатен. Донаты идут на иллюстрации, редактуру и время на текст. Boosty, бесплатные способы поддержки и честный FAQ.",
+    "«История Даро» — некоммерческий проект: без рекламы, без пейволла, весь контент бесплатен. Донаты идут на иллюстрации, редактуру и время на текст. DonationAlerts, Boosty и ЮMoney, бесплатные способы поддержки и честный FAQ.",
   alternates: { canonical: "/support" },
 };
 
@@ -136,8 +136,8 @@ export default function SupportPage() {
             <div className="grid content-start gap-5 sm:grid-cols-2">
               {SUPPORT_WAYS.map((w) => {
                 const isExternal = w.kind === "platform" && w.href !== "";
-                const isCopy = w.kind === "free" || w.kind === "crypto";
-                const copyValue = w.kind === "crypto" ? (w.address ?? "") : SITE_URL;
+                const isCopy = w.kind === "free";
+                const copyValue = SITE_URL;
                 return (
                   <div
                     key={w.id}
@@ -169,7 +169,6 @@ export default function SupportPage() {
                           value={copyValue}
                           label={w.cta}
                           className="w-full"
-                          disabled={w.kind === "crypto" && !w.address}
                         />
                       )}
                       {w.kind === "platform" && w.href === "" && (

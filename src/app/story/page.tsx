@@ -45,8 +45,8 @@ export default function StoryPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SceneBanner
             src={VISUALS.story}
-            alt="Силуэты героев цикла на крыше перед неоновым мегаполисом в дожде"
-            caption="ПЯТЕРО ПРОТИВ ГОРОДА · ХУДОЖЕСТВЕННАЯ РЕКОНСТРУКЦИЯ"
+            alt="Пятеро бойцов сопротивления со спины на крыше перед тёмным промышленным мегаполисом в дожде"
+            caption="ПЯТЕРО ПРОТИВ ГОРОДА · РЕКОНСТРУКЦИЯ ПО ДОСЬЕ «ПЕРИМЕТРА ЗЕРО»"
             accent="magenta"
             priority
           />

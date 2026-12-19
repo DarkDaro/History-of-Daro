@@ -17,7 +17,7 @@
      префиксную чистку);
    • NEVER не перехватываем запросы не-GET (форма подписки и т.п.);
    • при ошибке сети и пустом кэше — отдаём ошибку как обычно. */
-const VERSION = "daro-v3"; // bump: network-first для навигации/RSC
+const VERSION = "daro-v4"; // bump: с68 — замена старых артов/обложек под теми же именами
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

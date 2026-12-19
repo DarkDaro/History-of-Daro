@@ -59,6 +59,12 @@ export const WALLPAPERS: Wallpaper[] = [
   { galleryId: "art-dark-implants", desktop: "/wallpapers/wp-desktop-implants-dark.webp" },
   { galleryId: "art-dark-weapons", desktop: "/wallpapers/wp-desktop-weapons.webp" },
   { galleryId: "art-dark-iskin", desktop: "/wallpapers/wp-desktop-iskin.webp" },
+  /* — рабочий стол: проекты и техника, догенерация с68 — */
+  { galleryId: "art-avangard", desktop: "/wallpapers/wp-desktop-avangard.webp" },
+  { galleryId: "art-citadel-gamma", desktop: "/wallpapers/wp-desktop-citadel-gamma.webp" },
+  { galleryId: "art-reactor-5000", desktop: "/wallpapers/wp-desktop-reactor-5000.webp" },
+  { galleryId: "art-predator", desktop: "/wallpapers/wp-desktop-predator.webp" },
+  { galleryId: "art-glush", desktop: "/wallpapers/wp-desktop-glush.webp" },
   /* — телефон: портреты — */
   { galleryId: "art-raiden", phone: "/wallpapers/wp-phone-raiden.webp" }, // с63: обои перегенерированы под портрет с62
   { galleryId: "art-konrad", phone: "/wallpapers/wp-phone-ohotnik.webp" }, // прежний Охотник — Конрад

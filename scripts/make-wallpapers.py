@@ -52,6 +52,12 @@ JOBS = [
     ("img/gallery/implants.webp",          "wp-desktop-implants-dark",     "desktop"),
     ("img/gallery/weapons.webp",           "wp-desktop-weapons",           "desktop"),
     ("img/gallery/artefact-iskin.webp",    "wp-desktop-iskin",             "desktop"),
+    # — рабочий стол: догенерация с68 —
+    ("img/gallery/cruiser-avangard.webp",  "wp-desktop-avangard",          "desktop"),
+    ("img/gallery/citadel-gamma.webp",     "wp-desktop-citadel-gamma",     "desktop"),
+    ("img/gallery/reactor-5000.webp",      "wp-desktop-reactor-5000",      "desktop"),
+    ("img/gallery/weapon-predator.webp",   "wp-desktop-predator",          "desktop"),
+    ("img/gallery/weapon-glush.webp",      "wp-desktop-glush",             "desktop"),
     # — телефон: портреты (с63: обновлены под тёмный реализм с62) —
     ("img/chars/raiden.webp",     "wp-phone-raiden",     "phone"),
     ("img/chars/ohotnik.webp",    "wp-phone-ohotnik",    "phone"),

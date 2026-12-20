@@ -36,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/chronicles/pobeg-ohotnika", priority: 0.7, freq: "monthly" },
     { path: "/chronicles/razryv-petli", priority: 0.7, freq: "monthly" },
     { path: "/chronicles/odin-za-kupolom", priority: 0.7, freq: "monthly" },
+    { path: "/chronicles/lozhnyi-sled", priority: 0.7, freq: "monthly" },
     { path: "/story", priority: 0.7, freq: "monthly" },
     { path: "/glossary", priority: 0.7, freq: "monthly" },
     { path: "/author", priority: 0.6, freq: "monthly" },

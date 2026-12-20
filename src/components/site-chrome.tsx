@@ -42,6 +42,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string; hi
     links: [
       { href: "/start", label: "С чего начать", hint: "маршрут входа: три шага до первого фрагмента" },
       { href: "/faq", label: "Частые вопросы", hint: "порядок чтения, стоимость, права" },
+      { href: "/schedule", label: "Расписание выхода", hint: "что и когда выходит: статусы томов" },
       { href: "/excerpts", label: "Фрагменты", hint: "читалка: эпизоды трёх томов" },
       { href: "/chronicles", label: "Хроники", hint: "восстановленные записи города" },
       { href: "/quotes", label: "Цитаты", hint: "перехваченный эфир: материал для постов" },
@@ -70,6 +71,7 @@ export const NAV_MORE: { title: string; links: { href: string; label: string; hi
     links: [
       { href: "/author", label: "Об авторе", hint: "кто передаёт сигнал" },
       { href: "/support", label: "Поддержать", hint: "энергия для передатчика" },
+      { href: "/club", label: "Клуб", hint: "сообщество цикла: уровни и доступ" },
       { href: "/contact", label: "Выход на связь", hint: "узел связи: каналы и анонсы" },
       { href: "/press-kit", label: "Пресс-кит", hint: "материалы для обзоров и прессы" },
     ],
@@ -83,6 +85,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
     links: [
       { href: "/start", label: "С чего начать" },
       { href: "/faq", label: "Частые вопросы" },
+      { href: "/schedule", label: "Расписание выхода" },
       { href: "/books", label: "Книги" },
       { href: "/excerpts", label: "Фрагменты" },
       { href: "/story", label: "Суть" },
@@ -115,6 +118,7 @@ const NAV_MOBILE_GROUPS: { title: string; links: { href: string; label: string }
     links: [
       { href: "/author", label: "Об авторе" },
       { href: "/support", label: "Поддержать автора" },
+      { href: "/club", label: "Клуб" },
       { href: "/contact", label: "Выход на связь" },
       { href: "/press-kit", label: "Пресс-кит" },
     ],
@@ -528,6 +532,8 @@ export function SiteFooter() {
                 <li><Link href="/story" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Суть истории</Link></li>
                 <li><Link href="/glossary" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Глоссарий</Link></li>
                 <li><Link href="/quiz" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Квиз</Link></li>
+                <li><Link href="/schedule" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Расписание выхода</Link></li>
+                <li><Link href="/club" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Клуб</Link></li>
                 <li><Link href="/sounds" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Звуки</Link></li>
                 <li><Link href="/press-kit" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Пресс-кит</Link></li>
                 <li><Link href="/author" className="inline-block py-1.5 -my-1.5 hover:text-[var(--neon-cyan)]">Автор</Link></li>

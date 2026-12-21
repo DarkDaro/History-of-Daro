@@ -10,6 +10,9 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { Corners, StatBar, Typewriter } from "@/components/cyber";
 import { sfx } from "@/lib/sfx";
 import { CHARACTER_GROUPS, type Accent, type CodexEntry } from "@/lib/content";
+import { isSpoilerHidden, resolveReadLevel } from "@/lib/read-up-to";
+import { useReadUpTo } from "@/lib/use-read-up-to";
+import { SpoilerToggle } from "@/components/spoiler-toggle";
 
 /* ============================================================
    Колода личных дел на /characters: фильтр по группам канона
@@ -40,7 +43,15 @@ export function CharacterDossier({ items }: { items: CodexEntry[] }) {
   const [filter, setFilter] = useState<GroupFilter>("all");
   const [active, setActive] = useState<CodexEntry | null>(null);
 
-  const visible = filter === "all" ? items : items.filter((r) => r.group === filter);
+  // Спойлер-режим «прочитано до…» (BACKLOG п.42): дела с пометкой
+  // `spoiler` (том, где персонаж входит в сюжет) скрыты до прочтённого
+  // уровня; без пометки — видны всегда. Дефолт «всё» — сайт открыт.
+  const upTo = useReadUpTo();
+  const readLevel = resolveReadLevel(upTo);
+  const openItems = items.filter((r) => !isSpoilerHidden(r.spoiler, readLevel));
+
+  const visible =
+    filter === "all" ? openItems : openItems.filter((r) => r.group === filter);
 
   // Глубокие ссылки: /characters#<id> открывает дело сразу, адресная
   // строка всегда отражает открытое дело (replaceState — без мусора
@@ -69,12 +80,14 @@ export function CharacterDossier({ items }: { items: CodexEntry[] }) {
         return;
       }
       const found = items.find((r) => r.id.toUpperCase() === hash) ?? null;
-      if (found) setActive(found);
+      // Спойлер-режим: глубокая ссылка на скрытое дело не открывает его
+      // (п.42) — материал за пределами «прочитано до» остаётся закрыт.
+      if (found && !isSpoilerHidden(found.spoiler, readLevel)) setActive(found);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, [items]);
+  }, [items, readLevel]);
 
   // Блокируем прокрутку страницы, пока открыто дело.
   useEffect(() => {
@@ -101,7 +114,7 @@ export function CharacterDossier({ items }: { items: CodexEntry[] }) {
       {/* фильтр по группам канона */}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Фильтр по группам">
         <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
-          Все дела · {items.length}
+          Все дела · {openItems.length}
         </FilterChip>
         {CHARACTER_GROUPS.map((s) => (
           <FilterChip
@@ -109,10 +122,13 @@ export function CharacterDossier({ items }: { items: CodexEntry[] }) {
             active={filter === s.id}
             onClick={() => setFilter(s.id)}
           >
-            {s.label} · {items.filter((r) => r.group === s.id).length}
+            {s.label} · {openItems.filter((r) => r.group === s.id).length}
           </FilterChip>
         ))}
       </div>
+
+      {/* спойлер-режим «прочитано до…» (BACKLOG п.42) */}
+      <SpoilerToggle className="mt-4" />
 
       {/* сетка карточек */}
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">

@@ -11,6 +11,9 @@ import {
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/content";
+import { isSpoilerHidden, resolveReadLevel, spoilerLevelForEra } from "@/lib/read-up-to";
+import { useReadUpTo } from "@/lib/use-read-up-to";
+import { SpoilerToggle } from "@/components/spoiler-toggle";
 
 /* ============================================================
    Таймлайн 2147: вертикальная хронология с фильтром по эпохам.
@@ -39,7 +42,16 @@ type Filter = TimelineEra | "all";
 
 export function TimelineView({ events }: { events: TimelineEvent[] }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const visible = filter === "all" ? events : events.filter((e) => e.era === filter);
+  // Спойлер-режим «прочитано до…» (BACKLOG п.42): события томов
+  // привязаны к эрам (t1→1, t2→2, t3→3), эры до цикла — фон мира.
+  // Без пометки уровня материал виден всегда; дефолт «всё».
+  const upTo = useReadUpTo();
+  const readLevel = resolveReadLevel(upTo);
+  const openEvents = events.filter(
+    (e) => !isSpoilerHidden(spoilerLevelForEra(e.era), readLevel),
+  );
+  const visible =
+    filter === "all" ? openEvents : openEvents.filter((e) => e.era === filter);
 
   return (
     <div>
@@ -88,13 +100,21 @@ export function TimelineView({ events }: { events: TimelineEvent[] }) {
         })}
       </div>
 
+      {/* спойлер-режим «прочитано до…» (BACKLOG п.42) */}
+      <SpoilerToggle className="mt-4" />
+
       {/* линия времени */}
       <div className="relative mt-10" aria-live="polite">
         <span
           className="absolute top-2 bottom-2 left-[7px] w-px bg-gradient-to-b from-white/25 via-white/10 to-transparent sm:left-[9px]"
           aria-hidden
         />
-        <div className="space-y-8">
+        {visible.length === 0 ? (
+          <p className="font-mono-cyber mt-10 border border-white/10 bg-white/[0.02] px-4 py-3 text-[10px] uppercase tracking-[0.25em] text-white/45">
+            {"> спойлер-режим: файлы выбранной эры за пределами «прочитано до» — скрыты"}
+          </p>
+        ) : (
+          <div className="space-y-8">
           <AnimatePresence initial={false}>
             {visible.map((ev, i) => (
               <motion.article
@@ -145,7 +165,8 @@ export function TimelineView({ events }: { events: TimelineEvent[] }) {
               </motion.article>
             ))}
           </AnimatePresence>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

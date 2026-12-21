@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { ACCENT_TEXT, ACCENT_BORDER, ACCENT_LINE } from "@/lib/accents";
-import Link from "next/link";
-import { CrossLinks, PageHero, SectionHeading } from "@/components/blocks";
+import { CrossLinks, PageHero } from "@/components/blocks";
 import { Reveal } from "@/components/cyber";
-import { GLOSSARY, type Accent } from "@/lib/content";
+import { GlossaryLevels } from "@/components/glossary-levels";
 
 export const metadata: Metadata = {
   openGraph: {
@@ -28,75 +26,8 @@ export default function GlossaryPage() {
         breadcrumb={[{ href: "/glossary", label: "Глоссарий" }]}
       />
 
-      {/* уровни словаря */}
-      {GLOSSARY.map((level, li) => (
-        <section
-          key={level.id}
-          className={`relative py-20 sm:py-24 ${li > 0 ? "border-t border-white/10" : ""}`}
-        >
-          {li % 2 === 1 && <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />}
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading kicker={level.kicker} title={level.title} num={level.num} accent={level.accent as Accent} />
-            <Reveal>
-              <p className="mt-6 max-w-3xl font-cyber text-sm leading-relaxed text-white/60 sm:text-base">
-                {level.lead}
-              </p>
-            </Reveal>
-
-            <div className="mt-10 grid gap-6 sm:grid-cols-2">
-              {level.entries.map((e, i) => (
-                <Reveal key={e.id} delay={(i % 2) * 0.07}>
-                  <article
-                    id={e.id}
-                    className={`group relative h-full scroll-mt-28 border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors ${ACCENT_BORDER[e.accent]}`}
-                  >
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className={`font-display text-xl uppercase tracking-wide ${ACCENT_TEXT[e.accent]}`}>
-                        {e.term}
-                      </h3>
-                      {e.kind && (
-                        <span className="font-mono-cyber min-w-0 text-right break-words text-[9px] uppercase tracking-[0.25em] text-white/55">
-                          {/* сессия 31: без shrink-0 — длинный kind с разрядкой
-                              вылезал за экран на 320px; min-w-0 разрешает сжаться */}
-                          {e.kind}
-                        </span>
-                      )}
-                    </div>
-                    <div className={`mt-3 h-px w-14 ${ACCENT_LINE[e.accent]}`} aria-hidden />
-                    <p className="font-cyber mt-4 text-sm leading-relaxed text-white/70">{e.text}</p>
-                    {(e.href || e.also) && (
-                      <div className="mt-5 flex flex-col items-start gap-2.5">
-                        {e.href && (
-                          <Link
-                            href={e.href}
-                            className="font-mono-cyber inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-white/50 transition-colors hover:text-[var(--neon-cyan)]"
-                          >
-                            {"//"} {e.hrefLabel ?? "на сайте"}
-                            <span aria-hidden className="transition-transform group-hover:translate-x-1">
-                              →
-                            </span>
-                          </Link>
-                        )}
-                        {e.also && (
-                          <Link
-                            href={e.also.href}
-                            className="font-mono-cyber inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-white/50 transition-colors hover:text-[var(--neon-magenta)]"
-                          >
-                            {"//"} {e.also.label}
-                            <span aria-hidden className="transition-transform group-hover:translate-x-1">
-                              →
-                            </span>
-                          </Link>
-                        )}
-                      </div>
-                    )}
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      ))}
+      {/* уровни словаря + спойлер-режим «прочитано до…» (BACKLOG п.42) */}
+      <GlossaryLevels />
 
       {/* финальная цитата */}
       <section className="relative border-t border-white/10 py-20 sm:py-24">

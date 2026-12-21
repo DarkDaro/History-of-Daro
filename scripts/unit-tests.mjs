@@ -170,5 +170,75 @@ const ok = (c, m) => {
   );
 }
 
+/* ---------- 8. read-up-to: спойлер-режим «прочитано до…» (BACKLOG п.42) ---------- */
+{
+  const {
+    resolveReadLevel,
+    isSpoilerHidden,
+    spoilerLevelForEra,
+    readReadUpTo,
+    READ_UP_TO_STORAGE_KEY,
+    READ_UP_TO_CHANGE_EVENT,
+  } = await import("../src/lib/read-up-to.ts");
+
+  // уровни «прочитано до»
+  ok(resolveReadLevel("none") === 0, "read-up-to: none → 0");
+  ok(resolveReadLevel("tom-1") === 1, "read-up-to: tom-1 → 1");
+  ok(resolveReadLevel("tom-2") === 2, "read-up-to: tom-2 → 2");
+  ok(resolveReadLevel("all") === 3, "read-up-to: all → 3");
+
+  // скрытие материала: без пометки виден всегда, помеченный — по уровню
+  ok(isSpoilerHidden(undefined, 0) === false, "read-up-to: без пометки виден всегда");
+  ok(isSpoilerHidden(2, 0) === true, "read-up-to: уровень 2 при «не начал» — скрыт");
+  ok(isSpoilerHidden(2, 2) === false, "read-up-to: уровень 2 при «Том II» — виден");
+  ok(isSpoilerHidden(1, 3) === false, "read-up-to: уровень 1 при «всё» — виден");
+  ok(isSpoilerHidden(3, 2) === true, "read-up-to: уровень 3 при «Том II» — скрыт");
+
+  // эры таймлайна: тома привязаны к уровням, фон мира — без пометки
+  ok(spoilerLevelForEra("t1") === 1, "read-up-to: эра t1 → 1");
+  ok(spoilerLevelForEra("t2") === 2, "read-up-to: эра t2 → 2");
+  ok(spoilerLevelForEra("t3") === 3, "read-up-to: эра t3 → 3");
+  ok(spoilerLevelForEra("pre10") === undefined, "read-up-to: pre10 — фон, виден всегда");
+  ok(spoilerLevelForEra("pred") === undefined, "read-up-to: pred — фон, виден всегда");
+
+  // хранение: ключ и валидация значения (дефолт «всё» — сайт открыт)
+  ok(READ_UP_TO_STORAGE_KEY === "daro:read-up-to", "read-up-to: ключ daro:read-up-to");
+  ok(READ_UP_TO_CHANGE_EVENT === "daro:read-up-to-change", "read-up-to: событие смены");
+
+  // контракт источников: пометки уровней валидны (1–3)
+  // (content-модули под node не импортируются — безрасширительные
+  // импорты внутри канона; проверяем источники regex-контрактом)
+  const charsSrc = readFileSync(join(ROOT, "src/content/characters.ts"), "utf8");
+  const charSpoilers = [...charsSrc.matchAll(/spoiler:\s*(\d)/g)].map((m) => Number(m[1]));
+  ok(
+    charSpoilers.length > 0 && charSpoilers.every((n) => [1, 2, 3].includes(n)),
+    `characters: все spoiler-пометки 1–3 (найдено ${charSpoilers.length}: ${charSpoilers.join(",")})`,
+  );
+  const glossSrc = readFileSync(join(ROOT, "src/content/glossary.ts"), "utf8");
+  const glossSpoilers = [...glossSrc.matchAll(/spoiler:\s*(\d)/g)].map((m) => Number(m[1]));
+  ok(
+    glossSpoilers.length > 0 && glossSpoilers.every((n) => [1, 2, 3].includes(n)),
+    `glossary: все spoiler-пометки 1–3 (найдено ${glossSpoilers.length}: ${glossSpoilers.join(",")})`,
+  );
+  // тип поля опционален и типизирован уровнем тома
+  ok(/spoiler\?: SpoilerLevel;/.test(charsSrc), "characters: поле spoiler?: SpoilerLevel");
+  ok(/spoiler\?: SpoilerLevel;/.test(glossSrc), "glossary: поле spoiler?: SpoilerLevel");
+
+  // фильтрация подключена на трёх страницах канона
+  const tl = readFileSync(join(ROOT, "src/components/timeline-view.tsx"), "utf8");
+  ok(/spoilerLevelForEra/.test(tl) && /isSpoilerHidden/.test(tl), "timeline-view: спойлер-фильтр подключен");
+  const cd = readFileSync(join(ROOT, "src/components/character-dossier.tsx"), "utf8");
+  ok(/isSpoilerHidden/.test(cd), "character-dossier: спойлер-фильтр подключен");
+  const gl = readFileSync(join(ROOT, "src/components/glossary-levels.tsx"), "utf8");
+  ok(/isSpoilerHidden/.test(gl), "glossary-levels: спойлер-фильтр подключен");
+  // storage-слушатель фильтрует чужие ключи (тот же аудит-паттерн)
+  const ru = readFileSync(join(ROOT, "src/lib/read-up-to.ts"), "utf8");
+  ok(
+    /event\.type === "storage"/.test(ru) &&
+      /key !== READ_UP_TO_STORAGE_KEY && key !== null/.test(ru),
+    "read-up-to: storage-фильтр по ключу daro:read-up-to (null — очистка)",
+  );
+}
+
 console.log(fails === 0 ? "\nUNIT OK" : `\nUNIT FAIL — провалено: ${fails}`);
 process.exit(fails === 0 ? 0 : 1);

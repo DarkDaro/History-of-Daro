@@ -136,7 +136,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                   />
                   {item.isNew && (
                     <span
-                      className="font-mono-cyber absolute right-2 top-2 z-10 border border-[var(--neon-cyan)]/60 bg-black/70 px-2 py-1 text-[9px] uppercase tracking-[0.3em] text-[var(--neon-cyan)]"
+                      /* right-3.5/top-3.5 — за зоной уголка-скобки (Corners, 14px):
+                         чип не перекрывает декоративный HUD-уголок */
+                      className="font-mono-cyber absolute right-3.5 top-3.5 z-10 border border-[var(--neon-cyan)]/60 bg-black/70 px-2 py-1 text-[9px] uppercase tracking-[0.3em] text-[var(--neon-cyan)]"
                     >
                       новое
                     </span>

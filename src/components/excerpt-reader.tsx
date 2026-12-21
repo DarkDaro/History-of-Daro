@@ -286,7 +286,8 @@ export function ExcerptReader({
 
 export function excerptMeta(e: Excerpt) {
   // OG-картинка эпизода: public/covers/og-excerpts/<slug>.png
-  // (генератор — scripts/make-og.py, блок excerpts_main).
+  // (скрипт-генератор эпизодов не сохранился; с75 стиль og-обложек
+  // воспроизводит scripts/make-og-s75.py — разделы, не эпизоды).
   const og = `/covers/og-excerpts/${e.slug}.png`;
   const ogAlt = `${e.title} — фрагмент «Истории Даро»`;
   return {

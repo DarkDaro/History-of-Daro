@@ -166,7 +166,7 @@ export default function PressKitPage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <SectionHeading num="05" kicker="визуал" title="Арты для обзоров" />
           <p className="mt-4 text-sm text-white/50">
-            Свежий арт-пак (сцены и портреты из канона): клик — скачать файл. Полный архив с подписями — <a href="/gallery" className="text-[var(--neon-cyan)] hover:underline">галерея</a>.
+            Свежий арт-пак (сцены и портреты из канона): клик — скачать файл. Полный архив с подписями — <a href={asset("/gallery")} className="text-[var(--neon-cyan)] hover:underline">галерея</a>.
           </p>
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[

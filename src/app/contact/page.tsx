@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: "Выход на связь",
   description:
     "Узел связи цикла «История Даро»: где спросить, куда смотреть анонсы и как добраться до автора — Boosty, подписка, RSS-лента; зарезервированные частоты — Telegram и почта.",
+  // Своя OG-карточка (с75): профильная картинка раздела при шере.
+  openGraph: {
+    title: 'Выход на связь — История Даро',
+    images: [{ url: "/covers/og-contact.png", width: 1200, height: 630, alt: 'Выход на связь — История Даро' }],
+  },
   alternates: { canonical: "/contact" },
 };
 

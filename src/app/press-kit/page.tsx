@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   // вместо общей главной (аудит 2026-12-12 §10.6).
   openGraph: {
     title: "Пресс-кит — История Даро",
-    images: [{ url: "/covers/og-author.png", width: 1200, height: 630, alt: "Пресс-кит «Истории Даро» — материалы для прессы" }],
+    images: [{ url: "/covers/og-presskit.png", width: 1200, height: 630, alt: "Пресс-кит «Истории Даро» — материалы для прессы" }],
   },
   title: "Пресс-кит",
   description:
@@ -156,6 +156,39 @@ export default function PressKitPage() {
             <li className="text-white/60">
               Начать чтение: <a className="text-[var(--neon-cyan)] hover:underline" href={`${SITE}/start`}>{SITE}/start</a>
             </li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Арты для обзоров (с75): свежий арт-пак с74 — файлы для
+          статей и превью, клик — скачать. Полный архив — /gallery. */}
+      <section className="border-t border-white/10">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <SectionHeading num="05" kicker="визуал" title="Арты для обзоров" />
+          <p className="mt-4 text-sm text-white/50">
+            Свежий арт-пак (сцены и портреты из канона): клик — скачать файл. Полный архив с подписями — <a href="/gallery" className="text-[var(--neon-cyan)] hover:underline">галерея</a>.
+          </p>
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { src: "/img/scenes/scene-impulse.webp", alt: "Импульсный скачок — агент Келл" },
+              { src: "/img/scenes/scene-eclipse.webp", alt: "Проект «Эклипс» — активация Немезиды" },
+              { src: "/img/scenes/scene-signal.webp", alt: "«Следите за сигналом» — вещание сопротивления" },
+              { src: "/img/chars/kell.webp", alt: "Келл, агент Лорда Скорпиона" },
+              { src: "/img/gallery/elaine-portrait.webp", alt: "Элайн — двойной агент" },
+              { src: "/img/gallery/anna-portrait.webp", alt: "Анна — жертва проекта «Восход»" },
+            ].map((art) => (
+              <li key={art.src} className="border border-white/10 bg-black/40 p-4">
+                <a
+                  href={asset(art.src)}
+                  download
+                  className="block overflow-hidden border border-white/10"
+                  aria-label={`Скачать арт: ${art.alt}`}
+                >
+                  <img src={asset(art.src)} alt={art.alt} className="w-full transition-transform hover:scale-[1.02]" loading="lazy" />
+                </a>
+                <p className="mt-3 text-xs leading-relaxed text-white/55">{art.alt}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </section>

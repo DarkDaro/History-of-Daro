@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   // общей главной (аудит 2026-12-12 §10.6).
   openGraph: {
     title: "Квиз — кто ты в мире Даро",
-    images: [{ url: "/covers/og-characters.png", width: 1200, height: 630, alt: "Квиз «кто ты в мире Даро» — досье кодекса" }],
+    images: [{ url: "/covers/og-quiz.png", width: 1200, height: 630, alt: "Квиз «кто ты в мире Даро»" }],
   },
   title: "Квиз — кто ты в мире Даро",
   description:

@@ -15,6 +15,8 @@ export interface GalleryItem {
   kind: "СЦЕНА" | "ПОРТРЕТ" | "ОБЛОЖКА";
   caption: string;
   accent: Accent;
+  /** Свежая запись (арт-пак с74): чип «новое» в сетке и фильтр «Новое». */
+  isNew?: boolean;
 }
 
 export const GALLERY: GalleryItem[] = [  /* — сцены — */
@@ -231,6 +233,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/scenes/scene-impulse.webp"),
     title: "Импульсный скачок",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Сверхскорость на боевых имплантах: дождь раскалывается полосами, красное свечение оптики остаётся штриховой линией. Лимит не обозначен — организм покажет.",
     accent: "cyan",
@@ -240,6 +243,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/scenes/scene-eclipse.webp"),
     title: "Проект «Эклипс»",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Оцифрованное сознание и передовая биомеханика: когда обычные войска проваливали задачи, армия машин получила единицу, которую почти не видно. Активация — после длительного резерва.",
     accent: "magenta",
@@ -249,6 +253,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/scenes/scene-voskhod.webp"),
     title: "Проект «Восход»",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Ряды крио-капсул и один распахнутый каркас: номер «7531» на ошейнике — единственное, что реестр признаёт своим. Официально она числилась списанной; фактически — жива.",
     accent: "amber",
@@ -258,6 +263,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/scenes/scene-kira.webp"),
     title: "Кира Найтс · до",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Воспоминание Роберта — редкий кадр, где палитра цикла ломается: «Я знал её. Она смеялась. Машины не смеются».",
     accent: "amber",
@@ -267,6 +273,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/scenes/scene-signal.webp"),
     title: "«Следите за сигналом»",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Фраза Лины из вещания после штурма: сигнал есть — мы живы, сигнал пропал — приходите сами. На чёрных узлах её повторяют те, кто базы не видел никогда.",
     accent: "cyan",
@@ -276,6 +283,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/gallery/weapon-vibroblades.webp"),
     title: "Виброклинки Келла",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Пара клинков, вживлённых в предплечья: кромка — едва видимое дрожание. Почерк тот же, что в войсках Хи-Гамы: тихо, быстро, до прибытия служб.",
     accent: "magenta",
@@ -285,6 +293,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/gallery/project-iskra.webp"),
     title: "«Искра»",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Боевой андроид нового поколения — проект Скорпиона на наработках «Генезиса»: модули самовосстановления, плазменные резаки и лицо, которое почти человеческое. Прототип готов, идёт тестирование.",
     accent: "amber",
@@ -294,6 +303,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/gallery/project-gigant.webp"),
     title: "«Стальной Гигант»",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Гигантская машина в чёрном хроме с красными глазами-сканерами — замороженный проект Скорпиона. Строка реестра когда-то склеила его с «Искрой»; записи разведены, обе сохранены.",
     accent: "amber",
@@ -303,6 +313,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/gallery/club-lounge.webp"),
     title: "Клуб «История Даро»",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Терминал с лентой вопросов, тёплый свет и дождь за окном: клуб пускает и бесплатных — считать это можно как «нулевую строку реестра».",
     accent: "cyan",
@@ -312,6 +323,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/gallery/studio-desk.webp"),
     title: "Студия автора",
     kind: "СЦЕНА",
+    isNew: true,
     caption:
       "Ночные правки, рукописи и нити на доске: студия автора — место, где канон пишется до того, как попадёт в файлы сайта.",
     accent: "amber",
@@ -643,15 +655,27 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/chars/kell.webp"),
     title: "Келл · тёмный портрет",
     kind: "ПОРТРЕТ",
+    isNew: true,
     caption:
       "Капюшон, броня с сервоприводами и красное свечение оптики: свидетели вспоминают только свет глаз. Заказчик подтверждён — Лорд Скорпион. Файл открыт: наблюдение продолжается.",
     accent: "magenta",
+  },
+  {
+    id: "art-ohotnik-early",
+    src: asset("/img/chars/ohotnik.webp"),
+    title: "Враждебный агент · ранний портрет",
+    kind: "ПОРТРЕТ",
+    isNew: true,
+    caption:
+      "Первый портрет записи до персонализации (с60–с70): агента сняли до того, как дело свели с открытым файлом «Келл». История правок — часть архива: арты не удалять.",
+    accent: "amber",
   },
   {
     id: "art-elaine",
     src: asset("/img/gallery/elaine-portrait.webp"),
     title: "Элайн · тёмный портрет",
     kind: "ПОРТРЕТ",
+    isNew: true,
     caption:
       "Одна половина кадра — стерильный свет корпорации, вторая — неон нижних ярусов: вопрос «сопротивление или Технодоминус» в файле оставлен без ответа. Лояльность: строка изъята.",
     accent: "amber",
@@ -661,6 +685,7 @@ export const GALLERY: GalleryItem[] = [  /* — сцены — */
     src: asset("/img/gallery/anna-portrait.webp"),
     title: "Анна · тёмный портрет",
     kind: "ПОРТРЕТ",
+    isNew: true,
     caption:
       "Ошейник «7531» — единственная строка, которую реестр признаёт своим. Чтение мыслей не отключается никогда; говорит тихо, шёпотом, обрывками. Файл закрыт. Пока.",
     accent: "amber",

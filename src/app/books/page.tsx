@@ -11,7 +11,14 @@ import { SITE_URL } from "@/lib/site";
 export const metadata: Metadata = {
   openGraph: {
     title: "Книги цикла",
-    images: [{ url: "/covers/og-books.png", width: 1200, height: 630, alt: "Книги цикла — История Даро" }],
+    // с75: основная карточка + OG-версии обложек томов (og-tom-1..3
+    // раньше были вне оборота) — соцсети показывают набор изображений.
+    images: [
+      { url: "/covers/og-books.png", width: 1200, height: 630, alt: "Книги цикла — История Даро" },
+      { url: "/covers/og-tom-1.png", width: 1200, height: 630, alt: "Том I · Красный сдвиг" },
+      { url: "/covers/og-tom-2.png", width: 1200, height: 630, alt: "Том II · Стеклянные небеса" },
+      { url: "/covers/og-tom-3.png", width: 1200, height: 630, alt: "Том III · Пепел и неон" },
+    ],
   },
   title: "Книги цикла",
   description:

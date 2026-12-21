@@ -35,10 +35,11 @@ const KIND_ASPECT: Record<GalleryItem["kind"], string> = {
   ОБЛОЖКА: "aspect-[2/3]",
 };
 
-type KindFilter = "ВСЕ" | GalleryItem["kind"];
+type KindFilter = "ВСЕ" | "NEW" | GalleryItem["kind"];
 
 const FILTERS: { id: KindFilter; label: string }[] = [
   { id: "ВСЕ", label: "Все" },
+  { id: "NEW", label: "Новое" },
   { id: "СЦЕНА", label: "Сцены" },
   { id: "ПОРТРЕТ", label: "Портреты" },
   { id: "ОБЛОЖКА", label: "Обложки" },
@@ -49,7 +50,12 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [active, setActive] = useState<GalleryItem | null>(null);
 
   const filtered = useMemo(
-    () => (kind === "ВСЕ" ? items : items.filter((i) => i.kind === kind)),
+    () =>
+      kind === "ВСЕ"
+        ? items
+        : kind === "NEW"
+          ? items.filter((i) => i.isNew)
+          : items.filter((i) => i.kind === kind),
     [items, kind],
   );
 
@@ -73,7 +79,12 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
       {/* фильтр по типу записи */}
       <div className="mb-10 flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Фильтр галереи">
         {FILTERS.map((f) => {
-          const count = f.id === "ВСЕ" ? items.length : items.filter((i) => i.kind === f.id).length;
+          const count =
+            f.id === "ВСЕ"
+              ? items.length
+              : f.id === "NEW"
+                ? items.filter((i) => i.isNew).length
+                : items.filter((i) => i.kind === f.id).length;
           const isActive = kind === f.id;
           return (
             <button
@@ -123,6 +134,13 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
+                  {item.isNew && (
+                    <span
+                      className="font-mono-cyber absolute right-2 top-2 z-10 border border-[var(--neon-cyan)]/60 bg-black/70 px-2 py-1 text-[9px] uppercase tracking-[0.3em] text-[var(--neon-cyan)]"
+                    >
+                      новое
+                    </span>
+                  )}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-10">
                     <p className="font-mono-cyber text-[9px] uppercase tracking-[0.3em] text-white/55">
                       {item.kind}
@@ -179,7 +197,14 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               </div>
               <figcaption className="border-t border-white/10 p-5 sm:p-6">
                 <div className="flex items-baseline justify-between gap-4">
-                  <p className="font-display text-lg uppercase tracking-wide">{active.title}</p>
+                  <p className="font-display text-lg uppercase tracking-wide">
+                    {active.title}
+                    {active.isNew && (
+                      <span className="font-mono-cyber ml-3 align-middle text-[9px] uppercase tracking-[0.3em] text-[var(--neon-cyan)]">
+                        · новое
+                      </span>
+                    )}
+                  </p>
                   <span
                     className={`font-mono-cyber shrink-0 text-[9px] uppercase tracking-[0.3em] ${ACCENT_TEXT[active.accent]}`}
                   >

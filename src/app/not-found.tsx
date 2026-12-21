@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Home, ScrollText } from "lucide-react";
+import { Home, Map, ScrollText, Sparkles } from "lucide-react";
 import { Corners } from "@/components/cyber";
 
 /* ============================================================
@@ -43,6 +43,20 @@ export default function NotFound() {
               >
                 <Home className="h-4 w-4" aria-hidden />
                 На базу
+              </Link>
+              <Link
+                href="/start"
+                className="inline-flex items-center gap-2 border border-white/15 px-6 py-3 font-mono-cyber text-xs uppercase tracking-widest text-white/70 transition-colors hover:border-[var(--neon-cyan)] hover:text-[var(--neon-cyan)]"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                С чего начать
+              </Link>
+              <Link
+                href="/gallery"
+                className="inline-flex items-center gap-2 border border-white/15 px-6 py-3 font-mono-cyber text-xs uppercase tracking-widest text-white/70 transition-colors hover:border-[var(--neon-magenta)] hover:text-[var(--neon-magenta)]"
+              >
+                <Map className="h-3.5 w-3.5" aria-hidden />
+                Галерея артов
               </Link>
               <Link
                 href="/chronicles"

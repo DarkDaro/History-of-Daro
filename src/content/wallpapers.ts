@@ -90,4 +90,19 @@ export const WALLPAPERS: Wallpaper[] = [
   { galleryId: "art-tom-1", phone: "/wallpapers/wp-phone-tom1.webp" },
   { galleryId: "art-tom-2", phone: "/wallpapers/wp-phone-tom2.webp" },
   { galleryId: "art-tom-3", phone: "/wallpapers/wp-phone-tom3.webp" },
+  /* — с75: арт-пак свежего канона (с74) + архивный портрет (с60) — */
+  { galleryId: "art-impulse", desktop: "/wallpapers/wp-desktop-impulse.webp" }, // с75
+  { galleryId: "art-eclipse", desktop: "/wallpapers/wp-desktop-eclipse.webp" }, // с75
+  { galleryId: "art-voskhod", desktop: "/wallpapers/wp-desktop-voskhod.webp" }, // с75
+  { galleryId: "art-kira", desktop: "/wallpapers/wp-desktop-kira.webp" }, // с75
+  { galleryId: "art-signal", desktop: "/wallpapers/wp-desktop-signal.webp" }, // с75
+  { galleryId: "art-vibroblades", desktop: "/wallpapers/wp-desktop-vibroblades.webp" }, // с75
+  { galleryId: "art-iskra", desktop: "/wallpapers/wp-desktop-iskra.webp" }, // с75
+  { galleryId: "art-gigant", desktop: "/wallpapers/wp-desktop-gigant.webp" }, // с75
+  { galleryId: "art-club-lounge", desktop: "/wallpapers/wp-desktop-club.webp" }, // с75
+  { galleryId: "art-studio-desk", desktop: "/wallpapers/wp-desktop-studio.webp" }, // с75
+  { galleryId: "art-kell", phone: "/wallpapers/wp-phone-kell.webp" }, // с75
+  { galleryId: "art-elaine", phone: "/wallpapers/wp-phone-elaine.webp" }, // с75
+  { galleryId: "art-anna", phone: "/wallpapers/wp-phone-anna.webp" }, // с75
+  { galleryId: "art-ohotnik-early", phone: "/wallpapers/wp-phone-ohotnik.webp" }, // с75: архивный портрет (с60) вернулся в оборот
 ];

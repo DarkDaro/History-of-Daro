@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: "Расписание выхода",
   description:
     "Что и когда выходит в цикле «История Даро»: статус трёх томов трилогии, состав актов и где ловить сигнал о новых главах — RSS, подписка, Boosty.",
+  // Своя OG-карточка (с75): профильная картинка раздела при шере.
+  openGraph: {
+    title: 'Расписание выхода — История Даро',
+    images: [{ url: "/covers/og-schedule.png", width: 1200, height: 630, alt: 'Расписание выхода — История Даро' }],
+  },
   alternates: { canonical: "/schedule" },
 };
 

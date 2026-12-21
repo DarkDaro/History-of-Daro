@@ -40,5 +40,14 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
     ],
+    // Быстрые действия PWA (долгое нажатие на иконку): маршруты
+    // входа и витрины. /studio не включён — скрытый маршрут вне
+    // навигации и sitemap (проектное решение).
+    shortcuts: [
+      { name: "С чего начать", url: `${base}/start` },
+      { name: "Галерея — арты мира", url: `${base}/gallery` },
+      { name: "Квиз «кто ты в мире Даро»", url: `${base}/quiz` },
+      { name: "Клуб цикла", url: `${base}/club` },
+    ],
   };
 }

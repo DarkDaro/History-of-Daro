@@ -84,6 +84,20 @@ JOBS = [
     ("covers/book1.png",          "wp-phone-tom1",       "phone"),
     ("covers/book2.png",          "wp-phone-tom2",       "phone"),
     ("covers/book3.png",          "wp-phone-tom3",       "phone"),
+    # — с75: арт-пак свежего канона (с74) —
+    ("img/scenes/scene-impulse.webp",       "wp-desktop-impulse",   "desktop"),
+    ("img/scenes/scene-eclipse.webp",       "wp-desktop-eclipse",   "desktop"),
+    ("img/scenes/scene-voskhod.webp",       "wp-desktop-voskhod",   "desktop"),
+    ("img/scenes/scene-kira.webp",          "wp-desktop-kira",      "desktop"),
+    ("img/scenes/scene-signal.webp",        "wp-desktop-signal",    "desktop"),
+    ("img/gallery/weapon-vibroblades.webp", "wp-desktop-vibroblades", "desktop"),
+    ("img/gallery/project-iskra.webp",      "wp-desktop-iskra",     "desktop"),
+    ("img/gallery/project-gigant.webp",     "wp-desktop-gigant",    "desktop"),
+    ("img/gallery/club-lounge.webp",        "wp-desktop-club",      "desktop"),
+    ("img/gallery/studio-desk.webp",        "wp-desktop-studio",    "desktop"),
+    ("img/chars/kell.webp",                 "wp-phone-kell",        "phone"),
+    ("img/gallery/elaine-portrait.webp",    "wp-phone-elaine",      "phone"),
+    ("img/gallery/anna-portrait.webp",      "wp-phone-anna",        "phone"),
 ]
 
 DESKTOP = (1920, 1080)

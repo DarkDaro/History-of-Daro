@@ -11,6 +11,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+bash scripts/check-git-identity.sh >/dev/null && echo "identity: ok" || { echo "identity FAIL"; bash scripts/check-git-identity.sh | head -8; exit 1; }
+
 npx tsc --noEmit >/tmp/tsc.log 2>&1 && echo "tsc: 0" || { echo "tsc FAIL"; tail -4 /tmp/tsc.log; exit 1; }
 npm run lint >/tmp/lint.log 2>&1 && echo "lint: 0" || { echo "lint FAIL"; tail -4 /tmp/lint.log; exit 1; }
 npm run build:static >/tmp/build.log 2>&1 && echo "build: ok" || { echo "build FAIL"; tail -4 /tmp/build.log; exit 1; }

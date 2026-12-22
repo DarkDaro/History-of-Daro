@@ -17,7 +17,7 @@
      префиксную чистку);
    • NEVER не перехватываем запросы не-GET (форма подписки и т.п.);
    • при ошибке сети и пустом кэше — отдаём ошибку как обычно. */
-const VERSION = "daro-v6"; // bump: с70 — замена артов (крейсер-звёздный корабль, пятеро-киберпанк, лук) и возврат старых обложек под теми же именами
+const VERSION = "daro-v7"; // bump: с77 — замена 7 артов с74 под теми же именами (scene-kira, scene-eclipse, scene-signal, anna-portrait, weapon-vibroblades, project-iskra, club-lounge)
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

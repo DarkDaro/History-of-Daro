@@ -15,8 +15,10 @@ OUT = ROOT / "ART-PROMPTS.md"
 SCRIPTS = [
     ("archive/2026-12-10/scripts/gen_assets.sh", "ранние ассеты (архив 2026-12-10)"),
     ("archive/2026-12-10/scripts/gen-scenes-batch4.sh", "батч сцен, архив 2026-12-10"),
-    ("scripts/gen-art.sh", "ранний пак сцен"),
-    ("scripts/gen-arts.sh", "ранний пак (доп.)"),
+    ("archive/2026-12-10/scripts/gen_images.sh", "обложки томов I–III + hero-city (public/covers)"),
+    ("archive/2026-12-10/scripts/gen_support_images.sh", "картинки страницы /support (public/covers)"),
+    ("scripts/gen-art.sh", "с68-подготовка (13.12): пак тёмного реализма, сырьё download/daro-art"),
+    ("scripts/gen-arts.sh", "с68: замена артов 31.10 + догенерация (a1 замены сцен, a2 обложки, a3 новые)"),
     ("scripts/gen-darkdarus.sh", "с60: Даркдарус «пустотный дух», перегенерация"),
     ("scripts/gen-portraits-v2.sh", "с60–61: портреты досье, партия 2"),
     ("scripts/gen-portraits-v3.sh", "с61: портреты без визуальных записей (robert/vins/maksimus/utilizator)"),
@@ -29,6 +31,23 @@ SCRIPTS = [
     ("scripts/gen-art-s77-final-vibro.sh", "с77: финал виброклинков (7-й раунд, 4 концепта отвергнуты)"),
     ("scripts/gen-art-s78.sh", "с78: точечные замены (daro/lina/technodominus)"),
 ]
+
+
+PROVENANCE = {
+    "public/img/chars/archive/darkdarus-female.webp": "6ad674c, 02.11: прежний портрет Даркдаруса (женский силуэт), перемещён в архив при замене на мужской",
+    "public/img/chars/berginator.webp": "2ef6473, 02.11: портрет Бергинатора — холодный стратег в адаптивной броне; промпт не сохранялся",
+    "public/img/chars/konrad.webp": "870d557, с69 (19.12): портрет Конрада — седой оружейник в мастерской; промпт не сохранён, канон внешности в vault-карточке и сообщении коммита",
+    "public/img/scenes/scene-alley.webp": "e3c1e9b, 04.11: пять атмосферных сцен (переулок); промпт не сохранялся",
+    "public/img/scenes/scene-domes.webp": "e3c1e9b, 04.11: пять атмосферных сцен (купол); промпт не сохранялся",
+    "public/img/scenes/scene-wasteland.webp": "e3c1e9b, 04.11: пять атмосферных сцен (пустошь); промпт не сохранялся",
+    "public/img/scenes/scene-tunnel.webp": "e3c1e9b, 04.11: пять атмосферных сцен (туннель); промпт не сохранялся",
+    "public/img/scenes/scene-terminal.webp": "e3c1e9b, 04.11: пять атмосферных сцен (перехват/терминал); промпт не сохранялся",
+    "public/img/scenes/scene-dossier.webp": "6368445, 04.11: три сцены (архив досье); промпт не сохранялся",
+    "public/img/scenes/scene-council.webp": "6368445, 04.11: три сцены (совет семи); промпт не сохранялся",
+    "public/img/scenes/scene-grid.webp": "6368445, 04.11: три сцены (тактический стол); промпт не сохранялся",
+    "public/img/scenes/scene-conveyor.webp": "a0f9bfa, 05.11: батч 4 (утилизация); промпт не сохранён",
+    "public/img/scenes/scene-skybridge.webp": "a0f9bfa, 05.11: батч 4 (эстакада); промпт не сохранён",
+}
 
 
 def script_first_date(path: str) -> str:
@@ -54,16 +73,28 @@ def expand(p: str, varmap: dict[str, str]) -> str:
 
 def parse_script(text: str) -> tuple[list[tuple[str, str]], list[dict], list[tuple[int, str]]]:
     """(vars, entries[{target,size,prompt}], fallback[(line, str)])."""
+    text = re.sub(r"\\\s*\n", " ", text)  # shell-продолжение строки -> пробел
     varmap = parse_vars(text)
     entries: list[dict] = []
 
-    for m in re.finditer(r'(?:gen|refine)\s+"([^"]+)"(?:\s|\\)*"([^"]+)"(?:\s|\\)*"([^"]+)"', text):
+    for m in re.finditer(r'(?:gen|refine)\s+"?([^"\s]+)"?\s+"?([^"\s]+)"?\s+"([^"]+)"', text):
         entries.append({"target": m.group(1), "size": m.group(2), "prompt": expand(m.group(3), varmap)})
 
     jm = re.search(r"JOBS=\((.*?)\n\)", text, re.S)
     if jm:
         for m in re.finditer(r'"([^"|]+)\|([^|"]+)\|([^"]+)"', jm.group(1)):
             entries.append({"target": m.group(1), "size": m.group(2), "prompt": expand(m.group(3), varmap)})
+
+    # прямые вызовы генератора вне обёрток gen/refine (batch4, точечные скрипты):
+    # -p "..." -o ЦЕЛЬ -s РАЗМЕР; вызовы с shell-переменными вместо литералов —
+    # это тело функции-обёртки, не конкретный экземпляр, пропускаем.
+    for m in re.finditer(r'-p\s+"([^"]+)"[^"\n]*?-o\s+"?([^"\s]+)"?[^"\n]*?-s\s+"?([^"\s]+)"?', text):
+        pr = expand(m.group(1), varmap)
+        tg = expand(m.group(2), varmap)
+        sz = expand(m.group(3), varmap)
+        if "$" in pr or "$" in tg:
+            continue
+        entries.append({"target": tg, "size": sz, "prompt": pr})
 
     consumed = [e["prompt"] for e in entries] + list(varmap.values())
     fallback: list[tuple[int, str]] = []
@@ -78,14 +109,35 @@ def parse_script(text: str) -> tuple[list[tuple[str, str]], list[dict], list[tup
     return varmap, entries, fallback
 
 
-def resolve_target(t: str) -> str | None:
+ALIASES = {
+    # сырые имена перегенераций, отличающиеся от прод-имён
+    "darkdarus-v2": "public/img/chars/darkdarus.webp",
+}
+
+
+def resolve_target(t: str, size: str = "") -> str | None:
+    if t.startswith("./"):
+        t = t[2:]
     p = ROOT / t
     if p.exists():
         return t
     stem = Path(t).stem
-    for hit in (ROOT / "public").rglob(f"{stem}.*"):
-        return str(hit.relative_to(ROOT))
-    return None
+    if stem in ALIASES:
+        return ALIASES[stem]
+    cands = [str(h.relative_to(ROOT)) for h in (ROOT / "public").rglob(f"{stem}.*")]
+    # конвенция батча сцен: <name>.png -> public/img/scenes/scene-<name>.webp
+    cands += [str(h.relative_to(ROOT)) for h in (ROOT / "public").rglob(f"scene-{stem}.*")]
+    if not cands:
+        return None
+    if len(cands) > 1 and size == "1024x1024":
+        gallery = [c for c in cands if "/gallery/" in c]
+        if gallery:
+            return gallery[0]
+    if len(cands) > 1 and size == "1344x768":
+        scenes = [c for c in cands if "/scenes/" in c]
+        if scenes:
+            return scenes[0]
+    return sorted(cands)[0]
 
 
 def main() -> None:
@@ -102,7 +154,7 @@ def main() -> None:
     history: dict[str, list[str]] = {}
     for path, _l, _d, _v, entries, _f in records:
         for e in entries:
-            t = resolve_target(e["target"])
+            t = resolve_target(e["target"], e.get("size", ""))
             if t:
                 history.setdefault(t, []).append(path)
                 final[t] = path
@@ -152,6 +204,27 @@ def main() -> None:
         rounds = " → ".join(x.replace("scripts/", "").replace("archive/2026-12-10/scripts/", "[архив] ") for x in history[t])
         A(f"| `{t}` | `{final[t]}` | {rounds} |")
     A("")
+    # честная секция: прод-изображения, чьи промпты не сохранились (аудит с81)
+    actual = {
+        str(p.relative_to(ROOT))
+        for p in (ROOT / "public" / "img").rglob("*")
+        if p.is_file() and p.suffix.lower() in {".webp", ".png", ".jpg", ".jpeg"}
+    }
+    uncovered = sorted(actual - set(final))
+    if uncovered:
+        A("## Изображения без сохранённых промптов (аудит с81)")
+        A("")
+        A("Промпты этих изображений не сохранились: они созданы до введения")
+        A("ген-скриптов либо разово, вне репозитория. Происхождение — по коммуту")
+        A("добавления в git-истории. Замена любого из них — только с новым")
+        A("ген-скриптом, чтобы промпт остался в реестре.")
+        A("")
+        A("| изображение | происхождение |")
+        A("| --- | --- |")
+        for t in uncovered:
+            A(f"| `{t}` | {PROVENANCE.get(t, 'см. коммит добавления в git-истории')} |")
+        A("")
+
     A("Изображения, добавленные до введения ген-скриптов или унаследованные,")
     A("описаны в секциях ниже по своим скриптам.")
     A("")

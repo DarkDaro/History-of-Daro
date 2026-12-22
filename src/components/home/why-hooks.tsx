@@ -38,14 +38,14 @@ const WHY_HOOKS = [
 
 export function HomeWhy() {
   return (
-    <section className="relative border-t border-white/10 py-24 sm:py-28">
+    <section className="relative border-t border-white/10 py-16 sm:py-20">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="mb-14 text-center"
+          className="mb-10 text-center"
         >
           <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] neon-magenta">01 / Почему читать</p>
           <h2 className="font-display mt-3 text-3xl uppercase tracking-wide text-white sm:text-5xl">

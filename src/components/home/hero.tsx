@@ -6,12 +6,13 @@ import { ArrowRight, BookOpen, ChevronDown, ScrollText } from "lucide-react";
 import { Rain, Skyline } from "@/components/cyber";
 import { FogBand } from "@/components/blocks";
 import { HeroTypewriter } from "@/components/hero-typewriter";
-import { MARQUEE_ITEMS } from "@/lib/content";
 
 /* ============================================================
-   Главная — hero и бегущая строка. Вынесены из page.tsx (п. 54а,
-   сессия 48): page.tsx стал серверным, параллакс и motion живут
-   здесь. Тексты — канон, правки только в этом файле.
+   Главная — hero. Вынесен из page.tsx (п. 54а, сессия 48):
+   page.tsx стал серверным, параллакс и motion живут здесь.
+   Тексты — канон, правки только в этом файле.
+   С82: бегущая строка под hero удалена целиком (решение
+   автора — лаконичность, без движения ради движения).
    ============================================================ */
 
 export function HomeHero() {
@@ -139,22 +140,6 @@ export function HomeHero() {
           <ChevronDown className="h-8 w-8 animate-bounce" aria-hidden />
         </Link>
       </section>
-
-      {/* ======================= MARQUEE ======================= */}
-      <div className="overflow-hidden border-y border-white/10 bg-black/70 py-3" aria-hidden>
-        <div className="marquee-track">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex shrink-0">
-              {MARQUEE_ITEMS.map((item, i) => (
-                <span key={`${copy}-${i}`} className="font-mono-cyber px-8 text-[11px] tracking-[0.25em] text-white/40">
-                  {item}
-                  <span className="ml-8 text-white/20">·</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
     </>
   );
 }

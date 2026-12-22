@@ -36,7 +36,7 @@ export default function Home() {
       <HomeSubscribe />
 
       {/* ======================= АВТОР (тизер) ======================= */}
-      <section className="relative border-t border-white/10 py-20">
+      <section className="relative border-t border-white/10 py-16">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8">
           <Feather className="neon-cyan h-7 w-7" aria-hidden />
           <p className="font-cyber max-w-2xl text-sm leading-relaxed text-white/60">

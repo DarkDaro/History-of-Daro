@@ -11,7 +11,7 @@ import { SubscribeForm } from "@/components/subscribe-form";
 
 export function HomeSubscribe() {
   return (
-    <section id="subscribe" className="relative overflow-hidden border-t border-white/10 py-24 sm:py-28">
+    <section id="subscribe" className="relative overflow-hidden border-t border-white/10 py-16 sm:py-20">
       <div aria-hidden className="aurora-blob cyan left-[8%] top-[10%] h-72 w-72" />
       <div aria-hidden className="aurora-blob magenta bottom-[5%] right-[6%] h-80 w-80" />
       <FogBand className="opacity-60" />

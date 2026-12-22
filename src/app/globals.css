@@ -323,17 +323,6 @@
   animation: flicker 4.5s infinite;
 }
 
-/* --- Бегущая строка (marquee) --- */
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 60s linear infinite;
-}
-
 /* --- Мягкий скролл по якорям --- */
 html {
   scroll-behavior: smooth;
@@ -721,7 +710,7 @@ body {
 
 /* --- Уважение к reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
-  .rain-drop, .grid-floor, .flicker, .marquee-track, .beam-border,
+  .rain-drop, .grid-floor, .flicker, .beam-border,
   .float-y, .float-y-slow, .pulse-dot, .glitch::before, .glitch::after,
   .sign-flicker, .neon-breathe {
     animation: none !important;
@@ -1203,7 +1192,6 @@ body {
 html[data-effects="lite"] .rain-drop,
 html[data-effects="lite"] .grid-floor,
 html[data-effects="lite"] .flicker,
-html[data-effects="lite"] .marquee-track,
 html[data-effects="lite"] .beam-border,
 html[data-effects="lite"] .float-y,
 html[data-effects="lite"] .float-y-slow,

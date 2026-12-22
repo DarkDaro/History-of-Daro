@@ -13,7 +13,7 @@ import { BOOKS } from "@/lib/content";
 
 export function HomeBooks() {
   return (
-    <section className="relative border-t border-white/10 py-24 sm:py-28">
+    <section className="relative border-t border-white/10 py-16 sm:py-20">
       <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -21,7 +21,7 @@ export function HomeBooks() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="mb-14 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end"
+          className="mb-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end"
         >
           <div>
             <p className="font-mono-cyber text-xs uppercase tracking-[0.4em] neon-magenta">02 / Каталог</p>
@@ -37,7 +37,7 @@ export function HomeBooks() {
           </Link>
         </motion.div>
 
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3">
           {BOOKS.map((book, i) => (
             <motion.div
               key={book.slug}

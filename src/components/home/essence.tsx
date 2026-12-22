@@ -12,9 +12,9 @@ import { HUMAN_STORIES } from "@/lib/content";
 
 export function HomeEssence() {
   return (
-    <section id="essence" className="relative py-24 sm:py-28">
+    <section id="essence" className="relative py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}

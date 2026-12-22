@@ -11,7 +11,7 @@ import { Corners } from "@/components/cyber";
 
 export function HomeQuote() {
   return (
-    <section className="relative border-t border-white/10 py-24 sm:py-28">
+    <section className="relative border-t border-white/10 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.blockquote
           initial={{ opacity: 0, y: 32 }}

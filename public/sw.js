@@ -17,7 +17,7 @@
      префиксную чистку);
    • NEVER не перехватываем запросы не-GET (форма подписки и т.п.);
    • при ошибке сети и пустом кэше — отдаём ошибку как обычно. */
-const VERSION = "daro-v8"; // bump: с78 — замена 3 артов под теми же именами (daro-portrait, lina-portrait, scene-technodominus) после сплошного визуального аудита
+const VERSION = "daro-v9"; // bump: с82 — главная без бегущей строки, уплотнён вертикальный ритм секций
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

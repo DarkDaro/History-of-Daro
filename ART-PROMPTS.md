@@ -29,8 +29,20 @@
   выцветшие близко к пепельному, металлический ошейник с пластиной 7531,
   измотанный вид (не гламурный).
 - **Элайн** — сплит-композиция «корпорация/подполье», двойная агентура.
-- **Даро** — ранний возраст, тёмные растрёпанные волосы, катана.
-- **Лина** — чёрное асимметричное каре с выбритым виском, наушники.
+- **Даро** — ранний возраст (~30), европейское лицо «хмурого британского
+  актёра»: угловатое, впалые щёки, светлые глубоко посаженные глаза,
+  тёмные растрёпанные волосы, катана. Канон — v3 (с55, восстановлен в с83);
+  азиатский вариант с78 отменён как канон-пробой.
+- **Лина** — рыжие (медные) волосы до плеч, веснушки, европейское лицо,
+  хакерская куртка. Канон — v2 (с55, восстановлен в с83); «чёрное каре»
+  с78 отменено. У Сены (подруги Лины) волосы светло-каштановые — не рыжие.
+- **Азиатская внешность — только у двоих** (директива автора, с83):
+  Райден (киборг «Генезиса») и Сандерс Райз — молодой аристократичный
+  корпоративный азиат ~35 лет (НЕ седой старик). Остальной состав —
+  европейская внешность.
+- **Охотник / Хьюго** — одно тело — две записи: европ. лицо ~35 (узкие бледные
+  глаза, тёмные волосы, щетина); Охотник — измотанный, янтарные импланты;
+  Хьюго — открытая улыбка, очки на лбу.
 - **Хи-Мигата** — японско-именной город: азиатский колорит фоновых сцен канонен.
 
 ## Сводная таблица: изображение на проде → финальный промпт
@@ -43,18 +55,18 @@
 | `public/covers/hero-city.png` | `scripts/gen-arts.sh` | archive/2026-12-10/gen_images.sh → gen-arts.sh |
 | `public/covers/support-beacon.png` | `archive/2026-12-10/scripts/gen_support_images.sh` | archive/2026-12-10/gen_support_images.sh |
 | `public/covers/support-terminal.png` | `archive/2026-12-10/scripts/gen_support_images.sh` | archive/2026-12-10/gen_support_images.sh |
-| `public/img/chars/aya.webp` | `scripts/gen-portraits-v4.sh` | archive/2026-12-10/gen_assets.sh → gen-portraits-v4.sh |
+| `public/img/chars/aya.webp` | `scripts/gen-art-s83.sh` | archive/2026-12-10/gen_assets.sh → gen-portraits-v4.sh → gen-art-s83.sh |
 | `public/img/chars/darkdarus.webp` | `scripts/gen-darkdarus.sh` | archive/2026-12-10/gen_assets.sh → gen-darkdarus.sh |
 | `public/img/chars/daro.webp` | `archive/2026-12-10/scripts/gen_assets.sh` | archive/2026-12-10/gen_assets.sh |
-| `public/img/chars/hugo.webp` | `archive/2026-12-10/scripts/gen_assets.sh` | archive/2026-12-10/gen_assets.sh |
+| `public/img/chars/hugo.webp` | `scripts/gen-art-s83.sh` | archive/2026-12-10/gen_assets.sh → gen-art-s83.sh |
 | `public/img/chars/jack.webp` | `scripts/gen-portraits-v4.sh` | gen-portraits-v4.sh |
 | `public/img/chars/kell.webp` | `scripts/gen-art-s74.sh` | gen-art-s74.sh |
-| `public/img/chars/lina.webp` | `archive/2026-12-10/scripts/gen_assets.sh` | archive/2026-12-10/gen_assets.sh |
+| `public/img/chars/lina.webp` | `scripts/gen-art-s83.sh` | archive/2026-12-10/gen_assets.sh → gen-art-s83.sh |
 | `public/img/chars/maksimus.webp` | `scripts/gen-portraits-v3.sh` | gen-portraits-v3.sh |
 | `public/img/chars/nemezida.webp` | `archive/2026-12-10/scripts/gen_assets.sh` | archive/2026-12-10/gen_assets.sh |
 | `public/img/chars/ohotnik.webp` | `archive/2026-12-10/scripts/gen_assets.sh` | archive/2026-12-10/gen_assets.sh |
 | `public/img/chars/raiden.webp` | `scripts/gen-portraits-v4.sh` | gen-portraits-v4.sh |
-| `public/img/chars/raiz.webp` | `scripts/gen-portraits-v4.sh` | archive/2026-12-10/gen_assets.sh → gen-portraits-v4.sh |
+| `public/img/chars/raiz.webp` | `scripts/gen-art-s83.sh` | archive/2026-12-10/gen_assets.sh → gen-portraits-v4.sh → gen-art-s83.sh |
 | `public/img/chars/robert.webp` | `scripts/gen-portraits-v3.sh` | gen-portraits-v3.sh |
 | `public/img/chars/skorpion.webp` | `archive/2026-12-10/scripts/gen_assets.sh` | archive/2026-12-10/gen_assets.sh |
 | `public/img/chars/utilizator.webp` | `scripts/gen-portraits-v3.sh` | gen-portraits-v3.sh |
@@ -65,19 +77,19 @@
 | `public/img/gallery/club-lounge.webp` | `scripts/gen-art-s77-fix.sh` | gen-art-s74.sh → gen-art-s77-fix.sh |
 | `public/img/gallery/cruiser-avangard.webp` | `scripts/gen-arts.sh` | gen-arts.sh |
 | `public/img/gallery/cybernet-enforcers.webp` | `scripts/gen-art.sh` | gen-art.sh |
-| `public/img/gallery/daro-portrait.webp` | `scripts/gen-art-s78.sh` | gen-art.sh → gen-portraits-v2.sh → gen-art-s78.sh |
+| `public/img/gallery/daro-portrait.webp` | `scripts/gen-art-s83.sh` (восстановление v3 (с55) из archive/art-versions, байт-в-байт) | gen-art.sh → gen-portraits-v2.sh → gen-art-s78.sh → gen-art-s83.sh → **восстановление** |
 | `public/img/gallery/drones.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/elaine-portrait.webp` | `scripts/gen-art-s74.sh` | gen-art-s74.sh |
 | `public/img/gallery/higama-towers.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/hovercar.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/implants.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/karatel-machine.webp` | `scripts/gen-art.sh` | gen-art.sh |
-| `public/img/gallery/lina-portrait.webp` | `scripts/gen-art-s78.sh` | gen-portraits-v2.sh → gen-art-s78.sh |
+| `public/img/gallery/lina-portrait.webp` | `scripts/gen-art-s83.sh` (восстановление v2 (с55) из archive/art-versions, байт-в-байт) | gen-portraits-v2.sh → gen-art-s78.sh → gen-art-s83.sh → **восстановление** |
 | `public/img/gallery/location-kotel.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/mech-strazh.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/megapolis-dark.webp` | `scripts/gen-art.sh` | gen-art.sh |
 | `public/img/gallery/nemezida-portrait.webp` | `scripts/gen-portraits-v2.sh` | gen-art.sh → gen-portraits-v2.sh |
-| `public/img/gallery/ohotnik-portrait.webp` | `scripts/gen-art.sh` | gen-art.sh |
+| `public/img/gallery/ohotnik-portrait.webp` | `scripts/gen-art-s83.sh` | gen-art.sh → gen-art-s83.sh |
 | `public/img/gallery/project-gigant.webp` | `scripts/gen-art-s74.sh` | gen-art-s74.sh |
 | `public/img/gallery/project-iskra.webp` | `scripts/gen-art-s77-fix.sh` | gen-art-s74.sh → gen-art-s77-fix.sh |
 | `public/img/gallery/reactor-5000.webp` | `scripts/gen-arts.sh` | gen-arts.sh |
@@ -1036,7 +1048,7 @@ OK: weapon-vibroblades.webp ($(stat -c%s public/img/gallery/weapon-vibroblades.w
 
 ## 17. `scripts/gen-art-s78.sh`
 
-*(с78: точечные замены (daro/lina/technodominus) — 2026-12-22)*
+*(с78: точечные замены (daro/lina/technodominus) — с83 отменены как канон-пробой — 2026-12-22)*
 
 **$STYLE:** `dark realistic cyberpunk digital painting, muted realism, heavy filtered rain, industrial domed megacity with layered tiers, neon cyan and magenta accents, cinematic moody lighting, volumetric fog, gritty textures, high detail, no text, no watermark, no lettering, no readable words`
 
@@ -1062,5 +1074,47 @@ the colossal corporate spire of the Technodominus corporation towering over the 
 
 ```text
 return 1 fi } # Даро · тёмный портрет — лицо согласовано с карточным chars/daro.webp # (молодой, тёмные растрёпанные волосы), катана по подписи карточки. refine
+```
+
+## 18. `scripts/gen-art-s83.sh`
+
+*(с83: канон внешности по директиве автора — восстановление Даро v3 и Лины v2 из archive/art-versions; перегенерация Охотника, Хьюго, Айи, Райза (молодой аристократичный азиат), Сены)*
+
+**$STYLE55:** `dark gritty realistic cinematic digital painting, photorealistic detail, heavy atmosphere, rain-soaked cyberpunk dystopia of a factory city, muted desaturated palette with sparse cyan and magenta neon accents, volumetric fog, film grain, dramatic chiaroscuro lighting, hyper-detailed skin texture, no anime, no cartoon, no stylized illustration, no text, no watermarks, no logos, low-angle character portrait, moody rim light, shallow depth of field`
+
+**public/img/gallery/ohotnik-portrait.webp** — `864x1152`:
+
+```text
+European facial features, a rugged European man in his mid-thirties, narrow pale grey eyes, short dark hair with stubble, scarred hunted face of a fugitive, glowing amber implant lines along his neck and temple, worn practical gear with armored collar, standing off-grid in a dark alley under a dying streetlight, exhausted vigilant posture, dark gritty realistic cinematic digital painting, photorealistic detail, heavy atmosphere, rain-soaked cyberpunk dystopia of a factory city, muted desaturated palette with sparse cyan and magenta neon accents, volumetric fog, film grain, dramatic chiaroscuro lighting, hyper-detailed skin texture, no anime, no cartoon, no stylized illustration, no text, no watermarks, no logos, low-angle character portrait, moody rim light, shallow depth of field
+```
+
+**public/img/chars/hugo.webp** — `864x1152`:
+
+```text
+European facial features, portrait of a European man in his mid-thirties with short dark hair and stubble, the same angular hunted face but relaxed here: easy smirk, amber-tinted goggles pushed up on his forehead, layered worn techwear coat, dim black market alley with neon haze behind, dark gritty realistic cinematic digital painting, photorealistic detail, heavy atmosphere, rain-soaked cyberpunk dystopia of a factory city, muted desaturated palette with sparse cyan and magenta neon accents, volumetric fog, film grain, dramatic chiaroscuro lighting, hyper-detailed skin texture, no anime, no cartoon, no stylized illustration, no text, no watermarks, no logos, low-angle character portrait, moody rim light, shallow depth of field
+```
+
+**public/img/chars/aya.webp** — `864x1152`:
+
+```text
+European facial features, portrait of a young European female communications operator in her mid-twenties, dark chestnut hair tied back, freckles, wearing a headset with microphone, cautious distant eyes that avoid direct contact, dark simple jacket, sitting in a dim operations room lit by console screens, faint cyan holographic reflections on her face, loneliness in her posture, dark gritty realistic cinematic digital painting, photorealistic detail, heavy atmosphere, rain-soaked cyberpunk dystopia of a factory city, muted desaturated palette with sparse cyan and magenta neon accents, volumetric fog, film grain, dramatic chiaroscuro lighting, hyper-detailed skin texture, no anime, no cartoon, no stylized illustration, no text, no watermarks, no logos, low-angle character portrait, moody rim light, shallow depth of field
+```
+
+**public/img/chars/raiz.webp** — `864x1152`:
+
+```text
+East Asian facial features, portrait of a young aristocratic East Asian corporate executive in his mid-thirties, refined elegant features, sleek black hair combed back perfectly, cold calculating dark eyes, immaculate tailored dark high-collar suit with a discreet glowing badge pin, no visible implants, standing in a sterile glass office high above a neon city at night, magenta rim light, composed faint smile that never reaches his eyes, the look of a man who owns the debts of everyone in the room, dark gritty realistic cinematic digital painting, photorealistic detail, heavy atmosphere, rain-soaked cyberpunk dystopia of a factory city, muted desaturated palette with sparse cyan and magenta neon accents, volumetric fog, film grain, dramatic chiaroscuro lighting, hyper-detailed skin texture, no anime, no cartoon, no stylized illustration, no text, no watermarks, no logos, low-angle character portrait, moody rim light, shallow depth of field
+```
+
+**public/img/chars/lina.webp** — `864x1152`:
+
+```text
+European facial features, portrait of a youthful European woman aged twenty-five, pretty young face with soft rounded features, light brown hair in a practical low ponytail, warm hazel eyes, light freckles across her nose, wearing a worn utility jacket over a knit sweater with a supply tablet strapped to her forearm, standing in a resistance supply depot with metal shelves and ration crates behind her, dark gritty realistic cinematic digital painting, photorealistic detail, heavy atmosphere, cyberpunk dystopia interior, muted desaturated palette with sparse cyan neon accents, volumetric light, film grain, dramatic chiaroscuro lighting, hyper-detailed skin texture, no anime, no cartoon, no stylized illustration, no text, no watermarks, no logos, moody rim light, shallow depth of field
+```
+
+**строка 39**:
+
+```text
+# 3. Резонансный Охотник (объект «РХ») — европ. лицо, янтарные импланты. refine
 ```
 

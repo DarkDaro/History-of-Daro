@@ -120,35 +120,70 @@ export default function GalleryPage() {
         rainGlass
       />
 
-      {/* архив */}
-      <section className="relative border-t border-white/10 py-20 sm:py-24">
+      {/* архив: три группы — сцены, портреты, обложки */}
+      <section className="relative border-t border-white/10 py-16 sm:py-20">
         <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            kicker="Файлы-визуализация"
-            title="Записи архива"
+            kicker="Файлы-визуализация · сцены"
+            title="Город и технологии"
             num="01"
             accent="cyan"
           />
-          <Reveal className="-mt-6 mb-12 text-center">
+          <Reveal className="-mt-6 mb-10 text-center">
             <p className="font-cyber mx-auto max-w-2xl text-sm leading-relaxed text-white/60">
-              Сцены — места и технологии мира; портреты — визуальные записи
-              личных дел; обложки — лица трёх томов. Нажмите на запись, чтобы
-              открыть её целиком: подпись и источник — под изображением.
+              Места и машины Хи-Мигаты: ярусы, доки, шпили корпораций и
+              техника, которую реестр числит активом. Нажмите на запись,
+              чтобы открыть подпись целиком.
             </p>
           </Reveal>
-          <GalleryGrid items={GALLERY} />
+          <GalleryGrid items={GALLERY.filter((g) => g.kind === "СЦЕНА")} showFilters={false} />
+        </div>
+      </section>
+
+      <section className="relative border-t border-white/10 py-16 sm:py-20">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            kicker="Файлы-визуализация · портреты"
+            title="Личные дела"
+            num="02"
+            accent="magenta"
+          />
+          <Reveal className="-mt-6 mb-10 text-center">
+            <p className="font-cyber mx-auto max-w-2xl text-sm leading-relaxed text-white/60">
+              Визуальные записи из досье сопротивления: лица протагониста,
+              команды, соратников и врагов — с цитатами из личных дел.
+            </p>
+          </Reveal>
+          <GalleryGrid items={GALLERY.filter((g) => g.kind === "ПОРТРЕТ")} showFilters={false} />
+        </div>
+      </section>
+
+      <section className="relative border-t border-white/10 py-16 sm:py-20">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            kicker="Файлы-визуализация · тома"
+            title="Обложки цикла"
+            num="03"
+            accent="amber"
+          />
+          <Reveal className="-mt-6 mb-10 text-center">
+            <p className="font-cyber mx-auto max-w-2xl text-sm leading-relaxed text-white/60">
+              Лица трёх томов: от «Красного сдвига» до «Пепла и неона».
+            </p>
+          </Reveal>
+          <GalleryGrid items={GALLERY.filter((g) => g.kind === "ОБЛОЖКА")} showFilters={false} />
         </div>
       </section>
 
       {/* стена «Артефакты»: обои на память (BACKLOG п.16/п.24) */}
-      <section className="relative border-t border-white/10 py-20 sm:py-24">
+      <section className="relative border-t border-white/10 py-16 sm:py-20">
         <div aria-hidden className="aurora-blob magenta right-[3%] top-[4%] h-72 w-72" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             kicker="Забери с собой"
             title="Артефакты · обои"
-            num="02"
+            num="04"
             accent="magenta"
           />
           <Reveal className="-mt-6 mb-14 text-center">

@@ -42,10 +42,16 @@ export default function CharactersPage() {
         </div>
       </section>
 
-      {/* главный герой — отдельной карточкой */}
+      {/* кодекс личных дел: протагонист — первой карточкой */}
       <section className="relative py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal>
+          <SectionHeading
+            kicker="Файлы-кодекс · вкладка NN-001"
+            title="Личные дела"
+            num="01"
+            accent="cyan"
+          />
+          <Reveal className="mt-10">
             <div id={hero.id} className="grid scroll-mt-28 gap-8 border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-10 lg:grid-cols-[1fr_320px]">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -110,16 +116,17 @@ export default function CharactersPage() {
         </div>
       </section>
 
-      {/* остальные */}
-      <section className="relative border-t border-white/10 py-20 sm:py-24">
+      {/* остальные дела кодекса */}
+      <section className="relative border-t border-white/10 py-16 sm:py-20">
         <div className="cyber-grid absolute inset-0 opacity-[0.05]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading kicker="Файлы-кодекс" title="Соперники и соратники" num="01" accent="magenta" />
-          <Reveal className="mb-10">
+          <SectionHeading kicker="Файлы-кодекс" title="Соперники и соратники" num="02" accent="magenta" />
+          <Reveal className="mt-6 mb-10">
             <p className="font-cyber mx-auto max-w-2xl text-sm leading-relaxed text-white/60">
               Каждая карточка — вкладка личного дела. Нажмите, чтобы открыть
               файл целиком: визуальная запись, показатели и то, что аналитики
-              сопротивления внесли в графу «цитата».
+              сопротивления внесли в графу «цитата». Полное досье протагониста
+              — выше, в разделе «Личные дела».
             </p>
           </Reveal>
           <CharacterDossier items={CHARACTERS.slice(1)} />

@@ -45,7 +45,15 @@ const FILTERS: { id: KindFilter; label: string }[] = [
   { id: "ОБЛОЖКА", label: "Обложки" },
 ];
 
-export function GalleryGrid({ items }: { items: GalleryItem[] }) {
+export function GalleryGrid({
+  items,
+  showFilters = true,
+}: {
+  items: GalleryItem[];
+  /** false — сетка без чипов-фильтров (страница /gallery группирует
+   *  записи по типам секциями, фильтр там избыточен). */
+  showFilters?: boolean;
+}) {
   const [kind, setKind] = useState<KindFilter>("ВСЕ");
   const [active, setActive] = useState<GalleryItem | null>(null);
 
@@ -77,36 +85,38 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   return (
     <div>
       {/* фильтр по типу записи */}
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Фильтр галереи">
-        {FILTERS.map((f) => {
-          const count =
-            f.id === "ВСЕ"
-              ? items.length
-              : f.id === "NEW"
-                ? items.filter((i) => i.isNew).length
-                : items.filter((i) => i.kind === f.id).length;
-          const isActive = kind === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => {
-                setKind(f.id);
-                sfx("open");
-              }}
-              aria-pressed={isActive}
-              className={`font-mono-cyber border px-3.5 py-2 text-[10px] uppercase tracking-[0.25em] transition-colors ${
-                isActive
-                  ? "border-[var(--neon-cyan)]/60 bg-[var(--neon-cyan)]/5 text-[var(--neon-cyan)]"
-                  : "border-white/10 text-white/55 hover:border-white/25 hover:text-white/75"
-              }`}
-            >
-              {f.label}
-              <span className="ml-2 text-white/55">{count}</span>
-            </button>
-          );
-        })}
-      </div>
+      {showFilters && (
+        <div className="mb-10 flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Фильтр галереи">
+          {FILTERS.map((f) => {
+            const count =
+              f.id === "ВСЕ"
+                ? items.length
+                : f.id === "NEW"
+                  ? items.filter((i) => i.isNew).length
+                  : items.filter((i) => i.kind === f.id).length;
+            const isActive = kind === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => {
+                  setKind(f.id);
+                  sfx("open");
+                }}
+                aria-pressed={isActive}
+                className={`font-mono-cyber border px-3.5 py-2 text-[10px] uppercase tracking-[0.25em] transition-colors ${
+                  isActive
+                    ? "border-[var(--neon-cyan)]/60 bg-[var(--neon-cyan)]/5 text-[var(--neon-cyan)]"
+                    : "border-white/10 text-white/55 hover:border-white/25 hover:text-white/75"
+                }`}
+              >
+                {f.label}
+                <span className="ml-2 text-white/55">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* сетка: CSS-колонки дают кладку под разновысокие записи */}
       <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">

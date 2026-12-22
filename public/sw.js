@@ -17,7 +17,7 @@
      префиксную чистку);
    • NEVER не перехватываем запросы не-GET (форма подписки и т.п.);
    • при ошибке сети и пустом кэше — отдаём ошибку как обычно. */
-const VERSION = "daro-v9"; // bump: с82 — главная без бегущей строки, уплотнён вертикальный ритм секций
+const VERSION = "daro-v10"; // bump: с83 — канон внешности: daro/lina восстановлены, ohotnik/hugo/aya/raiz/lina(Сена) перегенерированы; characters/gallery реструктуризация
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
